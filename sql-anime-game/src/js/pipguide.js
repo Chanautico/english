@@ -160,6 +160,7 @@
     union: /\bUNION\b(?!\s+ALL)/i, unionall: /\bUNION\s+ALL\b/i,
     insert: /\bINSERT\s+INTO\b/i, update: /\bUPDATE\b/i, delete: /\bDELETE\s+FROM\b/i, transacao: /\bBEGIN\b/i, rollback: /\bROLLBACK\b/i, commit: /\bCOMMIT\b/i,
     insertselect: /\bINSERT\s+INTO\b[^;]*\bSELECT\b/i, createtable: /\bCREATE\s+TABLE\b/i, altertable: /\bALTER\s+TABLE\b/i,
+    cte: /\bWITH\b/i, window: /\bOVER\s*\(/i, funcoes: /\b(UPPER|LOWER|LENGTH|SUBSTR|REPLACE|STRFTIME|INSTR|JULIANDAY)\s*\(/i,
     createindex: /\bCREATE\s+(UNIQUE\s+)?INDEX\b/i, createview: /\bCREATE\s+VIEW\b/i, droptable: /\bDROP\s+TABLE\b/i, fk: /\b(REFERENCES|FOREIGN\s+KEY)\b/i,
   };
   // Tira textos entre aspas e comentários antes de procurar comandos.

@@ -248,7 +248,8 @@
           <p class="tl-tag">${t('tagline')}</p>
           <div class="tl-modes">
             <button class="mode-btn story" data-go="story"><b>⚔ ${pt() ? 'Crônicas de Dataia' : 'Chronicles of Dataia'}</b><small>${pt() ? 'Modo história · 60 fases' : 'Story mode · 60 stages'}</small></button>
-            <button class="mode-btn academy" data-go="start"><b>🌸 ${pt() ? 'Academia' : 'Academy'}</b><small>${pt() ? 'Festival escolar · 37 questões' : 'School festival · 37 questions'}</small></button>
+            <button class="mode-btn academy" data-go="start"><b>🌸 ${pt() ? 'Academia' : 'Academy'}</b><small>${pt() ? 'Festival escolar · 37 questões' : 'School festival · 37 questions'}</small></button> 
+            <button class="mode-btn dojo" data-go="dojo"><b>🥋 Dojo</b><small>${pt() ? 'Prática livre · ' + window.GAME_DATA.pratica.exercicios.length + ' exercícios' : 'Free practice · ' + window.GAME_DATA.pratica.exercicios.length + ' exercises'}</small></button>
           </div>
           <div class="tl-sub">
             <button class="chip-btn" data-go="lab">⚗ ${t('playground')}</button>
@@ -270,6 +271,7 @@
         return showHub();
       }
       if (go === 'story') return Dataia.showMap();
+      if (go === 'dojo') return Dojo.showDojo();
       if (go === 'lab') return showPlayground();
       if (go === 'ach') return showAchievements();
       if (go === 'settings') return showSettings();

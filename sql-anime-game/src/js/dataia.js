@@ -164,6 +164,7 @@
               <div class="row gap">
                 <button class="btn primary" data-play="${(nextF || fs[0]).id}">${nextF ? `${S('play')} ${nextF.id}` : S('replay')} →</button>
                 <button class="btn soft" data-title>↩ ${S('title')}</button>
+                <button class="btn soft" data-dojo>🥋 Dojo</button>
               </div>`}
             <ol class="q-list">
               ${fs.map((f) => {
@@ -184,6 +185,7 @@
     app.querySelectorAll('[data-arc]').forEach((b) => b.onclick = () => { GameAudio.play('click'); showMap(+b.dataset.arc); });
     app.querySelectorAll('[data-play]').forEach((b) => b.onclick = () => { GameAudio.play('click'); GameAudio.startMusic(); playFase(D().fases.find((f) => f.id === +b.dataset.play)); });
     const tb = app.querySelector('[data-title]'); if (tb) tb.onclick = () => { GameAudio.play('click'); core.showTitle(); };
+    const dj = app.querySelector('[data-dojo]'); if (dj) dj.onclick = () => { GameAudio.play('click'); Dojo.showDojo(); };
   }
 
   // ─────────────────────────── Fluxo de uma fase ───────────────────────────

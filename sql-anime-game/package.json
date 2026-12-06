@@ -11,7 +11,7 @@
     "dist:win": "node tools/build-data.js && electron-builder --win",
     "dist:linux": "node tools/build-data.js && electron-builder --linux",
     "dist:mac": "node tools/build-data.js && electron-builder --mac",
-    "test": "node tools/build-data.js && node tests/validate-content.js && node tests/validate-dataia.js",
+    "test": "node tools/build-data.js && node tests/validate-content.js && node tests/validate-dataia.js && node tests/validate-pratica.js",
     "build:data": "node tools/build-data.js"
   },
   "devDependencies": {

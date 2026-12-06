@@ -1,0 +1,2156 @@
+{
+ "titulo": {
+  "pt": "Loja Dataia",
+  "en": "Dataia Store"
+ },
+ "tabelas": [
+  {
+   "nome": {
+    "pt": "clientes",
+    "en": "customers"
+   },
+   "descricao": {
+    "pt": "Clientes da loja online. email pode ser NULL.",
+    "en": "Online store customers. email may be NULL."
+   },
+   "colunas": [
+    {
+     "nome": {
+      "pt": "id",
+      "en": "id"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "nome",
+      "en": "name"
+     },
+     "tipo": "VARCHAR"
+    },
+    {
+     "nome": {
+      "pt": "email",
+      "en": "email"
+     },
+     "tipo": "VARCHAR",
+     "nota": {
+      "pt": "pode ser NULL",
+      "en": "may be NULL"
+     }
+    },
+    {
+     "nome": {
+      "pt": "cidade",
+      "en": "city"
+     },
+     "tipo": "VARCHAR"
+    },
+    {
+     "nome": {
+      "pt": "estado",
+      "en": "state"
+     },
+     "tipo": "VARCHAR",
+     "nota": {
+      "pt": "UF: 'SP', 'RJ'...",
+      "en": "state code: 'SP', 'RJ'..."
+     }
+    },
+    {
+     "nome": {
+      "pt": "data_cadastro",
+      "en": "signup_date"
+     },
+     "tipo": "DATE"
+    },
+    {
+     "nome": {
+      "pt": "vip",
+      "en": "vip"
+     },
+     "tipo": "INTEGER",
+     "nota": {
+      "pt": "1 = sim, 0 = não",
+      "en": "1 = yes, 0 = no"
+     }
+    }
+   ],
+   "linhas": [
+    [
+     1,
+     "Ana Souza",
+     "ana@mail.com",
+     {
+      "pt": "Sao Paulo",
+      "en": "Sao Paulo"
+     },
+     "SP",
+     "2023-01-15",
+     1
+    ],
+    [
+     2,
+     "Bruno Lima",
+     null,
+     "Rio de Janeiro",
+     "RJ",
+     "2023-02-20",
+     0
+    ],
+    [
+     3,
+     "Carla Dias",
+     "carla@mail.com",
+     "Belo Horizonte",
+     "MG",
+     "2023-03-05",
+     0
+    ],
+    [
+     4,
+     "Diego Rocha",
+     "diego@mail.com",
+     "Curitiba",
+     "PR",
+     "2023-03-18",
+     1
+    ],
+    [
+     5,
+     "Elisa Melo",
+     null,
+     "Recife",
+     "PE",
+     "2023-04-02",
+     0
+    ],
+    [
+     6,
+     "Fabio Nunes",
+     "fabio@mail.com",
+     {
+      "pt": "Sao Paulo",
+      "en": "Sao Paulo"
+     },
+     "SP",
+     "2023-05-11",
+     0
+    ],
+    [
+     7,
+     "Gabi Torres",
+     "gabi@mail.com",
+     "Porto Alegre",
+     "RS",
+     "2023-06-23",
+     1
+    ],
+    [
+     8,
+     "Hugo Alves",
+     "hugo@mail.com",
+     "Salvador",
+     "BA",
+     "2023-07-07",
+     0
+    ],
+    [
+     9,
+     "Iara Costa",
+     null,
+     {
+      "pt": "Sao Paulo",
+      "en": "Sao Paulo"
+     },
+     "SP",
+     "2023-08-30",
+     0
+    ],
+    [
+     10,
+     "Joao Pires",
+     "joao@mail.com",
+     "Rio de Janeiro",
+     "RJ",
+     "2023-09-12",
+     1
+    ],
+    [
+     11,
+     "Karen Lopes",
+     "karen@mail.com",
+     "Curitiba",
+     "PR",
+     "2023-10-01",
+     0
+    ],
+    [
+     12,
+     "Lucas Reis",
+     "lucas@mail.com",
+     "Belo Horizonte",
+     "MG",
+     "2023-11-19",
+     0
+    ],
+    [
+     13,
+     "Marina Faria",
+     null,
+     "Recife",
+     "PE",
+     "2024-01-08",
+     0
+    ],
+    [
+     14,
+     "Nelson Prado",
+     "nelson@mail.com",
+     {
+      "pt": "Sao Paulo",
+      "en": "Sao Paulo"
+     },
+     "SP",
+     "2024-02-14",
+     1
+    ],
+    [
+     15,
+     "Olivia Ramos",
+     "olivia@mail.com",
+     "Salvador",
+     "BA",
+     "2024-03-03",
+     0
+    ],
+    [
+     16,
+     "Paulo Vieira",
+     "paulo@mail.com",
+     "Porto Alegre",
+     "RS",
+     "2024-04-21",
+     0
+    ],
+    [
+     17,
+     "Quesia Moura",
+     null,
+     {
+      "pt": "Sao Paulo",
+      "en": "Sao Paulo"
+     },
+     "SP",
+     "2024-05-09",
+     0
+    ],
+    [
+     18,
+     "Rafael Gomes",
+     "rafael@mail.com",
+     "Rio de Janeiro",
+     "RJ",
+     "2024-06-17",
+     0
+    ],
+    [
+     19,
+     "Sara Freitas",
+     "sara@mail.com",
+     "Curitiba",
+     "PR",
+     "2024-07-29",
+     1
+    ],
+    [
+     20,
+     "Tiago Barros",
+     "tiago@mail.com",
+     "Manaus",
+     "AM",
+     "2024-08-05",
+     0
+    ]
+   ]
+  },
+  {
+   "nome": {
+    "pt": "fornecedores",
+    "en": "suppliers"
+   },
+   "descricao": {
+    "pt": "Fornecedores dos produtos.",
+    "en": "Product suppliers."
+   },
+   "colunas": [
+    {
+     "nome": {
+      "pt": "id",
+      "en": "id"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "nome",
+      "en": "name"
+     },
+     "tipo": "VARCHAR"
+    },
+    {
+     "nome": {
+      "pt": "pais",
+      "en": "country"
+     },
+     "tipo": "VARCHAR"
+    }
+   ],
+   "linhas": [
+    [
+     1,
+     "Editora Sol",
+     {
+      "pt": "Brasil",
+      "en": "Brazil"
+     }
+    ],
+    [
+     2,
+     "TechNova",
+     {
+      "pt": "China",
+      "en": "China"
+     }
+    ],
+    [
+     3,
+     "GameWorks",
+     {
+      "pt": "Japao",
+      "en": "Japan"
+     }
+    ],
+    [
+     4,
+     "CasaBela",
+     {
+      "pt": "Brasil",
+      "en": "Brazil"
+     }
+    ],
+    [
+     5,
+     "ModaPrime",
+     {
+      "pt": "Italia",
+      "en": "Italy"
+     }
+    ],
+    [
+     6,
+     "ByteHouse",
+     {
+      "pt": "EUA",
+      "en": "USA"
+     }
+    ]
+   ]
+  },
+  {
+   "nome": {
+    "pt": "produtos",
+    "en": "products"
+   },
+   "descricao": {
+    "pt": "Catálogo. fornecedor_id → fornecedores.id (pode ser NULL).",
+    "en": "Catalog. supplier_id → suppliers.id (may be NULL)."
+   },
+   "colunas": [
+    {
+     "nome": {
+      "pt": "id",
+      "en": "id"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "nome",
+      "en": "name"
+     },
+     "tipo": "VARCHAR"
+    },
+    {
+     "nome": {
+      "pt": "categoria",
+      "en": "category"
+     },
+     "tipo": "VARCHAR",
+     "nota": {
+      "pt": "'Livros', 'Eletronicos', 'Jogos', 'Casa', 'Moda'",
+      "en": "'Books', 'Electronics', 'Games', 'Home', 'Fashion'"
+     }
+    },
+    {
+     "nome": {
+      "pt": "preco",
+      "en": "price"
+     },
+     "tipo": "DOUBLE"
+    },
+    {
+     "nome": {
+      "pt": "estoque",
+      "en": "stock"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "fornecedor_id",
+      "en": "supplier_id"
+     },
+     "tipo": "INTEGER",
+     "nota": {
+      "pt": "→ fornecedores.id",
+      "en": "→ suppliers.id"
+     }
+    }
+   ],
+   "linhas": [
+    [
+     1,
+     {
+      "pt": "Livro de SQL",
+      "en": "SQL Book"
+     },
+     {
+      "pt": "Livros",
+      "en": "Books"
+     },
+     89.9,
+     30,
+     1
+    ],
+    [
+     2,
+     {
+      "pt": "Romance Estelar",
+      "en": "Star Romance"
+     },
+     {
+      "pt": "Livros",
+      "en": "Books"
+     },
+     45.0,
+     12,
+     1
+    ],
+    [
+     3,
+     {
+      "pt": "Atlas do Mundo",
+      "en": "World Atlas"
+     },
+     {
+      "pt": "Livros",
+      "en": "Books"
+     },
+     120.0,
+     5,
+     1
+    ],
+    [
+     4,
+     {
+      "pt": "Notebook Pro",
+      "en": "Pro Laptop"
+     },
+     {
+      "pt": "Eletronicos",
+      "en": "Electronics"
+     },
+     4500.0,
+     8,
+     2
+    ],
+    [
+     5,
+     {
+      "pt": "Mouse Sem Fio",
+      "en": "Wireless Mouse"
+     },
+     {
+      "pt": "Eletronicos",
+      "en": "Electronics"
+     },
+     79.9,
+     50,
+     2
+    ],
+    [
+     6,
+     {
+      "pt": "Teclado Mecanico",
+      "en": "Mechanical Keyboard"
+     },
+     {
+      "pt": "Eletronicos",
+      "en": "Electronics"
+     },
+     299.0,
+     0,
+     2
+    ],
+    [
+     7,
+     {
+      "pt": "Monitor 27",
+      "en": "27 Monitor"
+     },
+     {
+      "pt": "Eletronicos",
+      "en": "Electronics"
+     },
+     1599.0,
+     7,
+     2
+    ],
+    [
+     8,
+     {
+      "pt": "Jogo de Corrida",
+      "en": "Racing Game"
+     },
+     {
+      "pt": "Jogos",
+      "en": "Games"
+     },
+     199.9,
+     25,
+     3
+    ],
+    [
+     9,
+     {
+      "pt": "Jogo de Aventura",
+      "en": "Adventure Game"
+     },
+     {
+      "pt": "Jogos",
+      "en": "Games"
+     },
+     249.9,
+     0,
+     3
+    ],
+    [
+     10,
+     {
+      "pt": "Controle Pro",
+      "en": "Pro Controller"
+     },
+     {
+      "pt": "Jogos",
+      "en": "Games"
+     },
+     349.0,
+     15,
+     3
+    ],
+    [
+     11,
+     {
+      "pt": "Luminaria",
+      "en": "Desk Lamp"
+     },
+     {
+      "pt": "Casa",
+      "en": "Home"
+     },
+     129.0,
+     20,
+     4
+    ],
+    [
+     12,
+     {
+      "pt": "Jogo de Panelas",
+      "en": "Cookware Set"
+     },
+     {
+      "pt": "Casa",
+      "en": "Home"
+     },
+     599.0,
+     4,
+     4
+    ],
+    [
+     13,
+     {
+      "pt": "Cadeira Gamer",
+      "en": "Gaming Chair"
+     },
+     {
+      "pt": "Casa",
+      "en": "Home"
+     },
+     1299.0,
+     3,
+     null
+    ],
+    [
+     14,
+     {
+      "pt": "Camiseta Basica",
+      "en": "Basic T-Shirt"
+     },
+     {
+      "pt": "Moda",
+      "en": "Fashion"
+     },
+     49.9,
+     100,
+     5
+    ],
+    [
+     15,
+     {
+      "pt": "Jaqueta Jeans",
+      "en": "Denim Jacket"
+     },
+     {
+      "pt": "Moda",
+      "en": "Fashion"
+     },
+     259.9,
+     10,
+     5
+    ],
+    [
+     16,
+     {
+      "pt": "Tenis Corrida",
+      "en": "Running Shoes"
+     },
+     {
+      "pt": "Moda",
+      "en": "Fashion"
+     },
+     399.9,
+     0,
+     5
+    ],
+    [
+     17,
+     {
+      "pt": "Livro de Python",
+      "en": "Python Book"
+     },
+     {
+      "pt": "Livros",
+      "en": "Books"
+     },
+     99.9,
+     18,
+     1
+    ],
+    [
+     18,
+     {
+      "pt": "Fone Bluetooth",
+      "en": "Bluetooth Headphones"
+     },
+     {
+      "pt": "Eletronicos",
+      "en": "Electronics"
+     },
+     199.0,
+     22,
+     2
+    ],
+    [
+     19,
+     {
+      "pt": "Quebra-Cabeca",
+      "en": "Jigsaw Puzzle"
+     },
+     {
+      "pt": "Jogos",
+      "en": "Games"
+     },
+     59.9,
+     40,
+     null
+    ],
+    [
+     20,
+     {
+      "pt": "Vaso Decorativo",
+      "en": "Decorative Vase"
+     },
+     {
+      "pt": "Casa",
+      "en": "Home"
+     },
+     89.0,
+     9,
+     4
+    ]
+   ]
+  },
+  {
+   "nome": {
+    "pt": "pedidos",
+    "en": "orders"
+   },
+   "descricao": {
+    "pt": "Pedidos. frete NULL = retirada na loja; cupom quase sempre NULL.",
+    "en": "Orders. shipping NULL = store pickup; coupon is usually NULL."
+   },
+   "colunas": [
+    {
+     "nome": {
+      "pt": "id",
+      "en": "id"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "cliente_id",
+      "en": "customer_id"
+     },
+     "tipo": "INTEGER",
+     "nota": {
+      "pt": "→ clientes.id",
+      "en": "→ customers.id"
+     }
+    },
+    {
+     "nome": {
+      "pt": "data_pedido",
+      "en": "order_date"
+     },
+     "tipo": "DATE"
+    },
+    {
+     "nome": {
+      "pt": "status",
+      "en": "status"
+     },
+     "tipo": "VARCHAR",
+     "nota": {
+      "pt": "'entregue', 'enviado', 'pendente', 'cancelado'",
+      "en": "'delivered', 'shipped', 'pending', 'cancelled'"
+     }
+    },
+    {
+     "nome": {
+      "pt": "frete",
+      "en": "shipping"
+     },
+     "tipo": "DOUBLE",
+     "nota": {
+      "pt": "pode ser NULL",
+      "en": "may be NULL"
+     }
+    },
+    {
+     "nome": {
+      "pt": "cupom",
+      "en": "coupon"
+     },
+     "tipo": "VARCHAR",
+     "nota": {
+      "pt": "pode ser NULL",
+      "en": "may be NULL"
+     }
+    }
+   ],
+   "linhas": [
+    [
+     1,
+     1,
+     "2024-01-05",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     15.0,
+     null
+    ],
+    [
+     2,
+     2,
+     "2024-01-12",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     20.0,
+     "PROMO10"
+    ],
+    [
+     3,
+     3,
+     "2024-01-20",
+     {
+      "pt": "cancelado",
+      "en": "cancelled"
+     },
+     null,
+     null
+    ],
+    [
+     4,
+     1,
+     "2024-02-02",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     0.0,
+     "VIP15"
+    ],
+    [
+     5,
+     4,
+     "2024-02-14",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     25.0,
+     null
+    ],
+    [
+     6,
+     5,
+     "2024-02-28",
+     {
+      "pt": "enviado",
+      "en": "shipped"
+     },
+     18.0,
+     null
+    ],
+    [
+     7,
+     6,
+     "2024-03-03",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     12.0,
+     null
+    ],
+    [
+     8,
+     7,
+     "2024-03-15",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     0.0,
+     "VIP15"
+    ],
+    [
+     9,
+     8,
+     "2024-03-22",
+     {
+      "pt": "pendente",
+      "en": "pending"
+     },
+     null,
+     null
+    ],
+    [
+     10,
+     10,
+     "2024-04-01",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     22.0,
+     "PROMO10"
+    ],
+    [
+     11,
+     1,
+     "2024-04-10",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     15.0,
+     null
+    ],
+    [
+     12,
+     11,
+     "2024-04-18",
+     {
+      "pt": "cancelado",
+      "en": "cancelled"
+     },
+     null,
+     null
+    ],
+    [
+     13,
+     12,
+     "2024-05-05",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     19.0,
+     null
+    ],
+    [
+     14,
+     14,
+     "2024-05-20",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     0.0,
+     "BLACK20"
+    ],
+    [
+     15,
+     3,
+     "2024-06-01",
+     {
+      "pt": "enviado",
+      "en": "shipped"
+     },
+     14.0,
+     null
+    ],
+    [
+     16,
+     15,
+     "2024-06-11",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     30.0,
+     null
+    ],
+    [
+     17,
+     16,
+     "2024-06-25",
+     {
+      "pt": "pendente",
+      "en": "pending"
+     },
+     null,
+     null
+    ],
+    [
+     18,
+     2,
+     "2024-07-04",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     20.0,
+     null
+    ],
+    [
+     19,
+     18,
+     "2024-07-19",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     17.0,
+     "PROMO10"
+    ],
+    [
+     20,
+     19,
+     "2024-08-02",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     0.0,
+     "VIP15"
+    ],
+    [
+     21,
+     4,
+     "2024-08-15",
+     {
+      "pt": "cancelado",
+      "en": "cancelled"
+     },
+     null,
+     null
+    ],
+    [
+     22,
+     7,
+     "2024-09-01",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     0.0,
+     null
+    ],
+    [
+     23,
+     10,
+     "2024-09-17",
+     {
+      "pt": "enviado",
+      "en": "shipped"
+     },
+     22.0,
+     null
+    ],
+    [
+     24,
+     13,
+     "2024-10-03",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     16.0,
+     null
+    ],
+    [
+     25,
+     14,
+     "2024-10-21",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     0.0,
+     "BLACK20"
+    ],
+    [
+     26,
+     1,
+     "2024-12-05",
+     {
+      "pt": "pendente",
+      "en": "pending"
+     },
+     null,
+     null
+    ],
+    [
+     27,
+     6,
+     "2024-11-29",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     12.0,
+     "BLACK20"
+    ],
+    [
+     28,
+     17,
+     "2024-12-10",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     21.0,
+     null
+    ],
+    [
+     29,
+     19,
+     "2024-12-15",
+     {
+      "pt": "enviado",
+      "en": "shipped"
+     },
+     0.0,
+     null
+    ],
+    [
+     30,
+     5,
+     "2024-12-22",
+     {
+      "pt": "entregue",
+      "en": "delivered"
+     },
+     18.0,
+     "PROMO10"
+    ]
+   ]
+  },
+  {
+   "nome": {
+    "pt": "itens_pedido",
+    "en": "order_items"
+   },
+   "descricao": {
+    "pt": "Itens de cada pedido.",
+    "en": "Items of each order."
+   },
+   "colunas": [
+    {
+     "nome": {
+      "pt": "id",
+      "en": "id"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "pedido_id",
+      "en": "order_id"
+     },
+     "tipo": "INTEGER",
+     "nota": {
+      "pt": "→ pedidos.id",
+      "en": "→ orders.id"
+     }
+    },
+    {
+     "nome": {
+      "pt": "produto_id",
+      "en": "product_id"
+     },
+     "tipo": "INTEGER",
+     "nota": {
+      "pt": "→ produtos.id",
+      "en": "→ products.id"
+     }
+    },
+    {
+     "nome": {
+      "pt": "quantidade",
+      "en": "quantity"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "preco_unit",
+      "en": "unit_price"
+     },
+     "tipo": "DOUBLE",
+     "nota": {
+      "pt": "preço pago por unidade",
+      "en": "price paid per unit"
+     }
+    }
+   ],
+   "linhas": [
+    [
+     1,
+     1,
+     8,
+     2,
+     199.9
+    ],
+    [
+     2,
+     1,
+     14,
+     3,
+     49.9
+    ],
+    [
+     3,
+     2,
+     15,
+     3,
+     259.9
+    ],
+    [
+     4,
+     2,
+     1,
+     1,
+     89.9
+    ],
+    [
+     5,
+     2,
+     5,
+     2,
+     79.9
+    ],
+    [
+     6,
+     3,
+     2,
+     1,
+     45.0
+    ],
+    [
+     7,
+     4,
+     9,
+     2,
+     249.9
+    ],
+    [
+     8,
+     4,
+     14,
+     3,
+     49.9
+    ],
+    [
+     9,
+     5,
+     16,
+     3,
+     399.9
+    ],
+    [
+     10,
+     5,
+     1,
+     1,
+     89.9
+    ],
+    [
+     11,
+     5,
+     6,
+     2,
+     299.0
+    ],
+    [
+     12,
+     6,
+     3,
+     1,
+     120.0
+    ],
+    [
+     13,
+     7,
+     10,
+     2,
+     349.0
+    ],
+    [
+     14,
+     7,
+     15,
+     3,
+     259.9
+    ],
+    [
+     15,
+     8,
+     17,
+     3,
+     99.9
+    ],
+    [
+     16,
+     8,
+     2,
+     1,
+     45.0
+    ],
+    [
+     17,
+     8,
+     7,
+     2,
+     1599.0
+    ],
+    [
+     18,
+     9,
+     4,
+     1,
+     4500.0
+    ],
+    [
+     19,
+     10,
+     11,
+     2,
+     129.0
+    ],
+    [
+     20,
+     10,
+     16,
+     3,
+     399.9
+    ],
+    [
+     21,
+     11,
+     18,
+     3,
+     199.0
+    ],
+    [
+     22,
+     11,
+     3,
+     1,
+     120.0
+    ],
+    [
+     23,
+     11,
+     8,
+     2,
+     199.9
+    ],
+    [
+     24,
+     12,
+     5,
+     1,
+     79.9
+    ],
+    [
+     25,
+     13,
+     12,
+     2,
+     599.0
+    ],
+    [
+     26,
+     13,
+     17,
+     3,
+     99.9
+    ],
+    [
+     27,
+     14,
+     19,
+     3,
+     59.9
+    ],
+    [
+     28,
+     14,
+     4,
+     1,
+     4500.0
+    ],
+    [
+     29,
+     14,
+     9,
+     2,
+     249.9
+    ],
+    [
+     30,
+     15,
+     6,
+     1,
+     299.0
+    ],
+    [
+     31,
+     16,
+     14,
+     2,
+     49.9
+    ],
+    [
+     32,
+     16,
+     18,
+     3,
+     199.0
+    ],
+    [
+     33,
+     17,
+     1,
+     3,
+     89.9
+    ],
+    [
+     34,
+     17,
+     5,
+     1,
+     79.9
+    ],
+    [
+     35,
+     17,
+     10,
+     2,
+     349.0
+    ],
+    [
+     36,
+     18,
+     7,
+     1,
+     1599.0
+    ],
+    [
+     37,
+     19,
+     14,
+     2,
+     49.9
+    ],
+    [
+     38,
+     19,
+     19,
+     3,
+     59.9
+    ],
+    [
+     39,
+     20,
+     1,
+     3,
+     89.9
+    ],
+    [
+     40,
+     20,
+     6,
+     1,
+     299.0
+    ],
+    [
+     41,
+     20,
+     11,
+     2,
+     129.0
+    ],
+    [
+     42,
+     21,
+     8,
+     1,
+     199.9
+    ],
+    [
+     43,
+     22,
+     15,
+     2,
+     259.9
+    ],
+    [
+     44,
+     22,
+     1,
+     3,
+     89.9
+    ],
+    [
+     45,
+     23,
+     2,
+     3,
+     45.0
+    ],
+    [
+     46,
+     23,
+     7,
+     1,
+     1599.0
+    ],
+    [
+     47,
+     23,
+     12,
+     2,
+     599.0
+    ],
+    [
+     48,
+     24,
+     9,
+     1,
+     249.9
+    ],
+    [
+     49,
+     25,
+     16,
+     2,
+     399.9
+    ],
+    [
+     50,
+     25,
+     1,
+     3,
+     89.9
+    ],
+    [
+     51,
+     26,
+     3,
+     3,
+     120.0
+    ],
+    [
+     52,
+     26,
+     8,
+     1,
+     199.9
+    ],
+    [
+     53,
+     26,
+     14,
+     2,
+     49.9
+    ],
+    [
+     54,
+     27,
+     10,
+     1,
+     349.0
+    ],
+    [
+     55,
+     28,
+     17,
+     2,
+     99.9
+    ],
+    [
+     56,
+     28,
+     2,
+     3,
+     45.0
+    ],
+    [
+     57,
+     29,
+     4,
+     3,
+     4500.0
+    ],
+    [
+     58,
+     29,
+     9,
+     1,
+     249.9
+    ],
+    [
+     59,
+     29,
+     14,
+     2,
+     49.9
+    ],
+    [
+     60,
+     30,
+     11,
+     1,
+     129.0
+    ]
+   ]
+  },
+  {
+   "nome": {
+    "pt": "funcionarios",
+    "en": "employees"
+   },
+   "descricao": {
+    "pt": "Funcionários. gerente_id aponta para outro funcionário; comissao só para vendedores.",
+    "en": "Employees. manager_id points to another employee; commission only for salespeople."
+   },
+   "colunas": [
+    {
+     "nome": {
+      "pt": "id",
+      "en": "id"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "nome",
+      "en": "name"
+     },
+     "tipo": "VARCHAR"
+    },
+    {
+     "nome": {
+      "pt": "cargo",
+      "en": "role"
+     },
+     "tipo": "VARCHAR"
+    },
+    {
+     "nome": {
+      "pt": "departamento",
+      "en": "department"
+     },
+     "tipo": "VARCHAR"
+    },
+    {
+     "nome": {
+      "pt": "salario",
+      "en": "salary"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "comissao",
+      "en": "commission"
+     },
+     "tipo": "DOUBLE",
+     "nota": {
+      "pt": "pode ser NULL",
+      "en": "may be NULL"
+     }
+    },
+    {
+     "nome": {
+      "pt": "gerente_id",
+      "en": "manager_id"
+     },
+     "tipo": "INTEGER",
+     "nota": {
+      "pt": "→ funcionarios.id (NULL = diretora)",
+      "en": "→ employees.id (NULL = director)"
+     }
+    },
+    {
+     "nome": {
+      "pt": "data_admissao",
+      "en": "hire_date"
+     },
+     "tipo": "DATE"
+    }
+   ],
+   "linhas": [
+    [
+     1,
+     "Marta Silva",
+     {
+      "pt": "Diretor",
+      "en": "Director"
+     },
+     {
+      "pt": "Diretoria",
+      "en": "Board"
+     },
+     25000,
+     null,
+     null,
+     "2015-03-01"
+    ],
+    [
+     2,
+     "Renato Cruz",
+     {
+      "pt": "Gerente",
+      "en": "Manager"
+     },
+     {
+      "pt": "Vendas",
+      "en": "Sales"
+     },
+     12000,
+     null,
+     1,
+     "2017-06-12"
+    ],
+    [
+     3,
+     "Paula Mendes",
+     {
+      "pt": "Gerente",
+      "en": "Manager"
+     },
+     {
+      "pt": "TI",
+      "en": "IT"
+     },
+     13500,
+     null,
+     1,
+     "2016-09-05"
+    ],
+    [
+     4,
+     "Igor Santos",
+     {
+      "pt": "Vendedor",
+      "en": "Salesperson"
+     },
+     {
+      "pt": "Vendas",
+      "en": "Sales"
+     },
+     4500,
+     0.05,
+     2,
+     "2020-01-10"
+    ],
+    [
+     5,
+     "Lia Castro",
+     {
+      "pt": "Vendedor",
+      "en": "Salesperson"
+     },
+     {
+      "pt": "Vendas",
+      "en": "Sales"
+     },
+     4800,
+     0.07,
+     2,
+     "2019-11-03"
+    ],
+    [
+     6,
+     "Caio Pinto",
+     {
+      "pt": "Analista",
+      "en": "Analyst"
+     },
+     {
+      "pt": "TI",
+      "en": "IT"
+     },
+     7800,
+     null,
+     3,
+     "2021-04-19"
+    ],
+    [
+     7,
+     "Duda Leal",
+     {
+      "pt": "Analista",
+      "en": "Analyst"
+     },
+     {
+      "pt": "TI",
+      "en": "IT"
+     },
+     14200,
+     null,
+     3,
+     "2018-08-27"
+    ],
+    [
+     8,
+     "Enzo Ramos",
+     {
+      "pt": "Estagiario",
+      "en": "Intern"
+     },
+     {
+      "pt": "TI",
+      "en": "IT"
+     },
+     2000,
+     null,
+     6,
+     "2024-02-01"
+    ],
+    [
+     9,
+     "Flora Neves",
+     {
+      "pt": "Gerente",
+      "en": "Manager"
+     },
+     {
+      "pt": "Financeiro",
+      "en": "Finance"
+     },
+     12500,
+     null,
+     1,
+     "2016-02-15"
+    ],
+    [
+     10,
+     "Gil Moraes",
+     {
+      "pt": "Analista",
+      "en": "Analyst"
+     },
+     {
+      "pt": "Financeiro",
+      "en": "Finance"
+     },
+     7000,
+     null,
+     9,
+     "2022-07-07"
+    ],
+    [
+     11,
+     "Helo Batista",
+     {
+      "pt": "Vendedor",
+      "en": "Salesperson"
+     },
+     {
+      "pt": "Vendas",
+      "en": "Sales"
+     },
+     5200,
+     0.06,
+     2,
+     "2021-09-30"
+    ],
+    [
+     12,
+     "Ivo Teles",
+     {
+      "pt": "Estagiario",
+      "en": "Intern"
+     },
+     {
+      "pt": "Vendas",
+      "en": "Sales"
+     },
+     1800,
+     null,
+     4,
+     "2024-05-20"
+    ]
+   ]
+  },
+  {
+   "nome": {
+    "pt": "avaliacoes",
+    "en": "reviews"
+   },
+   "descricao": {
+    "pt": "Avaliações de produtos (nota de 1 a 5).",
+    "en": "Product reviews (rating 1 to 5)."
+   },
+   "colunas": [
+    {
+     "nome": {
+      "pt": "id",
+      "en": "id"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "produto_id",
+      "en": "product_id"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "cliente_id",
+      "en": "customer_id"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "nota",
+      "en": "rating"
+     },
+     "tipo": "INTEGER"
+    },
+    {
+     "nome": {
+      "pt": "comentario",
+      "en": "comment"
+     },
+     "tipo": "VARCHAR",
+     "nota": {
+      "pt": "pode ser NULL",
+      "en": "may be NULL"
+     }
+    }
+   ],
+   "linhas": [
+    [
+     1,
+     1,
+     1,
+     5,
+     {
+      "pt": "Excelente",
+      "en": "Excellent"
+     }
+    ],
+    [
+     2,
+     1,
+     3,
+     4,
+     {
+      "pt": "Bom",
+      "en": "Good"
+     }
+    ],
+    [
+     3,
+     4,
+     4,
+     5,
+     {
+      "pt": "Otimo",
+      "en": "Great"
+     }
+    ],
+    [
+     4,
+     5,
+     2,
+     3,
+     null
+    ],
+    [
+     5,
+     8,
+     7,
+     5,
+     {
+      "pt": "Excelente",
+      "en": "Excellent"
+     }
+    ],
+    [
+     6,
+     8,
+     10,
+     4,
+     {
+      "pt": "Bom",
+      "en": "Good"
+     }
+    ],
+    [
+     7,
+     10,
+     6,
+     2,
+     {
+      "pt": "Ruim",
+      "en": "Bad"
+     }
+    ],
+    [
+     8,
+     14,
+     14,
+     4,
+     null
+    ],
+    [
+     9,
+     2,
+     5,
+     3,
+     {
+      "pt": "Regular",
+      "en": "Okay"
+     }
+    ],
+    [
+     10,
+     7,
+     1,
+     5,
+     {
+      "pt": "Otimo",
+      "en": "Great"
+     }
+    ],
+    [
+     11,
+     11,
+     12,
+     4,
+     {
+      "pt": "Bom",
+      "en": "Good"
+     }
+    ],
+    [
+     12,
+     17,
+     19,
+     5,
+     {
+      "pt": "Excelente",
+      "en": "Excellent"
+     }
+    ],
+    [
+     13,
+     18,
+     18,
+     1,
+     {
+      "pt": "Ruim",
+      "en": "Bad"
+     }
+    ],
+    [
+     14,
+     3,
+     13,
+     4,
+     null
+    ],
+    [
+     15,
+     12,
+     15,
+     3,
+     {
+      "pt": "Regular",
+      "en": "Okay"
+     }
+    ],
+    [
+     16,
+     15,
+     16,
+     4,
+     {
+      "pt": "Bom",
+      "en": "Good"
+     }
+    ],
+    [
+     17,
+     5,
+     11,
+     2,
+     {
+      "pt": "Ruim",
+      "en": "Bad"
+     }
+    ],
+    [
+     18,
+     8,
+     1,
+     5,
+     null
+    ],
+    [
+     19,
+     6,
+     4,
+     4,
+     {
+      "pt": "Bom",
+      "en": "Good"
+     }
+    ],
+    [
+     20,
+     19,
+     8,
+     5,
+     {
+      "pt": "Excelente",
+      "en": "Excellent"
+     }
+    ],
+    [
+     21,
+     9,
+     10,
+     3,
+     null
+    ],
+    [
+     22,
+     16,
+     17,
+     4,
+     {
+      "pt": "Bom",
+      "en": "Good"
+     }
+    ],
+    [
+     23,
+     4,
+     19,
+     4,
+     {
+      "pt": "Otimo",
+      "en": "Great"
+     }
+    ],
+    [
+     24,
+     1,
+     14,
+     5,
+     {
+      "pt": "Excelente",
+      "en": "Excellent"
+     }
+    ],
+    [
+     25,
+     18,
+     2,
+     2,
+     {
+      "pt": "Ruim",
+      "en": "Bad"
+     }
+    ],
+    [
+     26,
+     13,
+     9,
+     4,
+     {
+      "pt": "Bom",
+      "en": "Good"
+     }
+    ]
+   ]
+  }
+ ]
+}

@@ -2865,6 +2865,242 @@
     "pt": "A tabela sumiu do mundo. DROP TABLE não perdoa!",
     "en": "The table vanished from the world. DROP TABLE is unforgiving!"
    }
+  },
+  {
+   "id": "funcoes",
+   "tags": [
+    "FUNCOES",
+    "UPPER",
+    "strftime"
+   ],
+   "titulo": {
+    "pt": "Funções de texto e data",
+    "en": "Text and date functions"
+   },
+   "resumo": {
+    "pt": "Funções transformam valores: UPPER/LOWER mudam maiúsculas, LENGTH mede, SUBSTR recorta, REPLACE troca, || junta textos e strftime pega partes de uma data.",
+    "en": "Functions transform values: UPPER/LOWER change case, LENGTH measures, SUBSTR slices, REPLACE swaps, || joins text and strftime extracts date parts."
+   },
+   "sintaxe": {
+    "pt": "SELECT UPPER(nome), LENGTH(nome),\n       strftime('%Y', data_pedido)\nFROM ...;",
+    "en": "SELECT UPPER(name), LENGTH(name),\n       strftime('%Y', order_date)\nFROM ...;"
+   },
+   "dica": {
+    "pt": "strftime('%Y-%m', data) dá ano e mês juntos: ótimo para agrupar por mês!",
+    "en": "strftime('%Y-%m', date) gives year and month together: great for grouping by month!"
+   },
+   "demo": {
+    "op": "result",
+    "codigo": {
+     "pt": "SELECT UPPER(nome), LENGTH(nome) FROM itens",
+     "en": "SELECT UPPER(name), LENGTH(name) FROM items"
+    },
+    "depois": {
+     "colunas": [
+      {
+       "pt": "UPPER(nome)",
+       "en": "UPPER(name)"
+      },
+      {
+       "pt": "LENGTH(nome)",
+       "en": "LENGTH(name)"
+      }
+     ],
+     "linhas": [
+      [
+       {
+        "pt": "ESPADA",
+        "en": "SWORD"
+       },
+       {
+        "pt": 6,
+        "en": 5
+       }
+      ],
+      [
+       {
+        "pt": "POCAO",
+        "en": "POTION"
+       },
+       {
+        "pt": 5,
+        "en": 6
+       }
+      ],
+      [
+       {
+        "pt": "ESCUDO",
+        "en": "SHIELD"
+       },
+       6
+      ],
+      [
+       {
+        "pt": "MAPA",
+        "en": "MAP"
+       },
+       {
+        "pt": 4,
+        "en": 3
+       }
+      ],
+      [
+       {
+        "pt": "ARCO",
+        "en": "BOW"
+       },
+       {
+        "pt": 4,
+        "en": 3
+       }
+      ]
+     ]
+    },
+    "colnova": [
+     0,
+     1
+    ]
+   },
+   "apos": {
+    "pt": "As funções transformaram os valores direto no resultado!",
+    "en": "The functions transformed the values right in the result!"
+   }
+  },
+  {
+   "id": "cte",
+   "tags": [
+    "WITH",
+    "CTE"
+   ],
+   "titulo": {
+    "pt": "WITH (CTE)",
+    "en": "WITH (CTE)"
+   },
+   "resumo": {
+    "pt": "WITH cria uma \"tabela temporária com nome\" que só existe durante a consulta. Deixa consultas grandes organizadas em passos.",
+    "en": "WITH creates a \"named temporary table\" that only exists during the query. It keeps big queries organized in steps."
+   },
+   "sintaxe": {
+    "pt": "WITH caros AS (\n  SELECT * FROM produtos WHERE preco > 500\n)\nSELECT nome FROM caros;",
+    "en": "WITH pricey AS (\n  SELECT * FROM products WHERE price > 500\n)\nSELECT name FROM pricey;"
+   },
+   "dica": {
+    "pt": "Várias CTEs? Separe com vírgula: WITH a AS (...), b AS (...) SELECT ...",
+    "en": "Several CTEs? Separate with commas: WITH a AS (...), b AS (...) SELECT ..."
+   },
+   "demo": {
+    "op": "keep",
+    "rows": [
+     1,
+     2,
+     4
+    ],
+    "codigo": {
+     "pt": "WITH muitos AS (SELECT * FROM itens WHERE qtd > 4) SELECT * FROM muitos",
+     "en": "WITH many AS (SELECT * FROM items WHERE qty > 4) SELECT * FROM many"
+    }
+   },
+   "apos": {
+    "pt": "Sua CTE organizou a consulta em passos. Coisa de profissional!",
+    "en": "Your CTE organized the query into steps. Pro move!"
+   }
+  },
+  {
+   "id": "window",
+   "tags": [
+    "OVER",
+    "ROW_NUMBER",
+    "RANK",
+    "PARTITION BY"
+   ],
+   "titulo": {
+    "pt": "Funções de janela (OVER)",
+    "en": "Window functions (OVER)"
+   },
+   "resumo": {
+    "pt": "Calculam algo olhando para outras linhas SEM juntar o resultado: posição (ROW_NUMBER, RANK), totais acumulados (SUM OVER), valor anterior (LAG).",
+    "en": "They compute something by looking at other rows WITHOUT collapsing the result: position (ROW_NUMBER, RANK), running totals (SUM OVER), previous value (LAG)."
+   },
+   "sintaxe": {
+    "pt": "SELECT nome, preco,\n  RANK() OVER (ORDER BY preco DESC) AS posicao\nFROM produtos;",
+    "en": "SELECT name, price,\n  RANK() OVER (ORDER BY price DESC) AS position\nFROM products;"
+   },
+   "dica": {
+    "pt": "PARTITION BY reinicia a contagem para cada grupo, como um GROUP BY que não junta as linhas.",
+    "en": "PARTITION BY restarts the count for each group, like a GROUP BY that keeps the rows."
+   },
+   "demo": {
+    "op": "result",
+    "codigo": {
+     "pt": "SELECT nome, qtd, RANK() OVER (ORDER BY qtd DESC) FROM itens",
+     "en": "SELECT name, qty, RANK() OVER (ORDER BY qty DESC) FROM items"
+    },
+    "depois": {
+     "colunas": [
+      {
+       "pt": "nome",
+       "en": "name"
+      },
+      {
+       "pt": "qtd",
+       "en": "qty"
+      },
+      {
+       "pt": "posicao",
+       "en": "position"
+      }
+     ],
+     "linhas": [
+      [
+       {
+        "pt": "Pocao",
+        "en": "Potion"
+       },
+       9,
+       1
+      ],
+      [
+       {
+        "pt": "Arco",
+        "en": "Bow"
+       },
+       7,
+       2
+      ],
+      [
+       {
+        "pt": "Escudo",
+        "en": "Shield"
+       },
+       5,
+       3
+      ],
+      [
+       {
+        "pt": "Espada",
+        "en": "Sword"
+       },
+       2,
+       4
+      ],
+      [
+       {
+        "pt": "Mapa",
+        "en": "Map"
+       },
+       1,
+       5
+      ]
+     ]
+    },
+    "colnova": [
+     2
+    ]
+   },
+   "apos": {
+    "pt": "A função de janela calculou a posição de cada linha sem juntar nada!",
+    "en": "The window function ranked each row without collapsing anything!"
+   }
   }
  ]
 }

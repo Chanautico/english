@@ -10,6 +10,8 @@ const LANGS = ['pt', 'en'];
 
 const elenco = read('data/elenco.json');
 const comandos = read('data/comandos.json');
+const praticaBanco = read('data/pratica/banco.json');
+const praticaEx = read('data/pratica/exercicios.json');
 const arcos = fs.readdirSync(path.join(root, 'data/arcos')).filter((f) => f.endsWith('.json')).sort().map((f) => read('data/arcos/' + f));
 const fases = fs.readdirSync(path.join(root, 'data/fases')).filter((f) => f.endsWith('.json')).sort().map((f) => read('data/fases/' + f));
 
@@ -34,6 +36,7 @@ const bundle = {
   comandos,
   arcos: arcos.map((a) => ({ ...a, setup: Object.fromEntries(LANGS.map((l) => [l, setupSql(a, l)])) })),
   fases,
+  pratica: { ...praticaEx, tabelas: praticaBanco.tabelas, setup: Object.fromEntries(LANGS.map((l) => [l, setupSql(praticaBanco, l)])) },
 };
 fs.writeFileSync(path.join(root, 'src/js/data.bundle.js'),
   '// ARQUIVO GERADO por tools/build-data.js a partir de data/. Não edite à mão.\nwindow.GAME_DATA = ' + JSON.stringify(bundle) + ';\n');
@@ -71,4 +74,4 @@ ${[...sprites].sort().map((s) => line('sprites', s)).join('\n')}
 ${[...bgs].sort().map((b) => line('bg', b)).join('\n')}
 `);
 
-console.log(`data.bundle.js: ${arcos.length} arcos, ${fases.length} fases · ASSETS.md: ${sprites.size} sprites, ${bgs.size} cenários`);
+console.log(`data.bundle.js: ${arcos.length} arcos, ${fases.length} fases, ${praticaEx.exercicios.length} exercícios do Dojo · ASSETS.md: ${sprites.size} sprites, ${bgs.size} cenários`);

@@ -32,6 +32,24 @@ Ren herda o Terminal Ancestral do pai desaparecido e, com o Pip (um ponto e vír
 - Imagens provisórias: enquanto um sprite ou cenário não existe, aparece uma caixa com o nome do arquivo.
   Veja a lista completa em [docs/ASSETS.md](docs/ASSETS.md).
 
+### 🥋 Dojo de Prática
+**324 exercícios em 28 temas**, cada um com 4 níveis (**Básico, Intermediário, Avançado e Profissional**), num
+banco realista de loja online (clientes, produtos, fornecedores, pedidos, itens, funcionários e avaliações).
+
+Temas: `SELECT` e colunas · `WHERE` e comparadores · `AND`/`OR`/`NOT` · `IN`/`BETWEEN` · `LIKE` · `NULL`
+(`IS NULL`, `IS NOT NULL`, `COALESCE`) · `ORDER BY` · `LIMIT`/`OFFSET` · `DISTINCT` · `COUNT`/`SUM`/`AVG`/`MIN`/`MAX` ·
+`GROUP BY` · `HAVING` · `AS` e expressões · `CASE WHEN` · funções de texto e data · `INNER JOIN` · `LEFT`/`RIGHT JOIN` ·
+self join e vários JOINs · subconsultas · `UNION`/`INTERSECT`/`EXCEPT` · `WITH` (inclusive recursivo) ·
+funções de janela · `INSERT` · `UPDATE` · `DELETE` · transações (`SAVEPOINT` inclusive) · `CREATE`/`ALTER`/`DROP TABLE` ·
+índices e views.
+
+- Filtro por nível, **desafio aleatório**, progresso por tema e por nível, fluxo contínuo de exercício em exercício.
+- 3 dicas: a regra do tema, a **estrutura da resposta** (`SELECT … FROM … WHERE …`) e a resposta completa.
+- O Pip explica cada comando novo, e o botão **Explicação** revê os cartões do tema.
+- Os exercícios ficam em `data/pratica/` e são gerados por `tools/gen_pratica.py`: cada exercício é escrito uma
+  vez em português e a versão em inglês (tabelas, colunas e valores) é traduzida automaticamente.
+  Para acrescentar: escreva uma linha `X(...)` no tema certo e rode `python3 tools/gen_pratica.py && npm test`.
+
 ### 🌸 Academia (modo extra)
 A Midori e a Sakura ensinam SQL organizando o Festival Escolar: **5 módulos, 37 questões**.
 
@@ -75,7 +93,7 @@ Também há `npm run dist:linux` e `npm run dist:mac`. O resultado fica em `dist
 npm test
 ```
 
-Monta os dados e roda todas as respostas oficiais (Academia e Dataia, em PT e EN) contra o banco.
+Monta os dados e roda todas as respostas oficiais (Academia, Dataia e os 324 exercícios do Dojo, em PT e EN) contra o banco.
 Também confere se o gabarito em PT e em EN devolve o mesmo número de linhas e colunas.
 
 ## Crônicas de Dataia: como os dados funcionam
@@ -153,6 +171,7 @@ Uma fala também aceita `"cenario"` para trocar o cenário no meio da cena (usad
 | `src/js/dataia.js` | Modo história: mapa, cenas, Terminal do Pip, chefes por turnos, imagens provisórias |
 | `src/js/fx.js`, `src/js/fx-world.js` | Cenários animados, Pip, silhuetas, chefes e efeitos |
 | `src/js/pipguide.js` | Cartões de comando novo, comentários do Pip e Grimório |
+| `src/js/practice.js`, `data/pratica/`, `tools/gen_pratica.py` | Dojo de Prática: telas, banco da loja e gerador dos exercícios |
 | `data/`, `tools/build-data.js` | Dados do modo história e o script que monta o pacote |
 | `src/js/audio.js` | Efeitos e música gerados pelo código |
 | `src/vendor/sql-asm.js` | SQLite compilado para JavaScript ([sql.js](https://github.com/sql-js/sql.js), MIT) |

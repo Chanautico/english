@@ -508,6 +508,10 @@
     { id: 'dataia_arc4', icon: '◐', name: T('Caçador de Sombras', 'Shadow Hunter'), desc: T('Complete o Arco 4 de Dataia.', 'Clear Arc 4 of Dataia.') },
     { id: 'dataia_arc5', icon: '✚', name: T('Restaurador', 'Restorer'), desc: T('Complete o Arco 5 de Dataia.', 'Clear Arc 5 of Dataia.') },
     { id: 'dataia_arc6', icon: '♛', name: T('Arquiteto Supremo', 'Supreme Architect'), desc: T('Salve Dataia e termine o modo história.', 'Save Dataia and finish the story mode.') },
+    { id: 'dojo_first', icon: '🥋', name: T('Faixa branca', 'White belt'), desc: T('Resolva seu primeiro exercício no Dojo.', 'Solve your first Dojo exercise.') },
+    { id: 'dojo_topic', icon: '◉', name: T('Mestre do tema', 'Topic master'), desc: T('Resolva todos os exercícios de um tema do Dojo.', 'Solve every exercise of a Dojo topic.') },
+    { id: 'dojo_pro', icon: '◆', name: T('Nível profissional', 'Professional level'), desc: T('Resolva 10 exercícios profissionais no Dojo.', 'Solve 10 professional Dojo exercises.') },
+    { id: 'dojo_all', icon: '☯', name: T('Faixa preta', 'Black belt'), desc: T('Resolva todos os exercícios do Dojo.', 'Solve every Dojo exercise.') },
     { id: 'playground', icon: '⚗', name: T('Cientista de dados', 'Data scientist'), desc: T('Execute uma consulta no Laboratório livre.', 'Run a query in the Free lab.') },
   ];
 
