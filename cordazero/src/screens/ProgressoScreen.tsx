@@ -1,0 +1,133 @@
+import { useState } from 'react';
+import { todayStr, useStore } from '../store/store';
+import { flatLessons } from '../data/curriculum';
+import { BUILTIN_SONGS } from '../data/songs';
+import { Btn, Card, Icon, Progress } from '../components/ui';
+
+export function ProgressoScreen() {
+  const { s, setSettings, reset, allSongs } = useStore();
+  const [confirm, setConfirm] = useState(false);
+  const level = Math.floor(s.xp / 100) + 1;
+  const vl = flatLessons('violino'), gl = flatLessons('guitarra');
+  const vDone = vl.filter((l) => s.completed[l.id]).length;
+  const gDone = gl.filter((l) => s.completed[l.id]).length;
+
+  // últimos 7 dias
+  const days = Array.from({ length: 7 }, (_, k) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - k));
+    const key = todayStr(d);
+    return { key, label: d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''), min: Math.round((s.practice[key] ?? 0) / 60) };
+  });
+  const maxMin = Math.max(10, ...days.map((d) => d.min));
+  const weekMin = days.reduce((a, d) => a + d.min, 0);
+
+  const badges = [
+    { id: 'first', label: 'Primeira lição', got: Object.keys(s.completed).length > 0 },
+    { id: 'afinado', label: 'Afinou uma corda', got: s.badges.includes('afinado') },
+    { id: 'v-ini', label: 'Violino: Iniciante completo', got: vDone === vl.length },
+    { id: 'g-ini', label: 'Guitarra: Iniciante completo', got: gDone === gl.length },
+    { id: 'st3', label: 'Ofensiva de 3 dias', got: s.streak.best >= 3 },
+    { id: 'st7', label: 'Ofensiva de 7 dias', got: s.streak.best >= 7 },
+    { id: 'binks', label: "Binks' Sake a 100%", got: s.badges.includes('binks') },
+    { id: 'pirata', label: "He's a Pirate a 100%", got: s.badges.includes('pirata') },
+    { id: 'xp500', label: '500 XP', got: s.xp >= 500 },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-3xl font-extrabold">Progresso</h1>
+
+      <div className="grid grid-cols-3 gap-3">
+        <Card className="text-center !p-3">
+          <div className="text-3xl font-extrabold text-[var(--acc)] tabular-nums">{s.xp}</div>
+          <div className="text-xs text-mute">XP · nível {level}</div>
+        </Card>
+        <Card className="text-center !p-3">
+          <div className="text-3xl font-extrabold text-warn tabular-nums flex items-center justify-center gap-1"><Icon name="flame" size={24} />{s.streak.count}</div>
+          <div className="text-xs text-mute">dias seguidos (recorde {s.streak.best})</div>
+        </Card>
+        <Card className="text-center !p-3">
+          <div className="text-3xl font-extrabold tabular-nums">{weekMin}</div>
+          <div className="text-xs text-mute">min nesta semana</div>
+        </Card>
+      </div>
+
+      <Card>
+        <div className="flex items-center justify-between mb-1"><span className="font-semibold">Nível {level}</span><span className="text-sm text-mute">{s.xp % 100}/100 XP</span></div>
+        <Progress value={(s.xp % 100) / 100} />
+      </Card>
+
+      <Card>
+        <h2 className="font-bold mb-3">Minutos de prática (7 dias)</h2>
+        <div className="flex items-end gap-2 h-36" role="img" aria-label={`Minutos por dia: ${days.map((d) => `${d.label} ${d.min}`).join(', ')}`}>
+          {days.map((d) => (
+            <div key={d.key} className="flex-1 flex flex-col items-center justify-end h-full gap-1">
+              <span className="text-xs text-mute tabular-nums">{d.min || ''}</span>
+              <div className="w-full rounded-t-lg bg-[var(--acc)]" style={{ height: `${(d.min / maxMin) * 100}%`, minHeight: d.min ? 4 : 2, opacity: d.min ? 1 : 0.25 }} />
+              <span className={`text-xs ${d.key === todayStr() ? 'text-ink font-bold' : 'text-mute'}`}>{d.label}</span>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-mute mt-2">Conta o tempo com afinador, metrônomo, exercícios ou músicas ativos.</p>
+      </Card>
+
+      <Card className="space-y-3">
+        <h2 className="font-bold">Trilhas</h2>
+        <div><div className="flex justify-between text-sm mb-1"><span>Violino · Iniciante</span><span className="text-mute">{vDone}/{vl.length}</span></div><Progress value={vDone / vl.length} /></div>
+        <div><div className="flex justify-between text-sm mb-1"><span>Guitarra · Iniciante</span><span className="text-mute">{gDone}/{gl.length}</span></div><Progress value={gDone / gl.length} /></div>
+        <div className="text-sm text-mute">Músicas desbloqueadas: {BUILTIN_SONGS.filter((sg) => s.settings.freeMode || s.xp >= sg.unlockXp).length}/{BUILTIN_SONGS.length} · na sua biblioteca: {allSongs.length - BUILTIN_SONGS.length}</div>
+      </Card>
+
+      <Card>
+        <h2 className="font-bold mb-3">Conquistas</h2>
+        <div className="grid grid-cols-3 gap-2">
+          {badges.map((b) => (
+            <div key={b.id} className={`rounded-2xl border p-2 text-center ${b.got ? 'border-warn/60 bg-warn/10' : 'border-line opacity-50'}`}>
+              <div className={b.got ? 'text-warn' : 'text-mute'}><Icon name={b.got ? 'star' : 'lock'} className="mx-auto" /></div>
+              <div className="text-[12px] leading-tight mt-1">{b.label}</div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="space-y-4">
+        <h2 className="font-bold flex items-center gap-2"><Icon name="settings" size={18} /> Ajustes</h2>
+        <Row label={`Lá de referência: ${s.settings.a4} Hz`} hint="Orquestras usam 440–443 Hz.">
+          <input type="range" min={430} max={446} value={s.settings.a4} onChange={(e) => setSettings({ a4: +e.target.value })} className="w-full" aria-label="Frequência do Lá" />
+        </Row>
+        <Row label={`Tolerância dos exercícios: ±${s.settings.tolerance} cents`} hint="Menor = mais exigente. Iniciantes: 35–50.">
+          <input type="range" min={15} max={60} step={5} value={s.settings.tolerance} onChange={(e) => setSettings({ tolerance: +e.target.value })} className="w-full" aria-label="Tolerância" />
+        </Row>
+        <Row label={`Volume dos sons: ${Math.round(s.settings.volume * 100)}%`}>
+          <input type="range" min={0} max={1} step={0.05} value={s.settings.volume} onChange={(e) => setSettings({ volume: +e.target.value })} className="w-full" aria-label="Volume" />
+        </Row>
+        <Toggle label="Contagem de 1 compasso antes de tocar" on={s.settings.countIn} set={(v) => setSettings({ countIn: v })} />
+        <Toggle label="Manter a tela ligada" on={s.settings.wakeLock} set={(v) => setSettings({ wakeLock: v })} />
+        <Toggle label="Modo livre (desbloquear todas as lições e músicas)" on={s.settings.freeMode} set={(v) => setSettings({ freeMode: v })} />
+        {!confirm ? (
+          <Btn variant="danger" onClick={() => setConfirm(true)} className="w-full"><Icon name="trash" size={18} /> Apagar todo o progresso</Btn>
+        ) : (
+          <div className="rounded-2xl border border-bad/40 p-3 space-y-2">
+            <p>Isso apaga XP, ofensiva, lições, músicas importadas e ajustes deste aparelho.</p>
+            <div className="flex gap-2"><Btn onClick={() => setConfirm(false)} className="flex-1">Cancelar</Btn><Btn variant="danger" onClick={() => { reset(); setConfirm(false); }} className="flex-1">Apagar</Btn></div>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return <div><div className="text-[15px]">{label}</div>{hint && <div className="text-xs text-mute">{hint}</div>}{children}</div>;
+}
+function Toggle({ label, on, set }: { label: string; on: boolean; set: (v: boolean) => void }) {
+  return (
+    <button onClick={() => set(!on)} className="w-full min-h-12 flex items-center justify-between gap-3 text-left" role="switch" aria-checked={on}>
+      <span className="text-[15px]">{label}</span>
+      <span className={`shrink-0 w-14 h-8 rounded-full p-1 transition ${on ? 'bg-[var(--acc)]' : 'bg-panel2 border border-line'}`}>
+        <span className={`block w-6 h-6 rounded-full bg-ink transition ${on ? 'translate-x-6' : ''}`} />
+      </span>
+    </button>
+  );
+}
