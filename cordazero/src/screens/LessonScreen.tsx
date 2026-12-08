@@ -6,10 +6,11 @@ import { Tuner } from '../components/Tuner';
 import { MetronomeWidget } from '../components/MetronomeWidget';
 import { NotePractice } from '../components/NotePractice';
 import { ViolinBoard, GuitarBoard, ChordDiagram } from '../components/Boards';
-import { noteInfo } from '../music/songTools';
+import { noteInfo, parseToken } from '../music/songTools';
 import { CHORDS, chordFreqs, midiToFreq, parseNote } from '../music/theory';
 import { getCtx, unlockAudio } from '../audio/engine';
 import { createBus, playTone, strum } from '../audio/synth';
+import { StaffStep, StaffQuizStep, HoldStep, DynamicsStep, ScaleStep, JamStep } from '../components/AdvancedSteps';
 
 export function LessonScreen({ lesson, track, onExit, onNext }: { lesson: Lesson; track: Track; onExit: () => void; onNext?: () => void }) {
   const { completeLesson, s } = useStore();
@@ -64,7 +65,7 @@ export function LessonScreen({ lesson, track, onExit, onNext }: { lesson: Lesson
         <div className="flex gap-2 bg-ebony/90 backdrop-blur rounded-2xl p-1">
           {i > 0 && <Btn onClick={() => setI(i - 1)} aria-label="Passo anterior"><Icon name="back" /></Btn>}
           <Btn variant="primary" onClick={next} disabled={!canGo} className="flex-1 min-h-14 text-lg">
-            {i === lesson.steps.length - 1 ? 'Concluir lição' : (step.type === 'practice' || step.type === 'metronome') && !ok[i] ? 'Continuar (pode voltar depois)' : 'Continuar'}
+            {i === lesson.steps.length - 1 ? 'Concluir lição' : ['practice', 'metronome', 'hold', 'dynamics', 'jam', 'staffquiz'].includes(step.type) && !ok[i] ? 'Continuar (pode voltar depois)' : 'Continuar'}
           </Btn>
         </div>
       </div>
@@ -136,6 +137,18 @@ function StepView({ step, track, onOk }: { step: Step; track: Track; onOk: () =>
       );
     case 'strum':
       return <StrumStep step={step} onOk={onOk} />;
+    case 'staff':
+      return <StaffStep step={step} track={track} />;
+    case 'staffquiz':
+      return <StaffQuizStep step={step} track={track} onOk={onOk} />;
+    case 'hold':
+      return <HoldStep step={step} track={track} onOk={onOk} />;
+    case 'dynamics':
+      return <DynamicsStep step={step} onOk={onOk} />;
+    case 'scale':
+      return <ScaleStep step={step} />;
+    case 'jam':
+      return <JamStep step={step} onOk={onOk} />;
   }
 }
 
@@ -201,7 +214,7 @@ function ListenStep({ step, track }: { step: Extract<Step, { type: 'listen' }>; 
     const gap = step.gap ?? 0.7;
     const t0 = c.currentTime + 0.1;
     step.notes.forEach((n, k) => {
-      const p = parseNote(n);
+      const p = parseNote(parseToken(n).n);
       if (!p) return;
       playTone(track, midiToFreq(p.midi, s.settings.a4), t0 + k * gap, gap * 0.92, 0.6, bus.current!.node);
       timers.current.push(window.setTimeout(() => setCur(k), (0.1 + k * gap) * 1000));
@@ -214,7 +227,7 @@ function ListenStep({ step, track }: { step: Extract<Step, { type: 'listen' }>; 
       {step.body && <p className="text-mute mb-3">{step.body}</p>}
       <div className="flex flex-wrap gap-2 my-4">
         {step.notes.map((n, k) => {
-          const inf = noteInfo({ n, d: 1 }, track);
+          const inf = noteInfo(parseToken(n), track);
           return (
             <div key={k} className={`rounded-xl px-3 py-2 border text-center min-w-16 ${cur === k ? 'bg-[var(--acc)] text-ebony border-transparent' : 'bg-panel2 border-line'}`}>
               <div className="font-bold">{inf.pt}<span className="text-xs opacity-70">{inf.octave}</span></div>
@@ -233,7 +246,7 @@ function ListenStep({ step, track }: { step: Extract<Step, { type: 'listen' }>; 
 function BoardStep({ step, track }: { step: Extract<Step, { type: 'fingerboard' }>; track: Track }) {
   const { s } = useStore();
   const [active, setActive] = useState(-1);
-  const infos = step.notes.map((n) => noteInfo({ n, d: 1 }, track));
+  const infos = step.notes.map((n) => noteInfo(parseToken(n), track));
   const tap = async (k: number) => {
     await unlockAudio();
     setActive(k);

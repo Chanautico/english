@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { todayStr, useStore } from '../store/store';
-import { flatLessons } from '../data/curriculum';
+import { flatLessons, PHASES } from '../data/curriculum';
 import { BUILTIN_SONGS } from '../data/songs';
 import { Btn, Card, Icon, Progress } from '../components/ui';
 
@@ -11,6 +11,9 @@ export function ProgressoScreen() {
   const vl = flatLessons('violino'), gl = flatLessons('guitarra');
   const vDone = vl.filter((l) => s.completed[l.id]).length;
   const gDone = gl.filter((l) => s.completed[l.id]).length;
+
+  const phaseLessons = (t: 'violino' | 'guitarra', k: number) => PHASES[t][k].modules.flatMap((m) => m.lessons);
+  const phaseDone = (t: 'violino' | 'guitarra', k: number) => phaseLessons(t, k).every((l) => s.completed[l.id]);
 
   // últimos 7 dias
   const days = Array.from({ length: 7 }, (_, k) => {
@@ -25,8 +28,12 @@ export function ProgressoScreen() {
   const badges = [
     { id: 'first', label: 'Primeira lição', got: Object.keys(s.completed).length > 0 },
     { id: 'afinado', label: 'Afinou uma corda', got: s.badges.includes('afinado') },
-    { id: 'v-ini', label: 'Violino: Iniciante completo', got: vDone === vl.length },
-    { id: 'g-ini', label: 'Guitarra: Iniciante completo', got: gDone === gl.length },
+    { id: 'v-ini', label: 'Violino: Iniciante', got: phaseDone('violino', 0) },
+    { id: 'v-int', label: 'Violino: Intermediário', got: phaseDone('violino', 1) },
+    { id: 'v-adv', label: 'Violino: Avançado', got: phaseDone('violino', 2) },
+    { id: 'g-ini', label: 'Guitarra: Iniciante', got: phaseDone('guitarra', 0) },
+    { id: 'g-int', label: 'Guitarra: Intermediário', got: phaseDone('guitarra', 1) },
+    { id: 'g-adv', label: 'Guitarra: Avançado', got: phaseDone('guitarra', 2) },
     { id: 'st3', label: 'Ofensiva de 3 dias', got: s.streak.best >= 3 },
     { id: 'st7', label: 'Ofensiva de 7 dias', got: s.streak.best >= 7 },
     { id: 'binks', label: "Binks' Sake a 100%", got: s.badges.includes('binks') },
@@ -74,8 +81,21 @@ export function ProgressoScreen() {
 
       <Card className="space-y-3">
         <h2 className="font-bold">Trilhas</h2>
-        <div><div className="flex justify-between text-sm mb-1"><span>Violino · Iniciante</span><span className="text-mute">{vDone}/{vl.length}</span></div><Progress value={vDone / vl.length} /></div>
-        <div><div className="flex justify-between text-sm mb-1"><span>Guitarra · Iniciante</span><span className="text-mute">{gDone}/{gl.length}</span></div><Progress value={gDone / gl.length} /></div>
+        {(['violino', 'guitarra'] as const).map((t) => (
+          <div key={t} className="space-y-2">
+            <div className="flex justify-between text-sm font-semibold"><span>{t === 'violino' ? 'Violino' : 'Guitarra'}</span><span className="text-mute">{t === 'violino' ? vDone : gDone}/{t === 'violino' ? vl.length : gl.length} lições</span></div>
+            {PHASES[t].map((ph, k) => {
+              const ls = phaseLessons(t, k);
+              const d = ls.filter((l) => s.completed[l.id]).length;
+              return (
+                <div key={ph.id}>
+                  <div className="flex justify-between text-xs text-mute mb-1"><span>{ph.title}</span><span>{d}/{ls.length}</span></div>
+                  <Progress value={ls.length ? d / ls.length : 0} />
+                </div>
+              );
+            })}
+          </div>
+        ))}
         <div className="text-sm text-mute">Músicas desbloqueadas: {BUILTIN_SONGS.filter((sg) => s.settings.freeMode || s.xp >= sg.unlockXp).length}/{BUILTIN_SONGS.length} · na sua biblioteca: {allSongs.length - BUILTIN_SONGS.length}</div>
       </Card>
 

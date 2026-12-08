@@ -1,5 +1,5 @@
 // Detecção de frequência fundamental pelo algoritmo YIN (de Cheveigné & Kawahara, 2002).
-export interface PitchResult { freq: number; clarity: number; rms: number }
+export interface PitchResult { freq: number; clarity: number; rms: number; raw?: number }
 
 let diff: Float32Array | null = null;
 

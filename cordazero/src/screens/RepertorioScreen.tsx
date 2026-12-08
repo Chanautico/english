@@ -1,7 +1,7 @@
 import { useStore } from '../store/store';
-import { LEVEL_LABEL, UPCOMING_SONGS } from '../data/songs';
+import { LEVEL_LABEL } from '../data/songs';
 import type { Level, Song, Track } from '../data/types';
-import { Btn, Card, Chip, Icon, Progress } from '../components/ui';
+import { Btn, Card, Icon, Progress } from '../components/ui';
 
 export function RepertorioScreen({ track, openSong, openEditor, switchTrack }: {
   track: Track; openSong: (id: string) => void; openEditor: (id?: string) => void; switchTrack: () => void;
@@ -37,19 +37,12 @@ export function RepertorioScreen({ track, openSong, openEditor, switchTrack }: {
 
       {levels.map((lv) => {
         const list = allSongs.filter((sg) => sg.level === lv);
-        const upcoming = UPCOMING_SONGS.filter((u) => u.level === lv);
-        if (!list.length && !upcoming.length) return null;
+        if (!list.length) return null;
         return (
           <section key={lv} className="space-y-3">
             <h2 className="text-xl font-bold">{LEVEL_LABEL[lv]}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {list.map((sg) => <SongCard key={sg.id} song={sg} unlocked={isSongUnlocked(sg)} xp={s.xp} stat={s.songStats[sg.id]} onOpen={() => openSong(sg.id)} onEdit={sg.custom ? () => openEditor(sg.id) : undefined} />)}
-              {upcoming.map((u) => (
-                <div key={u.title} className="rounded-3xl border border-dashed border-line p-4 opacity-75">
-                  <div className="flex items-center gap-2 flex-wrap"><span className="font-bold">{u.title}</span><Chip>Em breve</Chip></div>
-                  <div className="text-sm text-mute">{u.source} · {u.focus}</div>
-                </div>
-              ))}
             </div>
           </section>
         );

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SeqNote, Track } from '../data/types';
 import type { Meter } from '../audio/metronome';
 import { noteInfo, withBows, type NoteInfo } from '../music/songTools';
-import { analyzeFreq, freqToMidi, midiToFreq, parseNote } from '../music/theory';
+import { analyzeFreq, freqToMidi, midiToFreq, parseNote, violinFingering } from '../music/theory';
+import { Staff, TabStrip } from './Notation';
 import { getCtx, unlockAudio } from '../audio/engine';
 import { click, createBus, playTone } from '../audio/synth';
 import type { PitchResult } from '../audio/pitch';
@@ -22,6 +23,7 @@ interface Props {
   full?: boolean;
   sections?: { name: string; start: number; end: number }[];
   initialTempo?: number;
+  pickup?: number;
   onComplete?: (accuracy: number, tempoPct: number, mode: 'follow' | 'tempo' | 'listen') => void;
 }
 
@@ -29,7 +31,7 @@ interface Sched { i: number; start: number; end: number }
 
 const MIC_LATENCY = 0.07;
 
-export function NotePractice({ notes: raw, bpm, meter, track, full, sections, initialTempo = 100, onComplete }: Props) {
+export function NotePractice({ notes: raw, bpm, meter, track, full, sections, initialTempo = 100, pickup = 0, onComplete }: Props) {
   const { s } = useStore();
   const a4 = s.settings.a4;
   const tol = s.settings.tolerance;
@@ -47,6 +49,7 @@ export function NotePractice({ notes: raw, bpm, meter, track, full, sections, in
   const [summary, setSummary] = useState<{ acc: number; hits: number; total: number; mode: Mode } | null>(null);
   const [heard, setHeard] = useState<{ name: string; ok: boolean } | null>(null);
   const [countIn, setCountIn] = useState(false);
+  const [showScore, setShowScore] = useState(true);
 
   const micOn = mode === 'follow' || mode === 'tempo';
   usePracticeTimer(mode !== 'idle');
@@ -134,8 +137,11 @@ export function NotePractice({ notes: raw, bpm, meter, track, full, sections, in
       const dur = n.d * spb;
       sched.push({ i, start: t, end: t + dur });
       if (n.n !== 'r' && (m === 'listen')) {
-        const p = parseNote(n.n)!;
-        playTone(track, midiToFreq(p.midi, a4), t, dur * (track === 'violino' ? 0.94 : 1), n.acc ? 0.8 : 0.6, bus.node);
+        const legato = notes[i + 1]?.lig ? 1.0 : 0.94;
+        [n.n, n.n2].forEach((nm) => {
+          const p = nm ? parseNote(nm) : null;
+          if (p) playTone(track, midiToFreq(p.midi, a4), t, dur * (track === 'violino' ? legato : 1), (n.acc ? 0.8 : 0.6) * (n.n2 ? 0.75 : 1), bus.node);
+        });
       }
       t += dur;
     }
@@ -197,9 +203,12 @@ export function NotePractice({ notes: raw, bpm, meter, track, full, sections, in
   };
 
   // ------ análise do microfone ------
-  const matches = (midiF: number, target: number) => {
-    const d = (midiF - target) * 100;
-    return Math.abs(d) <= tol || Math.abs(Math.abs(d) - 1200) <= tol; // tolera erro de oitava do detector
+  const matches = (midiF: number, target: number, target2?: number) => {
+    const ok1 = (t: number) => {
+      const d = (midiF - t) * 100;
+      return Math.abs(d) <= tol || Math.abs(Math.abs(d) - 1200) <= tol; // tolera erro de oitava do detector
+    };
+    return ok1(target) || (target2 !== undefined && ok1(target2)); // corda dupla: vale qualquer das duas
   };
 
   const onFrame = useCallback((pr: PitchResult | null) => {
@@ -216,7 +225,7 @@ export function NotePractice({ notes: raw, bpm, meter, track, full, sections, in
       const sc = r.sched.find((x) => t >= x.start + 0.04 && t < x.end);
       if (!sc || notes[sc.i].n === 'r') return;
       const target = infos[sc.i].midi;
-      const ok = matches(mf, target);
+      const ok = matches(mf, target, infos[sc.i].midi2);
       const st = (r.stats[sc.i] ??= { good: 0, total: 0 });
       st.total++;
       if (ok) st.good++;
@@ -232,7 +241,7 @@ export function NotePractice({ notes: raw, bpm, meter, track, full, sections, in
       const i = curRef.current;
       const target = infos[i]?.midi;
       if (target === undefined) return;
-      const ok = matches(mf, target);
+      const ok = matches(mf, target, infos[i]?.midi2);
       setHeard({ name: `${an.pt}${an.octave}`, ok });
       if (ok) {
         r.follow.good++;
@@ -280,7 +289,10 @@ export function NotePractice({ notes: raw, bpm, meter, track, full, sections, in
     if (mode !== 'idle') return;
     setCur(i);
     const n = notes[i];
-    if (n.n !== 'r') unlockAudio().then(() => playTone(track, midiToFreq(infos[i].midi, a4), 0, 0.9, 0.6));
+    if (n.n !== 'r') unlockAudio().then(() => {
+      playTone(track, midiToFreq(infos[i].midi, a4), 0, 0.9, 0.6);
+      if (infos[i].midi2) playTone(track, midiToFreq(infos[i].midi2!, a4), 0, 0.9, 0.5);
+    });
   };
 
   const replayCurrent = async () => {
@@ -301,6 +313,10 @@ export function NotePractice({ notes: raw, bpm, meter, track, full, sections, in
   if (track === 'violino') {
     if (nextInfo && nextInfo.stringIndex >= 0 && nextIdx !== cur) vMarks.push({ stringIndex: nextInfo.stringIndex, semis: nextInfo.semis, finger: nextInfo.finger, active: false });
     if (!info.rest && info.stringIndex >= 0) vMarks.push({ stringIndex: info.stringIndex, semis: info.semis, finger: info.finger, active: true });
+    if (!info.rest && info.midi2) {
+      const f2 = violinFingering(info.midi2);
+      if (f2) vMarks.push({ stringIndex: f2.stringIndex, semis: f2.semis, finger: f2.finger, active: true });
+    }
   } else {
     if (nextInfo && nextInfo.stringIndex >= 0) gMarks.push({ stringIndex: nextInfo.stringIndex, fret: nextInfo.fret, active: false });
     if (!info.rest && info.stringIndex >= 0) gMarks.push({ stringIndex: info.stringIndex, fret: info.fret, active: true });
@@ -334,6 +350,16 @@ export function NotePractice({ notes: raw, bpm, meter, track, full, sections, in
         <div className="mt-3">
           {track === 'violino' ? <ViolinBoard marks={vMarks} /> : <GuitarBoard marks={gMarks} />}
         </div>
+        {showScore && (
+          <div className="mt-3">
+            {track === 'violino'
+              ? <Staff notes={notes} meter={meter} pickup={pickup} cur={cur} onTap={mode === 'idle' || picking !== null ? tapChip : undefined} />
+              : <TabStrip notes={notes} positions={infos.map((inf) => ({ string: inf.stringIndex >= 0 ? 6 - inf.stringIndex : 1, fret: inf.fret }))} meter={meter} pickup={pickup} cur={cur} onTap={mode === 'idle' || picking !== null ? tapChip : undefined} />}
+          </div>
+        )}
+        <button onClick={() => setShowScore((v) => !v)} className="mt-2 min-h-11 text-sm text-mute underline underline-offset-4">
+          {showScore ? `Ocultar ${track === 'violino' ? 'partitura' : 'tablatura'}` : `Mostrar ${track === 'violino' ? 'partitura' : 'tablatura'}`}
+        </button>
       </div>
 
       {/* Fita de notas */}
@@ -358,8 +384,8 @@ export function NotePractice({ notes: raw, bpm, meter, track, full, sections, in
                   ${inLoop && loopOn ? 'ring-2 ring-[var(--acc)]/60' : ''} ${picking === i ? 'ring-2 ring-warn' : ''}`}
                 aria-label={inf.rest ? 'Pausa' : `${inf.pt}${inf.octave}, ${inf.stringLabel}, ${inf.fingerLabel}`}
               >
-                <div className="text-[13px] font-bold">{inf.rest ? '𝄽' : inf.pt}</div>
-                <div className="text-[11px] opacity-80">{inf.rest ? '' : `${nt.b === 'U' ? '↑' : '↓'} ${track === 'violino' ? inf.finger : inf.fret}`}</div>
+                <div className="text-[13px] font-bold whitespace-nowrap">{inf.rest ? '𝄽' : inf.pt}</div>
+                <div className="text-[11px] opacity-80">{inf.rest ? '' : `${nt.lig ? '⌒' : ''}${nt.b === 'U' ? '↑' : '↓'} ${track === 'violino' ? inf.finger : inf.fret}`}</div>
               </button>
             );
           })}

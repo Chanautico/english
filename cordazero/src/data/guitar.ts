@@ -1,16 +1,6 @@
-import type { Phase, SeqNote } from './types';
-import { GUITAR_STRINGS, midiToSci } from '../music/theory';
-
-/** "corda/casa[:dur[:D|U]]" → nota. Ex.: "1/3:0.5:D" = corda 1, casa 3, colcheia, palhetada ↓ */
-const tab = (s: string, d = 1): SeqNote[] =>
-  s.trim().split(/\s+/).map((t) => {
-    const [pos, dur, b] = t.split(':');
-    const [str, fret] = pos.split('/').map(Number);
-    const midi = GUITAR_STRINGS.find((g) => g.num === str)!.midi + fret;
-    const x: SeqNote = { n: midiToSci(midi), d: dur ? parseFloat(dur) : d, gs: str, fr: fret };
-    if (b === 'D' || b === 'U') x.b = b;
-    return x;
-  });
+import type { Phase } from './types';
+import { tab } from '../music/tokens';
+import { GUITAR_INTERMEDIATE, GUITAR_ADVANCED } from './guitarMore';
 
 export const GUITAR_PHASES: Phase[] = [
   {
@@ -126,20 +116,6 @@ export const GUITAR_PHASES: Phase[] = [
       },
     ],
   },
-  {
-    id: 'intermediario', title: 'Intermediário', modules: [],
-    upcoming: [
-      { index: 3, title: 'Pestanas e ritmo', topics: 'Barre chords (formas E e A), batidas sincopadas, abafamento' },
-      { index: 4, title: 'Técnicas de expressão', topics: 'Bends, hammer-on, pull-off, slides, vibrato na guitarra' },
-      { index: 5, title: 'Pentatônica e tablatura fluente', topics: '5 desenhos da pentatônica, licks, leitura rápida de tablatura' },
-    ],
-  },
-  {
-    id: 'avancado', title: 'Avançado', modules: [],
-    upcoming: [
-      { index: 6, title: 'Modos gregos', topics: 'Jônio a Lócrio, sonoridade de cada modo, aplicação em solos' },
-      { index: 7, title: 'Técnicas avançadas', topics: 'Sweep picking, economy picking, tapping, legato' },
-      { index: 8, title: 'Harmonia e improviso', topics: 'Improvisação sobre progressões, CAGED, inversões, harmonia funcional' },
-    ],
-  },
+  { id: 'intermediario', title: 'Intermediário', modules: GUITAR_INTERMEDIATE },
+  { id: 'avancado', title: 'Avançado', modules: GUITAR_ADVANCED },
 ];

@@ -65,6 +65,12 @@ export function violinFingering(midi: number): ViolinFinger | null {
   return null;
 }
 
+/** Posições mais altas: dedo e posição informados explicitamente (vs + f + p). */
+export function describeViolinExplicit(stringIndex: number, semis: number, finger: number, pos = 1): ViolinFinger {
+  const label = finger === 0 ? 'Corda solta' : `Dedo ${finger}${pos > 1 ? ` · ${pos}ª pos.` : ''}`;
+  return { string: VIOLIN_STRINGS[stringIndex].name, stringIndex, finger, label, semis };
+}
+
 export function describeViolin(stringIndex: number, semis: number): ViolinFinger {
   const map: Record<number, [number, string]> = {
     0: [0, 'Corda solta'],
@@ -111,7 +117,7 @@ export function guitarPosition(midi: number): { string: number; fret: number } |
 }
 
 // Acordes: frets da corda 6 → 1 (-1 = não tocar)
-export interface ChordShape { name: string; label: string; frets: number[]; fingers?: (number | null)[]; baseFret?: number }
+export interface ChordShape { name: string; label: string; frets: number[]; fingers?: (number | null)[] }
 export const CHORDS: Record<string, ChordShape> = {
   Em: { name: 'Em', label: 'Mi menor', frets: [0, 2, 2, 0, 0, 0], fingers: [null, 2, 3, null, null, null] },
   Am: { name: 'Am', label: 'Lá menor', frets: [-1, 0, 2, 2, 1, 0], fingers: [null, null, 2, 3, 1, null] },
@@ -124,6 +130,33 @@ export const CHORDS: Record<string, ChordShape> = {
   G5: { name: 'G5', label: 'Power chord de Sol', frets: [3, 5, 5, -1, -1, -1], fingers: [1, 3, 4, null, null, null] },
   C5: { name: 'C5', label: 'Power chord de Dó', frets: [-1, 3, 5, 5, -1, -1], fingers: [null, 1, 3, 4, null, null] },
   D5: { name: 'D5', label: 'Power chord de Ré', frets: [-1, 5, 7, 7, -1, -1], fingers: [null, 1, 3, 4, null, null] },
+  A: { name: 'A', label: 'Lá maior', frets: [-1, 0, 2, 2, 2, 0], fingers: [null, null, 1, 2, 3, null] },
+  Dm: { name: 'Dm', label: 'Ré menor', frets: [-1, -1, 0, 2, 3, 1], fingers: [null, null, null, 2, 3, 1] },
+  // pestanas
+  F: { name: 'F', label: 'Fá maior (pestana forma E)', frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1] },
+  Fm: { name: 'Fm', label: 'Fá menor (pestana forma Em)', frets: [1, 3, 3, 1, 1, 1], fingers: [1, 3, 4, 1, 1, 1] },
+  G3: { name: 'G', label: 'Sol maior (pestana casa 3)', frets: [3, 5, 5, 4, 3, 3], fingers: [1, 3, 4, 2, 1, 1] },
+  Bm: { name: 'Bm', label: 'Si menor (pestana forma Am)', frets: [-1, 2, 4, 4, 3, 2], fingers: [null, 1, 3, 4, 2, 1] },
+  Bb: { name: 'B♭', label: 'Si bemol (pestana forma A)', frets: [-1, 1, 3, 3, 3, 1], fingers: [null, 1, 2, 3, 4, 1] },
+  // tétrades
+  A7: { name: 'A7', label: 'Lá com sétima', frets: [-1, 0, 2, 0, 2, 0], fingers: [null, null, 2, null, 3, null] },
+  D7: { name: 'D7', label: 'Ré com sétima', frets: [-1, -1, 0, 2, 1, 2], fingers: [null, null, null, 2, 1, 3] },
+  E7: { name: 'E7', label: 'Mi com sétima', frets: [0, 2, 0, 1, 0, 0], fingers: [null, 2, null, 1, null, null] },
+  Am7: { name: 'Am7', label: 'Lá menor com sétima', frets: [-1, 0, 2, 0, 1, 0], fingers: [null, null, 2, null, 1, null] },
+  Dm7: { name: 'Dm7', label: 'Ré menor com sétima', frets: [-1, -1, 0, 2, 1, 1], fingers: [null, null, null, 2, 1, 1] },
+  G7: { name: 'G7', label: 'Sol com sétima', frets: [3, 2, 0, 0, 0, 1], fingers: [3, 2, null, null, null, 1] },
+  Cmaj7: { name: 'C7M', label: 'Dó com sétima maior', frets: [-1, 3, 2, 0, 0, 0], fingers: [null, 3, 2, null, null, null] },
+  Bdim: { name: 'B°', label: 'Si diminuto', frets: [-1, 2, 3, 4, 3, -1], fingers: [null, 1, 2, 4, 3, null] },
+  // CAGED de Dó
+  'C-C': { name: 'C', label: 'Forma de C (aberta)', frets: [-1, 3, 2, 0, 1, 0], fingers: [null, 3, 2, null, 1, null] },
+  'C-A': { name: 'C', label: 'Forma de A (casa 3)', frets: [-1, 3, 5, 5, 5, 3], fingers: [null, 1, 2, 3, 4, 1] },
+  'C-G': { name: 'C', label: 'Forma de G (casa 5)', frets: [8, 7, 5, 5, 5, 8], fingers: [3, 2, 1, 1, 1, 4] },
+  'C-E': { name: 'C', label: 'Forma de E (casa 8)', frets: [8, 10, 10, 9, 8, 8], fingers: [1, 3, 4, 2, 1, 1] },
+  'C-D': { name: 'C', label: 'Forma de D (casa 10)', frets: [-1, -1, 10, 12, 13, 12], fingers: [null, null, 1, 2, 4, 3] },
+  // inversões de tríade (cordas 3-2-1)
+  'C-t0': { name: 'C', label: 'Fundamental (Dó-Mi-Sol)', frets: [-1, -1, -1, 5, 5, 3], fingers: [null, null, null, 2, 3, 1] },
+  'C-t1': { name: 'C/E', label: '1ª inversão (Mi-Sol-Dó)', frets: [-1, -1, -1, 9, 8, 8], fingers: [null, null, null, 2, 1, 1] },
+  'C-t2': { name: 'C/G', label: '2ª inversão (Sol-Dó-Mi)', frets: [-1, -1, -1, 12, 13, 12], fingers: [null, null, null, 1, 2, 1] },
 };
 
 export function chordFreqs(c: ChordShape, a4 = 440) {

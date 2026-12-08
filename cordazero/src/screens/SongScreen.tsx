@@ -30,6 +30,13 @@ export function SongScreen({ song, track, onBack, onEdit }: { song: Song; track:
         {stat?.mastered && <Chip className="text-warn border-warn/50"><Icon name="star" size={12} /> Dominada</Chip>}
       </div>
 
+      {song.approx && (
+        <div className="rounded-2xl border border-warn/50 bg-warn/10 p-3 text-[15px] flex gap-2">
+          <Icon name="info" className="shrink-0 text-warn mt-0.5" />
+          <span><strong>Melodia aproximada.</strong> Este arranjo foi escrito de ouvido/memória. Compare com a música original e, se alguma nota soar diferente, ajuste importando sua versão em ABC no editor.</span>
+        </div>
+      )}
+
       <Card className="!p-0 overflow-hidden">
         <button onClick={() => setShowTips((v) => !v)} className="w-full min-h-12 px-4 flex items-center justify-between text-left" aria-expanded={showTips}>
           <span className="font-semibold">Foco: {song.focus}</span>
@@ -38,7 +45,7 @@ export function SongScreen({ song, track, onBack, onEdit }: { song: Song; track:
         {showTips && (
           <ul className="px-4 pb-4 space-y-2 text-[15.5px] text-ink/90 list-disc pl-8">
             {song.tips.map((t, i) => <li key={i}>{t}</li>)}
-            {song.custom ? null : <li className="text-mute list-none -ml-4 text-sm">Arranjo-base simplificado do trecho-tema para estudo. Ajuste notas e arcadas no editor se quiser outra versão.</li>}
+            {song.custom ? null : <li className="text-mute list-none -ml-4 text-sm">Trecho-tema curto em arranjo simplificado para estudo.</li>}
           </ul>
         )}
       </Card>
@@ -51,6 +58,7 @@ export function SongScreen({ song, track, onBack, onEdit }: { song: Song; track:
         full
         sections={song.sections}
         initialTempo={initialTempo}
+        pickup={song.pickup ?? 0}
         onComplete={(acc, tempo, mode) => {
           if (mode === 'listen') return;
           recordSong(song.id, acc, tempo);

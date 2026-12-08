@@ -1,12 +1,6 @@
-import type { Phase, SeqNote } from './types';
-
-const seq = (s: string, d = 1): SeqNote[] =>
-  s.trim().split(/\s+/).map((t) => {
-    const [n, dur, b] = t.split(':');
-    const x: SeqNote = { n, d: dur ? parseFloat(dur) : d };
-    if (b === 'D' || b === 'U') x.b = b;
-    return x;
-  });
+import type { Module, Phase } from './types';
+import { seq } from '../music/tokens';
+import { VIOLIN_INTERMEDIATE, VIOLIN_ADVANCED } from './violinMore';
 
 export const VIOLIN_PHASES: Phase[] = [
   {
@@ -136,20 +130,7 @@ export const VIOLIN_PHASES: Phase[] = [
       },
     ],
   },
-  {
-    id: 'intermediario', title: 'Intermediário', modules: [],
-    upcoming: [
-      { index: 3, title: 'Leitura de partitura', topics: 'Pauta, clave de sol, figuras rítmicas, armaduras, leitura à primeira vista' },
-      { index: 4, title: 'Golpes de arco e escalas', topics: 'Ligaduras, staccato, detaché, escalas maiores/menores em 1 e 2 oitavas, mudança de corda limpa' },
-      { index: 5, title: '3ª posição e vibrato', topics: 'Introdução à 3ª posição, mudanças guiadas, fundamentos do vibrato (pulso e braço)' },
-    ],
-  },
-  {
-    id: 'avancado', title: 'Avançado', modules: [],
-    upcoming: [
-      { index: 6, title: 'Mudanças de posição', topics: '1ª, 3ª e 5ª posições, mudanças com nota-guia, glissando expressivo' },
-      { index: 7, title: 'Arco virtuoso', topics: 'Spiccato, golpes rápidos, cordas duplas (double stops), acordes' },
-      { index: 8, title: 'Expressão', topics: 'Arpejos em 3 oitavas, vibrato expressivo, dinâmica avançada, fraseado' },
-    ],
-  },
+  { id: 'intermediario', title: 'Intermediário', modules: VIOLIN_INTERMEDIATE },
+  { id: 'avancado', title: 'Avançado', modules: VIOLIN_ADVANCED },
 ];
+export type { Module };

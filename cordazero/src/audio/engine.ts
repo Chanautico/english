@@ -39,9 +39,20 @@ export function onUnlockChange(fn: (ok: boolean) => void) {
   return () => listeners.delete(fn);
 }
 
+/**
+ * iOS 17+: a "Audio Session API" decide como o Safari trata o som.
+ * 'playback' faz o Web Audio tocar mesmo com a chave do iPhone no modo silencioso;
+ * 'play-and-record' é usado enquanto o microfone está aberto.
+ */
+export function setAudioSession(type: 'playback' | 'play-and-record' | 'auto') {
+  const nav = navigator as unknown as { audioSession?: { type: string } };
+  try { if (nav.audioSession) nav.audioSession.type = type; } catch { /* sem suporte */ }
+}
+
 /** Deve ser chamado dentro de um gesto do usuário (toque/clique). */
 export async function unlockAudio(): Promise<boolean> {
   const c = getCtx();
+  if (!unlocked) setAudioSession('playback');
   try {
     if (c.state !== 'running') await c.resume();
     // Buffer silencioso: exigência histórica do Safari iOS para "acordar" a saída de áudio.

@@ -23,7 +23,7 @@ export function TrilhaScreen({ track, openLesson }: { track: Track; openLesson: 
         <div className="relative">
           <div className="text-mute text-sm">Trilha {track === 'violino' ? 'Violino' : 'Guitarra'}</div>
           <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight mt-1">
-            {doneCount === 0 ? 'Do zero, um passo por vez.' : doneCount === all.length ? 'Fase iniciante concluída!' : `${doneCount} de ${all.length} lições`}
+            {doneCount === 0 ? 'Do zero, um passo por vez.' : doneCount === all.length ? 'Trilha completa: do zero ao avançado!' : `${doneCount} de ${all.length} lições`}
           </h1>
           <Progress value={doneCount / all.length} className="mt-4 max-w-md" />
           {nextLesson && (
