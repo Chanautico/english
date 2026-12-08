@@ -28,6 +28,10 @@ Depois faça commit e push. A pasta `docs/cordazero/` é servida de duas formas:
 - **Link instantâneo por commit (sem configurar nada):** `https://rawcdn.githack.com/<usuário>/<repo>/<hash-do-commit>/docs/cordazero/index.html` (cada commit gera um link novo e permanente).
 
 No iPhone: abra no **Safari**, toque na tela (destrava o áudio), permita o microfone e use **Compartilhar → Adicionar à Tela de Início**.
+
+### Offline e backup
+- **Offline:** `public/sw.js` (service worker) guarda o app no aparelho na primeira visita; depois ele abre sem internet. A página é buscada na rede primeiro (para receber atualizações) e cai para o cache quando offline. Ao mudar o `sw.js`, troque `CACHE` (`cordazero-v1` → `v2`).
+- **Backup:** *Progresso → Backup e uso offline*. "Salvar backup" abre a folha de compartilhar do iPhone (Salvar em Arquivos, AirDrop, WhatsApp…) ou baixa um `.json`; "Restaurar" lê o arquivo, mostra um resumo e só substitui depois de confirmar. Também dá para copiar/colar como texto.
 Se não sair som, confira o volume e desative o modo silencioso (no iOS 17+ o app já pede ao Safari para tocar mesmo no silencioso).
 
 ## Arquitetura

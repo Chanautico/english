@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { getOfflineState, onOfflineState, type OfflineState } from '../offline';
+import { parseBackup } from '../store/store';
 import { todayStr, useStore } from '../store/store';
 import { flatLessons, PHASES } from '../data/curriculum';
 import { BUILTIN_SONGS } from '../data/songs';
@@ -111,6 +113,8 @@ export function ProgressoScreen() {
         </div>
       </Card>
 
+      <BackupCard />
+
       <Card className="space-y-4">
         <h2 className="font-bold flex items-center gap-2"><Icon name="settings" size={18} /> Ajustes</h2>
         <Row label={`Lá de referência: ${s.settings.a4} Hz`} hint="Orquestras usam 440–443 Hz.">
@@ -149,5 +153,110 @@ function Toggle({ label, on, set }: { label: string; on: boolean; set: (v: boole
         <span className={`block w-6 h-6 rounded-full bg-ink transition ${on ? 'translate-x-6' : ''}`} />
       </span>
     </button>
+  );
+}
+
+function BackupCard() {
+  const { exportData, importData, toast } = useStore();
+  const [offline, setOffline] = useState<OfflineState>(getOfflineState());
+  const [pending, setPending] = useState<{ raw: string; summary: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [paste, setPaste] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+  useEffect(() => onOfflineState(setOffline), []);
+
+  const fileName = `cordazero-backup-${todayStr()}.json`;
+
+  const save = async () => {
+    const text = exportData();
+    const file = new File([text], fileName, { type: 'application/json' });
+    const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
+    // iPhone: a folha de compartilhar permite "Salvar em Arquivos", AirDrop, WhatsApp, e-mail…
+    if (nav.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Backup do CordaZero' }); return; } catch (e) {
+        if ((e as DOMException)?.name === 'AbortError') return;
+      }
+    }
+    try {
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+      toast('Backup salvo nos downloads.');
+    } catch {
+      toast('Não foi possível salvar o arquivo aqui. Use “Copiar como texto”.');
+    }
+  };
+
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(exportData()); toast('Backup copiado! Cole em uma nota ou mensagem para guardar.'); }
+    catch { toast('Não foi possível copiar neste navegador.'); }
+  };
+
+  const check = (raw: string) => {
+    const r = parseBackup(raw);
+    if (!r.ok) { setError(r.error); setPending(null); return; }
+    setError(null);
+    setPending({ raw, summary: r.summary });
+  };
+
+  const onFile = async (f: File | undefined) => {
+    if (!f) return;
+    check(await f.text());
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
+  const confirm = () => {
+    if (!pending) return;
+    const r = importData(pending.raw);
+    if (r.ok) { toast(`Backup restaurado: ${r.summary}`, 'unlock'); setPending(null); setPasteOpen(false); setPaste(''); }
+    else setError(r.error);
+  };
+
+  const offlineText = offline === 'ready' ? 'Pronto: o app abre mesmo sem internet.'
+    : offline === 'installing' ? 'Preparando… mantenha a internet ligada por alguns segundos.'
+    : offline === 'error' ? 'Indisponível aqui (este link não permite). Funciona no endereço publicado (GitHub Pages).'
+    : 'Indisponível neste navegador ou endereço.';
+
+  return (
+    <Card className="space-y-4">
+      <h2 className="font-bold">Backup e uso offline</h2>
+      <div className="flex items-start gap-3">
+        <span className={`shrink-0 mt-1 w-3 h-3 rounded-full ${offline === 'ready' ? 'bg-ok' : offline === 'installing' ? 'bg-warn' : 'bg-mute/50'}`} aria-hidden="true" />
+        <div><div className="text-[15px] font-semibold">Modo offline</div><div className="text-sm text-mute">{offlineText}</div></div>
+      </div>
+      <div>
+        <div className="text-[15px] font-semibold">Backup do progresso</div>
+        <p className="text-sm text-mute">Guarda XP, ofensiva, lições, músicas importadas, estatísticas e ajustes num arquivo. Use para trocar de celular ou se for limpar os dados do navegador.</p>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Btn variant="primary" onClick={save}><Icon name="copy" size={18} /> Salvar backup</Btn>
+        <Btn onClick={() => fileRef.current?.click()}><Icon name="loop" size={18} /> Restaurar</Btn>
+      </div>
+      <input ref={fileRef} type="file" accept="application/json,.json,text/plain" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} aria-label="Arquivo de backup" />
+      <div className="flex flex-wrap gap-2">
+        <Btn variant="ghost" onClick={copy} className="text-sm">Copiar como texto</Btn>
+        <Btn variant="ghost" onClick={() => setPasteOpen((v) => !v)} className="text-sm" aria-expanded={pasteOpen}>Colar backup em texto</Btn>
+      </div>
+      {pasteOpen && (
+        <div className="space-y-2">
+          <textarea value={paste} onChange={(e) => setPaste(e.target.value)} placeholder='Cole aqui o texto que começa com {"app":"CordaZero"…' className="w-full min-h-32 rounded-2xl bg-ebony border border-line p-3 font-mono text-[14px] text-ink" aria-label="Texto do backup" />
+          <Btn onClick={() => check(paste)} disabled={!paste.trim()} className="w-full">Conferir backup</Btn>
+        </div>
+      )}
+      {error && <p className="text-bad text-sm bg-bad/10 border border-bad/30 rounded-xl p-3">{error}</p>}
+      {pending && (
+        <div className="rounded-2xl border border-warn/50 bg-warn/10 p-3 space-y-2">
+          <p className="text-[15px]">Substituir o progresso atual deste aparelho por este backup?</p>
+          <p className="text-sm font-semibold">{pending.summary}</p>
+          <div className="flex gap-2">
+            <Btn onClick={() => setPending(null)} className="flex-1">Cancelar</Btn>
+            <Btn variant="primary" onClick={confirm} className="flex-1">Restaurar</Btn>
+          </div>
+        </div>
+      )}
+    </Card>
   );
 }

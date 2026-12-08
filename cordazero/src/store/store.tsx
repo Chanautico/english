@@ -61,6 +61,33 @@ function load(): AppState {
   }
 }
 
+/** Lê e valida um arquivo de backup. Campos ausentes ou estranhos voltam ao padrão. */
+export function parseBackup(raw: string): { ok: true; state: AppState; summary: string } | { ok: false; error: string } {
+  let obj: unknown;
+  try { obj = JSON.parse(raw); } catch { return { ok: false, error: 'O arquivo não é um JSON válido.' }; }
+  const o = obj as { app?: string; data?: Partial<AppState> };
+  if (!o || o.app !== 'CordaZero' || typeof o.data !== 'object' || !o.data) {
+    return { ok: false, error: 'Este arquivo não é um backup do CordaZero.' };
+  }
+  const d = o.data;
+  const num = (v: unknown, def: number) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : def);
+  const obj2 = <T,>(v: unknown, def: T): T => (v && typeof v === 'object' && !Array.isArray(v) ? (v as T) : def);
+  const state: AppState = {
+    track: d.track === 'violino' || d.track === 'guitarra' ? d.track : DEFAULT.track,
+    xp: num(d.xp, 0),
+    streak: { ...DEFAULT.streak, ...obj2(d.streak, {}) },
+    completed: obj2(d.completed, {}),
+    unlockedSongs: Array.isArray(d.unlockedSongs) ? d.unlockedSongs.filter((x) => typeof x === 'string') : [],
+    songStats: obj2(d.songStats, {}),
+    customSongs: Array.isArray(d.customSongs) ? d.customSongs.filter((c) => c && typeof c.id === 'string' && Array.isArray(c.notes)).map((c) => ({ ...c, custom: true })) : [],
+    practice: obj2(d.practice, {}),
+    badges: Array.isArray(d.badges) ? d.badges.filter((x) => typeof x === 'string') : [],
+    settings: { ...DEFAULT.settings, ...obj2(d.settings, {}) },
+  };
+  const summary = `${state.xp} XP · ${Object.keys(state.completed).length} lições · ${state.customSongs.length} música(s) importada(s)`;
+  return { ok: true, state, summary };
+}
+
 export interface Toast { id: number; text: string; kind: 'xp' | 'info' | 'unlock' }
 
 interface Ctx {
@@ -75,6 +102,8 @@ interface Ctx {
   award: (badge: string, label: string) => void;
   setSettings: (p: Partial<Settings>) => void;
   reset: () => void;
+  exportData: () => string;
+  importData: (raw: string) => { ok: true; summary: string } | { ok: false; error: string };
   toasts: Toast[];
   toast: (text: string, kind?: Toast['kind']) => void;
   allSongs: Song[];
@@ -162,6 +191,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     setSettings: (patch) => setS((p) => ({ ...p, settings: { ...p.settings, ...patch } })),
     reset: () => setS({ ...DEFAULT }),
+    exportData: () => JSON.stringify({ app: 'CordaZero', version: 1, exportedAt: new Date().toISOString(), data: s }, null, 1),
+    importData: (raw) => {
+      const r = parseBackup(raw);
+      if (!r.ok) return r;
+      setS(r.state);
+      return { ok: true, summary: r.summary };
+    },
     allSongs: [...BUILTIN_SONGS, ...s.customSongs],
     isSongUnlocked: (sg) => !!sg.custom || s.settings.freeMode || s.unlockedSongs.includes(sg.id) || s.xp >= sg.unlockXp,
   }), [s, toasts, toast, applyGain]);
