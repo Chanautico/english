@@ -28,25 +28,34 @@ function sectionsByBars(notes: SeqNote[], meter: Meter, pickup: number, defs: [s
   return out;
 }
 
-// ---------- Binks' Sake (One Piece) — Ré maior, 6/8 ----------
+// ---------- Binks' Sake (One Piece) — Mi♭ maior, 4/4 ----------
+// Transcrita da partitura de violino enviada pelo aluno. Introdução com ritornelo já repetida.
+// Colcheia pontuada + semicolcheia ligadas na mesma arcada (~). Tercina = 3 notas de 1/3 de tempo.
+const T = 1 / 3;
+const binksIntro = `
+  G4:${T} Bb4:${T} Bb4:${T} Bb4:2 C5:0.75 ~Bb4:0.25
+  G4:1 Bb4:2 r:1
+  G4:${T} Bb4:${T} Bb4:${T} Bb4:2 C5:0.75 ~Bb4:0.25
+  G4:1 Eb4:2 r:1`;
+const binksA1 = `
+  Bb4:0.75:D ~G4:0.25 F4:0.75 ~Eb4:0.25 C4:0.75 ~D4:0.25 Eb4:1
+  Bb4:0.75:D ~G4:0.25 F4:0.75 ~Eb4:0.25 C4:0.75 ~Eb4:0.25 D4:1
+  C4:0.75:D ~Eb4:0.25 D4:1 C4:0.75 ~D4:0.25 Eb4:0.75 ~Ab4:0.25`;
+const binksB1 = `
+  Bb5:0.75:D ~G5:0.25 F5:0.75 ~Eb5:0.25 C5:0.75 ~D5:0.25 Eb5:1
+  Bb5:0.75:D ~G5:0.25 F5:0.75 ~Eb5:0.25 C5:0.75 ~D5:0.25 Bb4:1`;
 const binks = seq(`
-  A4:0.5:U
-  D5:1:D! D5:0.5:U D5:1:D E5:0.5:U
-  F#5:1:D! E5:0.5:U D5:1:D B4:0.5:U
-  A4:1:D! F#4:0.5:U A4:1:D D5:0.5:U
-  E5:1.5:D! r:1 A4:0.5:U
-  D5:1:D! D5:0.5:U D5:1:D E5:0.5:U
-  F#5:1:D! G5:0.5:U A5:1:D F#5:0.5:U
-  E5:1:D! C#5:0.5:U A4:1:D C#5:0.5:U
-  D5:1.5:D! r:1.5
-  A5:1:D! A5:0.5:U F#5:1:D F#5:0.5:U
-  G5:1:D! G5:0.5:U E5:1:D E5:0.5:U
-  F#5:1:D! D5:0.5:U E5:1:D C#5:0.5:U
-  D5:1.5:D! r:1 A4:0.5:U
-  D5:1:D! F#5:0.5:U A5:1:D F#5:0.5:U
-  G5:1:D! E5:0.5:U C#5:1:D A4:0.5:U
-  B4:1:D! C#5:0.5:U E5:1:D C#5:0.5:U
-  D5:3:D!
+  ${binksIntro} ${binksIntro}
+  ${binksA1}
+  G4:0.75:D ~G4:0.25 F4:0.75 ~Eb4:0.25 F4:2
+  ${binksA1}
+  G4:0.75:D ~G4:0.25 F4:0.75 ~Eb4:0.25 Eb4:2
+  ${binksB1}
+  C5:0.75:D ~Eb5:0.25 Bb4:1 C5:0.75 ~D5:0.25 Eb5:0.75 ~G5:0.25
+  G5:0.75:D ~G5:0.25 F5:0.75 ~Eb5:0.25 F5:2
+  ${binksB1}
+  C5:0.75:D ~Eb5:0.25 Bb4:1 C5:0.75 ~D5:0.25 Eb5:0.75 ~Ab5:0.25
+  G5:0.75:D ~G5:0.25 F5:0.75 ~Eb5:0.25 Eb5:2
 `);
 
 // ---------- He's a Pirate (Piratas do Caribe) — Ré menor, 6/8 ----------
@@ -160,16 +169,17 @@ const gurenge = seq(`
 
 export const BUILTIN_SONGS: Song[] = [
   {
-    id: 'binks-sake', title: "Binks' Sake", source: 'One Piece', level: 'facil', bpm: 132, meter: '6/8', key: 'Ré maior',
-    focus: 'Ritmo 6/8 de canção de marinheiro, arcadas saltitantes',
+    id: 'binks-sake', title: "Binks' Sake", source: 'One Piece', level: 'intermediario', bpm: 100, meter: '4/4', key: 'Mi♭ maior',
+    focus: 'Ritmo pontuado (colcheia pontuada + semicolcheia), ligaduras e dedos baixos de Mi♭ maior',
     tips: [
-      'Pense em "LON-go cur-to": semínima ↓ + colcheia ↑. O arco ↓ usa mais crina que o ↑.',
-      'Deixe o arco "quicar" de leve na corda nas colcheias: mão solta, dedos flexíveis.',
-      'Corda Lá e corda Mi quase o tempo todo: prepare a mudança de altura do cotovelo antes da nota.',
-      'Os acentos caem no início de cada compasso: um pouco mais de peso do braço, sem apertar.',
+      'Mi♭ maior tem 3 bemóis: Si♭ (dedo 1 baixo na corda Lá), Mi♭ (dedo 1 baixo na corda Ré) e Lá♭ (dedo 3 alto, quase o 4º, na corda Ré).',
+      'O balanço vem do ritmo pontuado: "TÃÃ-ta TÃÃ-ta". A colcheia pontuada e a semicolcheia vão no MESMO arco (⌒).',
+      'Na introdução, a tercina "Sol-Si♭-Si♭" é um impulso rápido para a mínima. Na partitura há trinados nas notas longas: acrescente quando a melodia estiver segura.',
+      'A parte B repete a melodia uma oitava acima, na corda Mi: Si♭5 é o 3º dedo alto e Lá♭5 o 2º alto.',
+      'Comece a 50% em loop em cada parte; só suba o andamento quando o ritmo pontuado estiver regular.',
     ],
-    unlockXp: 60, notes: binks, pickup: 0.5, approx: true,
-    sections: sectionsByBars(binks, '6/8', 0.5, [['Frase A', 4], ['Frase A2', 4], ['Refrão "Yo-ho-ho"', 4], ['Final', 4]]),
+    unlockXp: 60, notes: binks,
+    sections: sectionsByBars(binks, '4/4', 0, [['Introdução (2×)', 8], ['Parte A', 8], ['Parte B (oitava acima)', 8]]),
   },
   {
     id: 'hes-a-pirate', title: "He's a Pirate", source: 'Piratas do Caribe', level: 'facil', bpm: 150, meter: '6/8', key: 'Ré menor',
