@@ -6,7 +6,7 @@ export type Timbre = 'violino' | 'guitarra';
 export interface Voice { stop: (at?: number) => void }
 
 /** Timbre suave de corda friccionada: 2 dente-de-serra desafinados + filtro + vibrato atrasado. */
-export function playBowed(freq: number, when = 0, dur = 1, vel = 0.5, vibrato = true, dest?: AudioNode): Voice {
+export function playBowed(freq: number, when = 0, dur = 1, vel = 0.5, vibrato = true, dest?: AudioNode, trillTo?: number): Voice {
   const c = getCtx();
   const t0 = Math.max(c.currentTime, when || c.currentTime);
   const out = c.createGain();
@@ -31,7 +31,17 @@ export function playBowed(freq: number, when = 0, dur = 1, vel = 0.5, vibrato = 
     return o;
   });
 
-  if (vibrato) {
+  if (trillTo) {
+    // trinado: alterna rapidamente com a nota de cima e termina na nota principal
+    const step = 1 / 13;
+    const stopAt = t0 + Math.max(step * 2, dur * 0.85);
+    let up = false;
+    for (let t = t0 + 0.08; t < stopAt; t += step) {
+      up = !up;
+      oscs.forEach((o) => o.frequency.setValueAtTime(up ? trillTo : freq, t));
+    }
+    oscs.forEach((o) => o.frequency.setValueAtTime(freq, stopAt));
+  } else if (vibrato) {
     const lfo = c.createOscillator();
     const lfoGain = c.createGain();
     lfo.frequency.value = 5.6;
@@ -133,8 +143,8 @@ export function playPlucked(freq: number, when = 0, dur = 1.2, vel = 0.7, dest?:
   };
 }
 
-export function playTone(timbre: Timbre, freq: number, when = 0, dur = 1, vel = 0.6, dest?: AudioNode): Voice {
-  return timbre === 'violino' ? playBowed(freq, when, dur, vel, true, dest) : playPlucked(freq, when, dur + 0.4, vel, dest);
+export function playTone(timbre: Timbre, freq: number, when = 0, dur = 1, vel = 0.6, dest?: AudioNode, trillTo?: number): Voice {
+  return timbre === 'violino' ? playBowed(freq, when, dur, vel, true, dest, trillTo) : playPlucked(freq, when, dur + 0.4, vel, dest);
 }
 
 /** Acorde rasgueado (↓ grave→agudo, ↑ agudo→grave). */

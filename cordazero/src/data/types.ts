@@ -17,6 +17,7 @@ export interface SeqNote {
   n2?: string;        // corda dupla: segunda nota
   t?: 'h' | 'p' | 'b' | 's' | 't' | 'pm'; // guitarra: hammer, pull, bend, slide, tapping, palm mute
   lig?: boolean;      // ligada à nota anterior (mesma arcada)
+  tr?: string;        // trinado: nota auxiliar de cima (ex.: "C5")
 }
 
 export interface Song {
@@ -35,6 +36,7 @@ export interface Song {
   custom?: boolean;
   pickup?: number;    // anacruse, em semínimas (para as barras de compasso)
   approx?: boolean;   // melodia aproximada (confira de ouvido)
+  keySig?: number;    // armadura na partitura: >0 sustenidos, <0 bemóis
 }
 
 export type Step =

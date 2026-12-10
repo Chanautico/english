@@ -40,11 +40,26 @@ function useFollow(ref: React.RefObject<HTMLDivElement | null>, xs: number[], cu
 }
 
 /** Partitura em clave de sol. */
-export function Staff({ notes, meter = '4/4', pickup = 0, cur, onTap, bowMarks = true }: {
+// armadura: posição (passo diatônico) de cada acidente na clave de sol
+const FLAT_STEPS = [34, 37, 33, 36, 32, 35, 31];   // Si Mi Lá Ré Sol Dó Fá
+const SHARP_STEPS = [38, 35, 39, 36, 33, 37, 34];  // Fá Dó Sol Ré Lá Mi Si
+const FLAT_ORDER = ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
+const SHARP_ORDER = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
+
+export function Staff({ notes, meter = '4/4', pickup = 0, cur, onTap, bowMarks = true, keySig = 0 }: {
   notes: SeqNote[]; meter?: Meter; pickup?: number; cur?: number; onTap?: (i: number) => void; bowMarks?: boolean;
+  keySig?: number; // >0 sustenidos, <0 bemóis
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const L = useMemo(() => layout(notes, meter, pickup, 76), [notes, meter, pickup]);
+  const ksW = Math.abs(keySig) * 9;
+  const L = useMemo(() => layout(notes, meter, pickup, 76 + ksW), [notes, meter, pickup, ksW]);
+  const keyAcc: Record<string, string> = {};
+  (keySig < 0 ? FLAT_ORDER : SHARP_ORDER).slice(0, Math.abs(keySig)).forEach((l) => { keyAcc[l] = keySig < 0 ? 'b' : '#'; });
+  // tercinas: grupos de 3 notas de 1/3 de tempo
+  const tripletMid = new Set<number>();
+  for (let i = 0, run = 0; i < notes.length; i++) {
+    if (Math.abs(notes[i].d - 1 / 3) < 0.01) { run++; if (run % 3 === 2) tripletMid.add(i); } else run = 0;
+  }
   useFollow(ref, L.x, cur);
   const top = 40, gap = 10;
   const y = (step: number) => top + (38 - step) * (gap / 2); // F5 (passo 38) na linha de cima
@@ -55,8 +70,11 @@ export function Staff({ notes, meter = '4/4', pickup = 0, cur, onTap, bowMarks =
       <svg width={L.width} height={H} viewBox={`0 0 ${L.width} ${H}`} role="img">
         {[0, 1, 2, 3, 4].map((k) => <line key={k} x1="4" x2={L.width - 4} y1={top + k * gap} y2={top + k * gap} stroke="#3d332e" strokeWidth="1" />)}
         <text x="6" y={top + 36} fontSize="54" fontFamily={MUSIC_FONT} fill="#120f0e">𝄞</text>
-        <text x="50" y={top + 15} fontSize="16" fontWeight="800" fill="#120f0e">{meter.split('/')[0]}</text>
-        <text x="50" y={top + 35} fontSize="16" fontWeight="800" fill="#120f0e">{meter.split('/')[1]}</text>
+        {Array.from({ length: Math.abs(keySig) }, (_, k) => (
+          <text key={k} x={44 + k * 9} y={y((keySig < 0 ? FLAT_STEPS : SHARP_STEPS)[k]) + 5} fontSize="16" fontFamily={MUSIC_FONT} fill="#120f0e">{keySig < 0 ? '♭' : '♯'}</text>
+        ))}
+        <text x={50 + ksW} y={top + 15} fontSize="16" fontWeight="800" fill="#120f0e">{meter.split('/')[0]}</text>
+        <text x={50 + ksW} y={top + 35} fontSize="16" fontWeight="800" fill="#120f0e">{meter.split('/')[1]}</text>
         {L.bars.map((bx, k) => <line key={k} x1={bx} x2={bx} y1={top} y2={top + 4 * gap} stroke="#3d332e" strokeWidth="1.2" />)}
         {notes.map((n, i) => {
           const x = L.x[i];
@@ -92,11 +110,14 @@ export function Staff({ notes, meter = '4/4', pickup = 0, cur, onTap, bowMarks =
                 const ledgers: number[] = [];
                 for (let s = 28; s >= st; s -= 2) ledgers.push(s);
                 for (let s = 40; s <= st; s += 2) ledgers.push(s);
-                const acc = heads[k]!.acc;
+                const own = heads[k]!.acc;
+                const inKey = keyAcc[heads[k]!.letter] ?? '';
+                // mostra só o que a armadura não cobre (♮ quando a nota cancela a armadura)
+                const acc = own === inKey ? '' : own || 'n';
                 return (
                   <g key={k}>
                     {ledgers.map((ls) => <line key={ls} x1={x - 9} x2={x + 9} y1={y(ls)} y2={y(ls)} stroke="#3d332e" />)}
-                    {acc && <text x={x - 17} y={ys[k] + 5} fontSize="15" fontFamily={MUSIC_FONT} fill={color}>{acc.startsWith('#') ? '♯' : '♭'}</text>}
+                    {acc && <text x={x - 17} y={ys[k] + 5} fontSize="15" fontFamily={MUSIC_FONT} fill={color}>{acc === 'n' ? '♮' : acc.startsWith('#') ? '♯' : '♭'}</text>}
                     <ellipse cx={x} cy={ys[k]} rx="6" ry="4.3" transform={`rotate(-20 ${x} ${ys[k]})`} fill={filled ? color : '#f7f0ea'} stroke={color} strokeWidth="1.6" />
                     {dotted && <circle cx={x + 10} cy={ys[k] - 2} r="1.6" fill={color} />}
                   </g>
@@ -106,7 +127,14 @@ export function Staff({ notes, meter = '4/4', pickup = 0, cur, onTap, bowMarks =
               {Array.from({ length: flags }, (_, k) => (
                 <path key={k} d={stemUp ? `M${stemX} ${stemY2 + k * 7} q 8 6 6 16` : `M${stemX} ${stemY2 - k * 7} q 8 -6 6 -16`} fill="none" stroke={color} strokeWidth="1.8" />
               ))}
+              {tripletMid.has(i) && <text x={x - 3} y={stemUp ? Math.max(...ys) + 18 : Math.max(...ys) + 46} fontSize="11" fontStyle="italic" fill={color}>3</text>}
               {n.lig && i > 0 && <path d={`M${L.x[i - 1]} ${top + 4 * gap + 14} Q ${(L.x[i - 1] + x) / 2} ${top + 4 * gap + 26} ${x} ${top + 4 * gap + 14}`} fill="none" stroke={color} strokeWidth="1.3" />}
+              {n.tr && (
+                <g>
+                  <text x={x - 7} y={Math.min(top - 4, Math.min(...ys) - 12)} fontSize="12" fontStyle="italic" fontWeight="700" fill={color}>tr</text>
+                  <path d={`M${x + 6} ${Math.min(top - 8, Math.min(...ys) - 16)} q 2 -3 4 0 t 4 0 t 4 0 t 4 0`} fill="none" stroke={color} strokeWidth="1.3" />
+                </g>
+              )}
               {n.acc && <text x={x - 5} y={stemUp ? Math.max(...ys) + 18 : Math.min(...ys) - 10} fontSize="13" fontWeight="700" fill={color}>&gt;</text>}
               {bowMarks && n.b && (
                 n.b === 'D'

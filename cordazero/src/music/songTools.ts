@@ -103,6 +103,7 @@ export function validateSongJson(raw: unknown): { song?: Partial<Song>; notes?: 
     if (typeof x.p === 'number') clean.p = x.p;
     if (typeof x.n2 === 'string' && parseNote(x.n2)) clean.n2 = x.n2;
     if (x.lig) clean.lig = true;
+    if (typeof x.tr === 'string' && parseNote(x.tr)) clean.tr = x.tr;
     if (x.t && ['h', 'p', 'b', 's', 't', 'pm'].includes(x.t)) clean.t = x.t;
     notes.push(clean);
   }

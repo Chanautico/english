@@ -1,5 +1,5 @@
 // Notação compacta usada no conteúdo do app.
-// Violino/geral:  [~]NOTA[+NOTA2][:dur][:D|U][!][@corda.dedo.posição]
+// Violino/geral:  [~]NOTA[+NOTA2][:dur][:D|U][:tr=NOTA][!][@corda.dedo.posição]   (tr = trinado)
 //   ex.: "D5:1:D!"  "~E5:0.5"  "D4+A4:2"  "F#5:1@2.1.5" (corda Lá, dedo 1, 5ª posição)
 // Guitarra (tab): [~]CORDA/CASA[:dur][:D|U][:h|p|b|s|t|pm][!]   ex.: "3/7:0.5:U:h"
 import type { SeqNote } from '../data/types';
@@ -23,6 +23,7 @@ export function tok(raw: string, defDur = 1): SeqNote {
   if (dur) x.d = parseFloat(dur);
   for (const r of rest) {
     if (r === 'D' || r === 'U') x.b = r;
+    else if (r.startsWith('tr=')) x.tr = r.slice(3);
     else if (['h', 'p', 'b', 's', 't', 'pm'].includes(r)) x.t = r as SeqNote['t'];
   }
   return x;

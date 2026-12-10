@@ -33,29 +33,29 @@ function sectionsByBars(notes: SeqNote[], meter: Meter, pickup: number, defs: [s
 // Colcheia pontuada + semicolcheia ligadas na mesma arcada (~). Tercina = 3 notas de 1/3 de tempo.
 const T = 1 / 3;
 const binksIntro = `
-  G4:${T} Bb4:${T} Bb4:${T} Bb4:2 C5:0.75 ~Bb4:0.25
-  G4:1 Bb4:2 r:1
-  G4:${T} Bb4:${T} Bb4:${T} Bb4:2 C5:0.75 ~Bb4:0.25
-  G4:1 Eb4:2 r:1`;
-const binksA1 = `
+  G4:${T}:D Bb4:${T} Bb4:${T} Bb4:2:tr=C5 C5:0.75 ~Bb4:0.25
+  G4:1:D Bb4:2:tr=C5 r:1
+  G4:${T}:D Bb4:${T} Bb4:${T} Bb4:2:tr=C5 C5:0.75 ~Bb4:0.25
+  G4:1:D Eb4:2:tr=F4 r:1`;
+// Parte A: compassos 5–8 e 9–12 (os de cima repetidos com final diferente)
+const binksA = `
   Bb4:0.75:D ~G4:0.25 F4:0.75 ~Eb4:0.25 C4:0.75 ~D4:0.25 Eb4:1
-  Bb4:0.75:D ~G4:0.25 F4:0.75 ~Eb4:0.25 C4:0.75 ~Eb4:0.25 D4:1
-  C4:0.75:D ~Eb4:0.25 D4:1 C4:0.75 ~D4:0.25 Eb4:0.75 ~Ab4:0.25`;
-const binksB1 = `
-  Bb5:0.75:D ~G5:0.25 F5:0.75 ~Eb5:0.25 C5:0.75 ~D5:0.25 Eb5:1
-  Bb5:0.75:D ~G5:0.25 F5:0.75 ~Eb5:0.25 C5:0.75 ~D5:0.25 Bb4:1`;
+  Bb4:0.75:D ~G4:0.25 F4:0.75 ~Eb4:0.25 C4:0.75 ~Eb4:0.25 Bb3:1
+  C4:0.75:D ~Eb4:0.25 Bb3:1 C4:0.75 ~D4:0.25 Eb4:0.75 ~Ab4:0.25`;
 const binks = seq(`
   ${binksIntro} ${binksIntro}
-  ${binksA1}
-  G4:0.75:D ~G4:0.25 F4:0.75 ~Eb4:0.25 F4:2
-  ${binksA1}
-  G4:0.75:D ~G4:0.25 F4:0.75 ~Eb4:0.25 Eb4:2
-  ${binksB1}
-  C5:0.75:D ~Eb5:0.25 Bb4:1 C5:0.75 ~D5:0.25 Eb5:0.75 ~G5:0.25
-  G5:0.75:D ~G5:0.25 F5:0.75 ~Eb5:0.25 F5:2
-  ${binksB1}
+  ${binksA}
+  G4:0.75:D G4:0.25 F4:0.75 ~Eb4:0.25 F4:2:tr=G4
+  ${binksA}
+  G4:0.75:D ~Eb4:0.25 F4:0.75 F4:0.25 ~Eb4:2:tr=F4
+  Bb5:0.75:D ~G5:0.25 F5:0.75 ~Eb5:0.25 C5:0.75 ~D5:0.25 Eb5:1
+  Bb5:0.75:D ~G5:0.25 F5:0.75 ~Eb5:0.25 C5:0.75 ~D5:0.25 Bb4:1
   C5:0.75:D ~Eb5:0.25 Bb4:1 C5:0.75 ~D5:0.25 Eb5:0.75 ~Ab5:0.25
-  G5:0.75:D ~G5:0.25 F5:0.75 ~Eb5:0.25 Eb5:2
+  G5:0.75:D G5:0.25 F5:0.75 ~Eb5:0.25 F5:2:tr=G5
+  Bb5:0.75:D ~G5:0.25 F5:0.75 ~Eb5:0.25 C5:0.75 ~D5:0.25 Eb5:1
+  Bb5:0.75:D ~G5:0.25 F5:0.75 ~Eb5:0.25 C5:0.75 ~Eb5:0.25 Bb4:1
+  C5:0.75:D ~Eb5:0.25 Bb4:1 C5:0.75 ~D5:0.25 Eb5:0.75 ~Ab5:0.25
+  G5:0.75:D ~Eb5:0.25 F5:0.75 F5:0.25 ~Eb5:2:tr=F5
 `);
 
 // ---------- He's a Pirate (Piratas do Caribe) — Ré menor, 6/8 ----------
@@ -174,11 +174,13 @@ export const BUILTIN_SONGS: Song[] = [
     tips: [
       'Mi♭ maior tem 3 bemóis: Si♭ (dedo 1 baixo na corda Lá), Mi♭ (dedo 1 baixo na corda Ré) e Lá♭ (dedo 3 alto, quase o 4º, na corda Ré).',
       'O balanço vem do ritmo pontuado: "TÃÃ-ta TÃÃ-ta". A colcheia pontuada e a semicolcheia vão no MESMO arco (⌒).',
-      'Na introdução, a tercina "Sol-Si♭-Si♭" é um impulso rápido para a mínima. Na partitura há trinados nas notas longas: acrescente quando a melodia estiver segura.',
+      'Na introdução, a tercina "Sol-Si♭-Si♭" é um impulso rápido para a mínima.',
+      'Si♭3 (abaixo da linha suplementar) fica na corda Sol, dedo 2 baixo — colado no dedo 1.',
+      'As notas longas têm trinado (tr~~): alterne rápido com a nota de cima. Aprenda primeiro sem trinado; o microfone aceita a nota principal.',
       'A parte B repete a melodia uma oitava acima, na corda Mi: Si♭5 é o 3º dedo alto e Lá♭5 o 2º alto.',
       'Comece a 50% em loop em cada parte; só suba o andamento quando o ritmo pontuado estiver regular.',
     ],
-    unlockXp: 60, notes: binks,
+    unlockXp: 60, keySig: -3, notes: binks,
     sections: sectionsByBars(binks, '4/4', 0, [['Introdução (2×)', 8], ['Parte A', 8], ['Parte B (oitava acima)', 8]]),
   },
   {
@@ -191,7 +193,7 @@ export const BUILTIN_SONGS: Song[] = [
       'Si♭ na corda Lá é Dedo 1 baixo: recue o 1º dedo, quase encostando na pestana.',
       'Comece a 50% do tempo em loop até sair limpo. Só depois suba para 75% e 100%.',
     ],
-    unlockXp: 150, notes: pirate, pickup: 1,
+    unlockXp: 150, keySig: -1, notes: pirate, pickup: 1,
     sections: sectionsByBars(pirate, '6/8', 1, [['Tema 1', 4], ['Tema 1 (repetição)', 4], ['Subida épica', 4], ['Final', 4]]),
   },
   {
@@ -203,7 +205,7 @@ export const BUILTIN_SONGS: Song[] = [
       'Vibrato nas mínimas e semibreves (revise o módulo 5). Comece reto e deixe o vibrato crescer.',
       'Si5 é o 4º dedo na corda Mi: afine com o Mi solto como referência (soa uma quinta acima).',
     ],
-    unlockXp: 250, notes: sadness, pickup: 1, approx: true,
+    unlockXp: 250, keySig: 2, notes: sadness, pickup: 1, approx: true,
     sections: sectionsByBars(sadness, '4/4', 1, [['Frase 1', 4], ['Frase 2', 4], ['Final', 4]]),
   },
   {
@@ -215,7 +217,7 @@ export const BUILTIN_SONGS: Song[] = [
       'Sol5 é 2º dedo BAIXO na corda Mi; Fá♯5 é o 1º dedo. Não deixe o 2º dedo subir.',
       'Treine o trecho "Cruzando cordas" sozinho em loop a 50%.',
     ],
-    unlockXp: 350, notes: departure, pickup: 1, approx: true,
+    unlockXp: 350, keySig: 1, notes: departure, pickup: 1, approx: true,
     sections: sectionsByBars(departure, '4/4', 1, [['Tema', 4], ['Tema 2', 4], ['Cruzando cordas', 4]]),
   },
   {
@@ -227,7 +229,7 @@ export const BUILTIN_SONGS: Song[] = [
       'Vibrato lento e largo = drama. Revise "Vibrato expressivo" (módulo 8).',
       'Dó♯ no penúltimo compasso é a sensível da escala harmônica: puxe-o bem para cima.',
     ],
-    unlockXp: 800, notes: kingdom, approx: true,
+    unlockXp: 800, keySig: -1, notes: kingdom, approx: true,
     sections: sectionsByBars(kingdom, '4/4', 0, [['Abertura', 4], ['Subida', 4], ['Resolução', 2]]),
   },
   {
@@ -239,7 +241,7 @@ export const BUILTIN_SONGS: Song[] = [
       'A escalinha em semicolcheias do fim vai no meio do arco, com detaché bem pequeno.',
       'Toque com o peso do braço inteiro, mas sem travar o pulso.',
     ],
-    unlockXp: 600, notes: guren, approx: true,
+    unlockXp: 600, keySig: -1, notes: guren, approx: true,
     sections: sectionsByBars(guren, '4/4', 0, [['Introdução', 2], ['Tema', 4], ['Tema 2', 4], ['Corrida final', 2]]),
   },
   {
@@ -250,7 +252,7 @@ export const BUILTIN_SONGS: Song[] = [
       'Notas repetidas = arco curto no meio; o acento usa mais arco e mais velocidade.',
       'Na segunda parte, cante a frase enquanto toca: ela precisa de direção até o Ré final.',
     ],
-    unlockXp: 700, notes: shinzou, approx: true,
+    unlockXp: 700, keySig: -1, notes: shinzou, approx: true,
     sections: sectionsByBars(shinzou, '4/4', 0, [['Grito de guerra', 4], ['Frase heroica', 4]]),
   },
   {
@@ -261,7 +263,7 @@ export const BUILTIN_SONGS: Song[] = [
       'Si5 (4º dedo, corda Mi) aparece no meio de uma subida: prepare o mindinho antes.',
       'Treine cada frase de 2 compassos em loop, de 50% até 100%.',
     ],
-    unlockXp: 500, notes: gurenge, approx: true,
+    unlockXp: 500, keySig: 1, notes: gurenge, approx: true,
     sections: sectionsByBars(gurenge, '4/4', 0, [['Frase 1', 4], ['Frase 2', 4]]),
   },
 ];

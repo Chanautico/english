@@ -24,6 +24,7 @@ interface Props {
   sections?: { name: string; start: number; end: number }[];
   initialTempo?: number;
   pickup?: number;
+  keySig?: number;
   onComplete?: (accuracy: number, tempoPct: number, mode: 'follow' | 'tempo' | 'listen') => void;
 }
 
@@ -31,7 +32,7 @@ interface Sched { i: number; start: number; end: number }
 
 const MIC_LATENCY = 0.07;
 
-export function NotePractice({ notes: raw, bpm, meter, track, full, sections, initialTempo = 100, pickup = 0, onComplete }: Props) {
+export function NotePractice({ notes: raw, bpm, meter, track, full, sections, initialTempo = 100, pickup = 0, keySig = 0, onComplete }: Props) {
   const { s } = useStore();
   const a4 = s.settings.a4;
   const tol = s.settings.tolerance;
@@ -138,9 +139,10 @@ export function NotePractice({ notes: raw, bpm, meter, track, full, sections, in
       sched.push({ i, start: t, end: t + dur });
       if (n.n !== 'r' && (m === 'listen')) {
         const legato = notes[i + 1]?.lig ? 1.0 : 0.94;
-        [n.n, n.n2].forEach((nm) => {
+        const trP = n.tr ? parseNote(n.tr) : null;
+        [n.n, n.n2].forEach((nm, k) => {
           const p = nm ? parseNote(nm) : null;
-          if (p) playTone(track, midiToFreq(p.midi, a4), t, dur * (track === 'violino' ? legato : 1), (n.acc ? 0.8 : 0.6) * (n.n2 ? 0.75 : 1), bus.node);
+          if (p) playTone(track, midiToFreq(p.midi, a4), t, dur * (track === 'violino' ? legato : 1), (n.acc ? 0.8 : 0.6) * (n.n2 ? 0.75 : 1), bus.node, k === 0 && trP ? midiToFreq(trP.midi, a4) : undefined);
         });
       }
       t += dur;
@@ -353,7 +355,7 @@ export function NotePractice({ notes: raw, bpm, meter, track, full, sections, in
         {showScore && (
           <div className="mt-3">
             {track === 'violino'
-              ? <Staff notes={notes} meter={meter} pickup={pickup} cur={cur} onTap={mode === 'idle' || picking !== null ? tapChip : undefined} />
+              ? <Staff notes={notes} meter={meter} pickup={pickup} keySig={keySig} cur={cur} onTap={mode === 'idle' || picking !== null ? tapChip : undefined} />
               : <TabStrip notes={notes} positions={infos.map((inf) => ({ string: inf.stringIndex >= 0 ? 6 - inf.stringIndex : 1, fret: inf.fret }))} meter={meter} pickup={pickup} cur={cur} onTap={mode === 'idle' || picking !== null ? tapChip : undefined} />}
           </div>
         )}

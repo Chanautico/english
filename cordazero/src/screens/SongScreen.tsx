@@ -59,6 +59,7 @@ export function SongScreen({ song, track, onBack, onEdit }: { song: Song; track:
         sections={song.sections}
         initialTempo={initialTempo}
         pickup={song.pickup ?? 0}
+        keySig={song.keySig ?? 0}
         onComplete={(acc, tempo, mode) => {
           if (mode === 'listen') return;
           recordSong(song.id, acc, tempo);
