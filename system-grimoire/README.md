@@ -30,5 +30,7 @@ npm run build    # gera dist/index.html, um arquivo único pronto para hospedar
 - O dia vira às 04:00 (configurável). Sem check-in até lá, o dia é encerrado sozinho.
 - Obrigatória pendente, ou dia inteiro sem abrir o app, zera o streak e abre a Zona de Penalidade.
 - A árvore da aba Status acende conforme o XP do nível atual.
+- A partir das 18h, obrigatórias em aberto mostram o aviso de risco no topo de Missões.
+- Animações são só CSS (`src/index.css`) e respeitam "reduzir movimento" do aparelho.
 - Aportes saem do saldo, mas não contam como gasto. Só dinheiro novo no cofre dá XP.
 - Valores em dinheiro são guardados em centavos.

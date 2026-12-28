@@ -1,20 +1,27 @@
 import { addDays, daysBetween, money, today, uid } from './format';
 import {
   balance, bossHp, BOSS_SPOILS, depositXp, GameError, gameToday, GRACE_FAILED, graceReward, grant, levelUpGold,
-  MEAL_REWARD, QUEST_REWARD, revoke, ROUTINE_REWARD, SPELLS, STEP_REWARD, VAULT_SPOILS, vaultSaved, WATER_REWARD, type Spell,
+  MEAL_REWARD, QUEST_REWARD, revoke, ROUTINE_REWARD, SPELLS, STEP_REWARD, titleFor, VAULT_SPOILS, vaultSaved, WATER_REWARD, type Spell,
 } from './rules';
+import { ATTR_META } from './meta';
 import type { Attr, Boss, Quest, Reward, RoutineItem, ShoppingItem, ShopReward, State, Transaction, Vault } from './schema';
 import { getState, update, type Fx } from './store';
 
 /** Todas as ações do jogador. Cada uma devolve uma mensagem de erro ou null. */
 
-function pay(s: State, fx: Fx, r: Reward, prefix = ''): Reward {
+type Announce = 'float' | 'silent' | { toast: string };
+
+function pay(s: State, fx: Fx, r: Reward, how: Announce): Reward {
   const { levels, attrLevels } = grant(s, r);
   const gold = r.gold ? ` | +${r.gold} OURO` : '';
-  fx.toasts.push({ kind: 'xp', text: `${prefix}+${r.xp} XP ${r.attr.toUpperCase()}${gold}` });
-  for (const l of levels) {
-    fx.levelUp = l;
-    fx.toasts.push({ kind: 'gold', text: `LEVEL UP! Nível ${l} | +${levelUpGold(l)} OURO` });
+  if (how === 'float') {
+    fx.floats.push({ kind: 'xp', text: `+${r.xp} XP` });
+    if (r.gold) fx.floats.push({ kind: 'gold', text: `+${r.gold} Ouro` });
+  } else if (how !== 'silent') fx.toasts.push({ kind: 'xp', text: `${how.toast}+${r.xp} XP ${r.attr.toUpperCase()}${gold}` });
+  if (levels.length) {
+    const top = levels[levels.length - 1];
+    const bonus = levels.reduce((t, l) => t + levelUpGold(l), 0);
+    fx.banners.push({ kind: 'level', title: '[ LEVEL UP! ]', text: 'Você subiu de nível.', detail: `Nível ${top}, ${titleFor(top)}. +${bonus} Ouro` });
   }
   for (const l of attrLevels) {
     const spell = SPELLS[r.attr].find((x) => x.level === l);
@@ -31,7 +38,7 @@ function toggle(s: State, fx: Fx, item: { paid: Reward | null }, r: Reward) {
   if (item.paid) {
     takeBack(s, fx, item.paid);
     item.paid = null;
-  } else item.paid = pay(s, fx, r);
+  } else item.paid = pay(s, fx, r, 'float');
 }
 function find<T extends { id: string }>(list: T[], id: string): T {
   const x = list.find((i) => i.id === id);
@@ -62,7 +69,7 @@ function closeDay(s: State, fx: Fx, opts: { note: string; auto: boolean; missedD
   const lost = !success || opts.missedDays > 0;
   const streakLost = lost ? Math.max(before, p.streak) : 0;
   if (lost) p.streak = 0;
-  if (!opts.auto) pay(s, fx, success ? graceReward(p.streak) : GRACE_FAILED, 'Sítio de Graça: ');
+  if (!opts.auto) pay(s, fx, success ? graceReward(p.streak) : GRACE_FAILED, { toast: 'Sítio de Graça: ' });
   s.journal.unshift({
     id: uid(), date: s.day, note: opts.note.trim(), done: s.quests.length - pending.length, total: s.quests.length,
     pending: pending.map((q) => q.name), success, streak: p.streak, auto: opts.auto,
@@ -118,10 +125,13 @@ export const inscribeSpell = (attr: Attr, spell: Spell) =>
   });
 
 /* ---------- Bosses ---------- */
+const spoilsText = (r: Reward) => `+${r.xp} XP de ${ATTR_META[r.attr].name} e +${r.gold} Ouro`;
 function settleBoss(s: State, fx: Fx, b: Boss) {
   const dead = bossHp(b).hp === 0;
   if (dead && !b.spoils) {
-    b.spoils = pay(s, fx, BOSS_SPOILS, 'BOSS DERROTADO! ');
+    // A faixa do Boss vem antes de um eventual Level Up da mesma ação.
+    fx.banners.unshift({ kind: 'boss', title: 'INIMIGO ABATIDO', text: b.name, detail: spoilsText(BOSS_SPOILS) });
+    b.spoils = pay(s, fx, BOSS_SPOILS, 'silent');
     b.defeatedAt = today();
   } else if (!dead) b.defeatedAt = null;
   else b.defeatedAt ??= today();
@@ -230,7 +240,9 @@ export const deleteTransaction = (id: string) =>
   });
 
 function settleVault(s: State, fx: Fx, v: Vault) {
-  if (!v.spoils && vaultSaved(s, v) >= v.target) v.spoils = pay(s, fx, VAULT_SPOILS, 'Meta do cofre batida! ');
+  if (v.spoils || vaultSaved(s, v) < v.target) return;
+  fx.banners.unshift({ kind: 'goal', title: 'GRANDE META CONQUISTADA', text: v.name, detail: spoilsText(VAULT_SPOILS) });
+  v.spoils = pay(s, fx, VAULT_SPOILS, 'silent');
 }
 export const saveVault = (id: string | null, d: Pick<Vault, 'name' | 'target' | 'initial'>) =>
   update((s, fx) => {
@@ -264,7 +276,7 @@ export const moveVault = (id: string, cents: number) =>
     v.peak += peakGain;
     s.treasury.transactions.push({
       id: uid(), type: 'cofre', description: `${cents > 0 ? 'Aporte' : 'Resgate'}: ${v.name}`, amount: cents, category: 'Cofre',
-      date: today(), vaultId: v.id, peakGain, paid: xp ? pay(s, fx, { attr: 'fortuna', xp, gold: Math.ceil(xp / 4) }) : null,
+      date: today(), vaultId: v.id, peakGain, paid: xp ? pay(s, fx, { attr: 'fortuna', xp, gold: Math.ceil(xp / 4) }, { toast: '' }) : null,
     });
     if (!xp) fx.toasts.push({ kind: 'plain', text: cents > 0 ? 'Guardado. Só valores acima do seu recorde no cofre dão XP' : `Resgatado: ${money(-cents)} voltou ao saldo` });
     settleVault(s, fx, v);

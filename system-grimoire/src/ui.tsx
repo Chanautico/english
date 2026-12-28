@@ -6,16 +6,28 @@ import type { BossStep, Difficulty } from './schema';
 
 export const DIFF_LABEL: Record<Difficulty, string> = { facil: 'Fácil', media: 'Média', dificil: 'Difícil' };
 
+/** Conta quantas vezes o valor mudou na direção pedida, para disparar animações CSS por key. */
+export function usePulse<T>(value: T, fires: (now: T, before: T) => boolean) {
+  const [n, setN] = useState(0);
+  const before = useRef(value);
+  useEffect(() => {
+    if (fires(value, before.current)) setN((x) => x + 1);
+    before.current = value;
+  }, [value]);
+  return n;
+}
+
 /* ---------- Básicos ---------- */
 export function Bar({ value, max, tone = 'system', label, thick }: {
   value: number; max: number; tone?: 'system' | 'blood' | 'gold' | 'gain'; label: string; thick?: boolean;
 }) {
   const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
+  const pulse = usePulse(value / (max || 1), (now, old) => now !== old);
   const color = { system: 'bg-system text-system/60', blood: 'bg-blood text-blood/50', gold: 'bg-gold text-gold/50', gain: 'bg-gain text-gain/50' }[tone];
   return (
     <div role="progressbar" aria-label={label} aria-valuenow={Math.max(0, value)} aria-valuemin={0} aria-valuemax={max}
       className={`w-full overflow-hidden bg-black/60 ring-1 ring-line ${thick ? 'h-3' : 'h-1.5'}`}>
-      <div className={`bar-fill h-full ${color}`} style={{ width: `${pct}%` }} />
+      <div className={`bar-fill relative h-full overflow-hidden ${color}`} style={{ width: `${pct}%` }}>{pulse > 0 && <span key={pulse} className="shimmer" />}</div>
     </div>
   );
 }
@@ -23,12 +35,14 @@ export function Bar({ value, max, tone = 'system', label, thick }: {
 export function CheckRow({ done, onToggle, title, detail, actions, tone = 'gain' }: {
   done: boolean; onToggle: () => void; title: string; detail?: ReactNode; actions?: ReactNode; tone?: 'gain' | 'blood';
 }) {
+  const flash = usePulse(done, (now, old) => now && !old);
   return (
-    <li className="flex items-center gap-1 border-b border-line last:border-0">
+    <li className="relative flex items-center gap-1 border-b border-line last:border-0">
+      {flash > 0 && <span key={flash} className="row-flash" />}
       <button role="checkbox" aria-checked={done} onClick={onToggle} className="flex min-h-13 min-w-0 flex-1 items-center gap-3 py-2 text-left">
         <span className={`grid size-6 shrink-0 place-items-center rounded border transition-colors ${
           done ? (tone === 'gain' ? 'border-gain bg-gain text-void' : 'border-blood bg-blood text-void') : 'border-soft/60'}`}>
-          {done && <Check size={16} strokeWidth={3} />}
+          {done && <Check size={16} strokeWidth={3} className={flash ? 'check-pop' : ''} />}
         </span>
         <span className="min-w-0">
           <span className={`block break-words leading-snug ${done ? 'text-soft line-through decoration-soft/50' : 'font-medium'}`}>{title}</span>
@@ -94,8 +108,8 @@ export function Tabs<T extends string>({ value, options, onChange, label }: {
 }
 
 /* ---------- Janelas ---------- */
-export function Modal({ title, onClose, children, className = '' }: {
-  title: string; onClose: () => void; children: ReactNode; className?: string;
+export function Modal({ title, onClose, children, className = '', bare }: {
+  title: string; /** Sem moldura nem cabeçalho: o conteúdo desenha a janela */ bare?: boolean; onClose: () => void; children: ReactNode; className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -109,6 +123,12 @@ export function Modal({ title, onClose, children, className = '' }: {
       d.close();
     };
   }, []);
+  if (bare)
+    return (
+      <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }} className={`overflow-y-auto overscroll-contain bg-transparent ${className}`}>
+        {children}
+      </dialog>
+    );
   return (
     <dialog ref={ref} aria-labelledby={titleId} onCancel={(e) => { e.preventDefault(); onClose(); }}
       className={`sheet overflow-y-auto overscroll-contain rounded-xs border border-gold/50 bg-card text-ink ${className}`}>

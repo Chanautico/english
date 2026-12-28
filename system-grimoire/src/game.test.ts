@@ -1,17 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as act from './actions';
 import { parseMoney } from './format';
-import { balance, bossHp, gameToday, grant, revoke, titleFor, vaultSaved, xpToNext } from './rules';
+import { attrXpUntil, balance, bossHp, gameToday, grant, penaltyRisk, revoke, titleFor, vaultSaved, xpToNext } from './rules';
 import { stateSchema } from './schema';
 import { freshStart, seed } from './seed';
-import { exportJson, getState, parseBackup, replaceState } from './store';
+import { currentBanner, exportJson, getState, parseBackup, replaceState } from './store';
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date(2026, 4, 20, 21, 0));
   replaceState(seed());
 });
-afterEach(() => void vi.useRealTimers());
+afterEach(() => {
+  vi.runAllTimers();
+  vi.useRealTimers();
+});
 const s = getState;
 
 describe('progresso', () => {
@@ -138,4 +141,30 @@ it('backup vai e volta, e lixo é recusado', () => {
   expect(() => parseBackup('{')).toThrow(/JSON/);
   expect(() => parseBackup('{"version":1}')).toThrow(/backup/);
   expect(stateSchema.safeParse(freshStart(s())).success).toBe(true);
+});
+
+it('risco de penalidade aparece só no fim do dia e some ao cumprir', () => {
+  expect(penaltyRisk(s(), new Date(2026, 4, 20, 17, 59))).toBeNull();
+  expect(penaltyRisk(s(), new Date(2026, 4, 20, 18, 0))).toEqual({ pending: 2, hoursLeft: 10 });
+  expect(penaltyRisk(s(), new Date(2026, 4, 21, 3, 30))).toEqual({ pending: 2, hoursLeft: 1 });
+  for (const q of s().quests) if (q.mandatory && !q.paid) act.toggleQuest(q.id);
+  expect(penaltyRisk(s(), new Date(2026, 4, 20, 20, 0))).toBeNull();
+});
+
+it('soma o XP que falta para uma página distante', () => {
+  expect(attrXpUntil({ level: 3, xp: 180 }, 5)).toBe(520);
+  expect(attrXpUntil({ level: 5, xp: 10 }, 5)).toBe(0);
+});
+
+it('Boss e Level Up na mesma ação viram faixas em sequência', () => {
+  const b = s().bosses[1];
+  b.steps.filter((x) => !x.paid).forEach((x) => act.toggleStep(b.id, x.id));
+  const seen: string[] = [];
+  for (let i = 0; i < 100; i++) {
+    vi.advanceTimersByTime(100);
+    const t = currentBanner()?.title;
+    if (t && seen.at(-1) !== t) seen.push(t);
+  }
+  expect(seen).toEqual(expect.arrayContaining(['INIMIGO ABATIDO', '[ LEVEL UP! ]']));
+  expect(currentBanner()).toBeNull();
 });

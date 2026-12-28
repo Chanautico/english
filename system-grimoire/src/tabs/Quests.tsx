@@ -1,9 +1,9 @@
-import { ChevronDown, Skull } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronDown, Skull, TriangleAlert } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { deleteBoss, deleteQuest, saveBoss, saveQuest, toggleQuest, toggleStep } from '../actions';
 import { num, shortDate, uid } from '../format';
 import { ATTR_META, ATTR_OPTIONS } from '../meta';
-import { bossHp, QUEST_REWARD, stepHp, STEP_REWARD } from '../rules';
+import { bossHp, penaltyRisk, QUEST_REWARD, stepHp, STEP_REWARD } from '../rules';
 import { DIFFS, type Attr, type Boss, type BossStep, type Difficulty, type Quest, type State } from '../schema';
 import { tell } from '../store';
 import { AddBtn, ask, Bar, CheckRow, DIFF_LABEL, Empty, FormModal, RowActions, Section, StepsEditor } from '../ui';
@@ -17,9 +17,25 @@ export function Quests({ s }: { s: State }) {
     ['Obrigatórias', s.quests.filter((x) => x.mandatory)],
     ['Opcionais', s.quests.filter((x) => !x.mandatory)],
   ];
-  const bosses = s.bosses.map((b) => ({ b, ...bossHp(b) })).sort((x, y) => Number(x.hp === 0) - Number(y.hp === 0));
+  // Quem já estava derrotado ao abrir a aba vai para o fim. Quem cai agora fica no lugar, para a barra terminar a animação.
+  const [buried] = useState(() => new Set(s.bosses.filter((b) => bossHp(b).hp === 0).map((b) => b.id)));
+  const bosses = s.bosses.map((b) => ({ b, ...bossHp(b) })).sort((x, y) => Number(buried.has(x.b.id)) - Number(buried.has(y.b.id)));
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick((n) => n + 1), 60_000);
+    return () => clearInterval(t);
+  }, []);
+  const risk = penaltyRisk(s);
 
   return (
+    <>
+    {risk && (
+      <div role="status" className="risk relative mb-4 flex items-center gap-3 bg-[#1a090d] px-4 py-3">
+        <TriangleAlert size={22} className="shrink-0 text-blood" />
+        <p className="leading-snug"><b className="font-hud text-[#ff9b9b]">Missão Diária Pendente — Risco de Penalidade</b>
+          <span className="block text-sm text-soft">{risk.pending === 1 ? '1 obrigatória em aberto' : `${risk.pending} obrigatórias em aberto`}. O dia vira em até {risk.hoursLeft}h.</span></p>
+      </div>
+    )}
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <Section title="Missões Diárias" note={`${done} de ${s.quests.length} concluídas. Falhar em uma obrigatória zera o streak.`} action={<AddBtn onClick={() => setQuest('new')}>Missão</AddBtn>}>
         <Bar value={done} max={s.quests.length} label="Missões concluídas" />
@@ -41,7 +57,7 @@ export function Quests({ s }: { s: State }) {
 
       <Section tone="gold" title="Bosses" note="Seus grandes sonhos. Cada etapa concluída tira HP." action={<AddBtn onClick={() => setBoss('new')}>Boss</AddBtn>}>
         {bosses.length === 0 && <Empty>Nenhum Boss à vista. Qual é o seu próximo grande sonho?</Empty>}
-        <div className="space-y-5">
+        <div className="space-y-4">
           {bosses.map(({ b, hp, max }, i) => <BossCard key={b.id} startOpen={i === 0} b={b} hp={hp} max={max} onEdit={() => setBoss(b)} />)}
         </div>
       </Section>
@@ -59,6 +75,28 @@ export function Quests({ s }: { s: State }) {
       )}
       {boss && <BossForm boss={boss === 'new' ? null : boss} onClose={() => setBoss(null)} />}
     </div>
+    </>
+  );
+}
+
+/** Barra de chefe: a vida cai na hora, a fantasma clara escorre atrás e o golpe treme a moldura. */
+function BossBar({ name, hp, max }: { name: string; hp: number; max: number }) {
+  const [hit, setHit] = useState({ n: 0, damage: 0 });
+  const before = useRef({ hp, max });
+  useEffect(() => {
+    const old = before.current;
+    if (hp < old.hp && max === old.max) setHit((h) => ({ n: h.n + 1, damage: old.hp - hp }));
+    before.current = { hp, max };
+  }, [hp, max]);
+  const width = `${max ? (hp / max) * 100 : 0}%`;
+  return (
+    // Dois nomes para o mesmo tremor: alternar reinicia a animação sem remontar a barra.
+    <div className={`relative ${hit.n ? (hit.n % 2 ? 'shake-a' : 'shake-b') : ''}`}>
+      {hit.n > 0 && <span key={hit.n} className="damage" aria-hidden>-{num(hit.damage)} HP</span>}
+      <div className="boss-bar" role="progressbar" aria-label={`HP de ${name}`} aria-valuenow={hp} aria-valuemin={0} aria-valuemax={max}>
+        <div className="boss-track"><div className="boss-ghost" style={{ width }} /><div className="boss-hp" style={{ width }} /></div>
+      </div>
+    </div>
   );
 }
 
@@ -67,23 +105,18 @@ function BossCard({ b, hp, max, startOpen, onEdit }: { startOpen: boolean; b: Bo
   const [open, setOpen] = useState(startOpen);
   const done = b.steps.filter((x) => x.paid).length;
   return (
-    <article className={`border-b border-gold/30 pb-4 last:border-0 last:pb-0`}>
+    <article className={`group relative border bg-void/60 p-4 transition-colors ${dead ? 'border-gain/40' : 'border-gold/30 hover:border-gold/70'}`}>
+      <div className="runes absolute inset-x-3 -top-[7px]" /><div className="runes absolute inset-x-3 -bottom-[7px]" />
       <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          <h3 className={`text-xl leading-snug ${dead ? '!text-soft' : ''}`}>{b.name}</h3>
-          <p className="mt-0.5 text-sm text-soft">{b.category}, dá XP de {ATTR_META[b.attr].name}</p>
-        </div>
+        <p className="min-w-0 flex-1 pt-2.5 text-sm leading-tight text-soft">{b.category}, dá XP de {ATTR_META[b.attr].name}</p>
         <RowActions name={b.name} onEdit={onEdit}
           onDelete={() => ask({ title: 'Excluir Boss?', text: `"${b.name}" e todas as etapas serão apagados. O XP já ganho continua.`, confirm: 'Excluir', run: () => tell(deleteBoss(b.id)) })} />
       </div>
-      {dead ? (
-        <p className="mt-3 flex items-center gap-2 rounded border border-gain/50 bg-gain/10 px-3 py-2 font-semibold text-gain"><Skull size={18} />DERROTADO{b.defeatedAt && <span className="font-normal text-ink"> em {shortDate(b.defeatedAt)}</span>}</p>
-      ) : (
-        <div className="mt-3">
-          <div className="mb-1.5 flex justify-between text-sm"><span className="font-semibold text-[#ff8a8a]">HP</span><span>{num(hp)} / {num(max)}</span></div>
-          <div className="flex items-center"><i className="size-2.5 shrink-0 rotate-45 bg-gold" /><div className="-mx-1 min-w-0 flex-1 border-y border-gold/70"><Bar value={hp} max={max} tone="blood" label={`HP de ${b.name}`} thick /></div><i className="size-2.5 shrink-0 rotate-45 bg-gold" /></div>
-        </div>
-      )}
+      <h3 className={`mb-2.5 text-xl leading-snug sm:text-[1.4rem] ${dead ? '!text-soft' : '!text-[#eedda6]'}`}>{b.name}</h3>
+      <BossBar name={b.name} hp={hp} max={max} />
+      {dead
+        ? <p className="mt-3 flex items-center gap-2 font-semibold text-gain"><Skull size={18} />DERROTADO{b.defeatedAt && <span className="font-normal text-ink"> em {shortDate(b.defeatedAt)}</span>}</p>
+        : <p className="mt-1.5 flex justify-between text-sm"><span className="font-semibold text-[#ff8a8a]">HP</span><span>{num(hp)} / {num(max)}</span></p>}
       {b.description && <p className="mt-3 break-words">{b.description}</p>}
       <button aria-expanded={open} onClick={() => setOpen(!open)} className="mt-2 flex min-h-11 w-full items-center justify-between text-left font-semibold">
         Etapas: {done} de {b.steps.length}<ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />

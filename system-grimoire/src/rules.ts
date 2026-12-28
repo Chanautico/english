@@ -117,6 +117,22 @@ export function gameToday(resetHour: number, now = new Date()) {
   return now.getHours() < resetHour ? addDays(iso, -1) : iso;
 }
 
+/** Fim do dia (18h em diante, até a virada) com missão obrigatória em aberto. */
+export function penaltyRisk(s: State, now = new Date()) {
+  const { resetHour } = s.settings;
+  const late = now.getHours() >= 18 || now.getHours() < resetHour;
+  if (!late || s.day !== gameToday(resetHour, now)) return null;
+  const pending = s.quests.filter((q) => q.mandatory && !q.paid).length;
+  return pending ? { pending, hoursLeft: Math.ceil((resetHour + 24 - now.getHours() - now.getMinutes() / 60) % 24 || 24) } : null;
+}
+
+/** XP que falta para um atributo alcançar certo nível. */
+export function attrXpUntil(a: { level: number; xp: number }, target: number) {
+  let total = -a.xp;
+  for (let l = a.level; l < target; l++) total += attrXpToNext(l);
+  return Math.max(0, total);
+}
+
 export interface Spell {
   id: string;
   level: number;

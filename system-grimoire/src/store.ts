@@ -9,7 +9,15 @@ export const STORAGE_KEY = 'system_grimoire_v1';
 /* ---------- Avisos flutuantes ---------- */
 export type ToastKind = 'xp' | 'good' | 'gold' | 'bad' | 'plain';
 export interface Toast { id: string; kind: ToastKind; text: string }
-export interface Fx { toasts: Omit<Toast, 'id'>[]; levelUp: number | null }
+export interface Banner { id: string; kind: 'boss' | 'goal' | 'level'; title: string; text: string; detail: string }
+export interface Float { id: string; kind: 'xp' | 'gold'; text: string; x: number; y: number }
+export interface Fx {
+  toasts: Omit<Toast, 'id'>[];
+  /** Textos que sobem do ponto tocado */
+  floats: Omit<Float, 'id' | 'x' | 'y'>[];
+  /** Faixas cinematográficas, exibidas uma de cada vez */
+  banners: Omit<Banner, 'id'>[];
+}
 
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
@@ -19,9 +27,6 @@ const subscribe = (l: () => void) => {
 };
 
 let toasts: Toast[] = [];
-let levelUp: number | null = null;
-let levelTimer: ReturnType<typeof setTimeout>;
-
 export function toast(text: string, kind: ToastKind = 'plain') {
   const t = { id: uid(), text, kind };
   toasts = [...toasts, t].slice(-4);
@@ -32,7 +37,47 @@ export function toast(text: string, kind: ToastKind = 'plain') {
   }, 3600);
 }
 export const useToasts = () => useSyncExternalStore(subscribe, () => toasts);
-export const useLevelUp = () => useSyncExternalStore(subscribe, () => levelUp);
+
+export const BANNER_MS = 2800;
+let banner: Banner | null = null;
+let bannerQueue: Banner[] = [];
+let bannerTimer: ReturnType<typeof setTimeout> | undefined;
+function nextBanner() {
+  banner = bannerQueue.shift() ?? null;
+  bannerTimer = banner ? setTimeout(nextBanner, BANNER_MS) : undefined;
+  emit();
+}
+function queueBanners(list: Fx['banners']) {
+  if (!list.length) return;
+  bannerQueue.push(...list.map((b) => ({ ...b, id: uid() })));
+  // A espera deixa a barra de HP ou XP terminar o movimento antes da faixa.
+  bannerTimer ??= setTimeout(nextBanner, list[0].kind === 'boss' ? 1000 : 450);
+}
+export const currentBanner = () => banner;
+export const useBanner = () => useSyncExternalStore(subscribe, currentBanner);
+
+let floats: Float[] = [];
+let touch = { x: 0, y: 0 };
+if (typeof window !== 'undefined') {
+  window.addEventListener('click', (e) => {
+    // Clique por teclado não tem coordenadas: usa o próprio elemento.
+    const r = e.detail === 0 && e.target instanceof Element ? e.target.getBoundingClientRect() : null;
+    touch = r ? { x: r.left + Math.min(r.width / 2, 120), y: r.top } : { x: e.clientX, y: e.clientY };
+  }, true);
+}
+function launchFloats(list: Fx['floats']) {
+  if (!list.length || typeof window === 'undefined') return;
+  const x = Math.min(Math.max(touch.x, 56), window.innerWidth - 120);
+  const y = Math.max(touch.y, 110);
+  const added = list.map((f, i) => ({ ...f, id: uid(), x: x + i * 14, y: y - 26 + i * 22 }));
+  floats = [...floats, ...added].slice(-8);
+  setTimeout(() => {
+    floats = floats.filter((f) => !added.includes(f));
+    emit();
+  }, 1400);
+  emit();
+}
+export const useFloats = () => useSyncExternalStore(subscribe, () => floats);
 
 /* ---------- Estado persistido ---------- */
 function read(): State {
@@ -81,7 +126,7 @@ export function replaceState(next: State) {
  */
 export function update(change: (s: State, fx: Fx) => void): string | null {
   const draft = structuredClone(state);
-  const fx: Fx = { toasts: [], levelUp: null };
+  const fx: Fx = { toasts: [], floats: [], banners: [] };
   try {
     change(draft, fx);
   } catch (e) {
@@ -90,15 +135,8 @@ export function update(change: (s: State, fx: Fx) => void): string | null {
   }
   replaceState(draft);
   fx.toasts.forEach((t) => toast(t.text, t.kind));
-  if (fx.levelUp) {
-    levelUp = fx.levelUp;
-    clearTimeout(levelTimer);
-    levelTimer = setTimeout(() => {
-      levelUp = null;
-      emit();
-    }, 2800);
-    emit();
-  }
+  launchFloats(fx.floats);
+  queueBanners(fx.banners);
   return null;
 }
 

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 
 /** Gerador determinístico: a árvore nasce igual em toda abertura. */
 function rng(seed: number) {
@@ -62,9 +62,6 @@ export function Hero({ progress, className }: { progress: number; className?: st
       <path fill="#0a0a0f" d="M-20 452C70 424 160 446 250 432S430 436 520 446V520H-20z" />
       {/* lápides e espadas fincadas */}
       <g fill="#0a0a0f"><path d="M74 440v-24q8-9 16 0v24zM396 440v-20q9-10 18 0v20zM132 440l-2-40h-6v-3h6v-9h3v9h6v3h-6l2 40zM350 438l5-34-6-1 .5-3 6 1 1.5-9 3 .5-1.500 9 6 1-.5 3-6-1-5 34z" /></g>
-      {/* sítio de graça */}
-      <ellipse cx="318" cy="440" rx="46" ry="11" fill="#ffd970" fillOpacity=".2" />
-      <path d="M318 440C308 424 326 416 317 398 334 412 330 426 318 440zM318 440c-14-5-16-15-12-25 1 12 6 17 12 25zm0 0c12-4 17-11 16-21-2 10-8 14-16 21z" fill="#ffe9a8" />
       {/* cavaleiro, de costas */}
       <path fill="url(#h-steel)" d="M203 366l5 0 1 96-3.500 10-3.500-10zM192 362h27v5h-27zM203 340h5v23h-5z" />
       <circle cx="205.500" cy="338" r="4" fill="#d4af37" />
@@ -75,6 +72,47 @@ export function Hero({ progress, className }: { progress: number; className?: st
     </svg>
   );
 }
+
+/** Fogueira em camada própria, no mesmo enquadramento do Hero: só a chama é redesenhada, não a árvore. */
+export function Bonfire({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 -50 500 550" preserveAspectRatio="xMidYMax slice" aria-hidden className={className}>
+      <defs><radialGradient id="f-glow"><stop offset="0" stopColor="#ffd970" stopOpacity=".55" /><stop offset=".4" stopColor="#e0a63a" stopOpacity=".2" /><stop offset="1" stopColor="#d4af37" stopOpacity="0" /></radialGradient></defs>
+      <circle className="fire-glow" cx="318" cy="424" r="82" fill="url(#f-glow)" />
+      <ellipse cx="318" cy="440" rx="46" ry="11" fill="#ffd970" fillOpacity=".2" />
+      <path className="flame flame-slow" d="M318 440c-14-5-16-15-12-25 1 12 6 17 12 25zm0 0c12-4 17-11 16-21-2 10-8 14-16 21z" fill="#f4c65a" />
+      <path className="flame" d="M318 440C308 424 326 416 317 398 334 412 330 426 318 440z" fill="#ffe9a8" />
+    </svg>
+  );
+}
+
+/** Brasas subindo e névoa rente ao chão. Só transform e opacity, para rodar leve no celular. */
+export function Atmosphere() {
+  const embers = useMemo(() => {
+    const r = rng(31);
+    return Array.from({ length: 16 }, () => {
+      const size = 1.5 + r() * 2.5;
+      const life = 9 + r() * 9;
+      return {
+        left: `${8 + r() * 84}%`, width: size, height: size, animationDuration: `${life}s`, animationDelay: `${-r() * life}s`,
+        '--drift': `${(r() - 0.5) * 70}px`, '--peak': 0.25 + r() * 0.35,
+      } as CSSProperties;
+    });
+  }, []);
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="mist" /><div className="mist mist-back" />
+      {embers.map((style, i) => <i key={i} className="ember" style={style} />)}
+    </div>
+  );
+}
+
+export const FlameIcon = ({ size = 22 }: { size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden className="shrink-0 overflow-visible">
+    <path className="flame flame-slow" d="M12 22c-5 0-8-3.200-8-7.500C4 10 8 8 8.500 3c3 1.500 4.500 4 4.500 6.500 1-.8 1.600-2 1.600-3.500C18 8 20 11 20 14.500 20 18.800 17 22 12 22z" fill="currentColor" />
+    <path className="flame" d="M12 21c-2.600 0-4.200-1.700-4.200-4 0-2.600 2.400-3.700 3-6.500 3 1.800 5.400 3.700 5.400 6.500 0 2.300-1.600 4-4.200 4z" fill="#b3400f" fillOpacity=".75" />
+  </svg>
+);
 
 /** Fundo fixo: céu noturno, brasas e montanhas. */
 export function Backdrop() {

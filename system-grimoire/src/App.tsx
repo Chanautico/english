@@ -1,12 +1,12 @@
 import { BookOpenText, Coins, Flame, FlaskConical, Landmark, Settings as Gear, Swords, TriangleAlert } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { dismissPenalty, syncDay } from './actions';
 import { num, shortDate } from './format';
 import { titleFor, xpToNext } from './rules';
 import type { State } from './schema';
 import { Backdrop } from './Scene';
 import { Settings } from './Settings';
-import { tell, useGame, useLevelUp, useToasts, type ToastKind } from './store';
+import { tell, useGame, useBanner, useFloats, useToasts, type ToastKind } from './store';
 import { Alchemy } from './tabs/Alchemy';
 import { Quests } from './tabs/Quests';
 import { Status } from './tabs/Status';
@@ -65,10 +65,12 @@ export function App() {
           <div className="flex items-center gap-2 pr-1 pl-4"><div className="min-w-0 flex-1 py-2"><Hud s={s} /></div><IconBtn label="Configurações" onClick={() => setSettings(true)}><Gear size={20} /></IconBtn></div>
         </header>
         <main className="mx-auto max-w-6xl px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:px-8 lg:py-8">
+          <div key={tab} className="page-in">
           {tab === 'status' && <Status s={s} go={go} />}
           {tab === 'missoes' && <Quests s={s} />}
           {tab === 'alquimia' && <Alchemy s={s} />}
           {tab === 'tesouraria' && <Treasury s={s} />}
+          </div>
         </main>
       </div>
 
@@ -80,7 +82,8 @@ export function App() {
       <ConfirmHost />
       {s.penalty && <Penalty p={s.penalty} />}
       <Toasts />
-      <LevelUp />
+      <Floats />
+      <Cinema />
     </div>
   );
 }
@@ -126,14 +129,27 @@ function Toasts() {
     </div>
   );
 }
-function LevelUp() {
-  const level = useLevelUp();
-  if (!level) return null;
+function Floats() {
+  const list = useFloats();
   return (
-    <div className="levelup pointer-events-none fixed inset-0 z-50 grid place-items-center bg-void/80 px-6 text-center" aria-hidden>
-      <div className="w-full max-w-md border-y-2 border-gold bg-card px-6 py-8">
-        <p className="font-title text-4xl text-gold sm:text-5xl">LEVEL UP!</p>
-        <p className="mt-3 text-lg">Nível {level}, {titleFor(level)}</p>
+    <div role="status" className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
+      {list.map((f) => <span key={f.id} className={`float ${f.kind === 'xp' ? 'text-system' : 'text-gold'}`} style={{ left: f.x, top: f.y }}>{f.text}</span>)}
+    </div>
+  );
+}
+
+/** Faixa central. Usa popover para aparecer também por cima de janelas abertas. */
+function Cinema() {
+  const b = useBanner();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (b) ref.current?.showPopover?.(); }, [b]);
+  if (!b) return null;
+  return (
+    <div key={b.id} ref={ref} popover="manual" role="status" className={`cinema ${b.kind === 'level' ? 'cinema-system' : 'cinema-souls'}`}>
+      <div className="cinema-band">
+        <p className="cinema-title">{b.title}</p>
+        <p className="mt-2 text-lg font-medium">{b.text}</p>
+        <p className="mt-0.5 text-[15px] text-soft">{b.detail}</p>
       </div>
     </div>
   );
