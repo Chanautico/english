@@ -2,10 +2,11 @@ import { safeUrl } from './catalog';
 import { addDays, daysBetween, money, today, uid } from './format';
 import {
   activeQuests, balance, bossHp, BOSS_SPOILS, depositXp, GameError, gameToday, GRACE_FAILED, graceReward, grant, levelUpGold,
-  MEAL_REWARD, QUEST_REWARD, restCovers, revoke, rewardStatus, ROUTINE_REWARD, SPELLS, STEP_REWARD, titleFor, VAULT_SPOILS, vaultSaved, WATER_REWARD, type Spell,
+  MEAL_REWARD, QUEST_REWARD, restCovers, revoke, rewardStatus, ROUTINE_REWARD, SPELLS, STEP_REWARD, titleFor, TURN_BONUS, VAULT_SPOILS, vaultSaved, WATER_REWARD, type Spell,
 } from './rules';
 import { ATTR_META } from './meta';
 import type { Attr, Boss, CareProfile, Food, Quest, Reward, RoutineItem, ShoppingItem, ShopReward, SkinType, State, Transaction, Vault } from './schema';
+import { coveredByGuide, guide, TURNS, turnSteps, type Turn } from './skincare';
 import { getState, update, type Fx } from './store';
 
 /** Todas as ações do jogador. Cada uma devolve uma mensagem de erro ou null. */
@@ -32,7 +33,7 @@ function pay(s: State, fx: Fx, r: Reward, how: Announce): Reward {
 }
 function takeBack(s: State, fx: Fx, r: Reward) {
   revoke(s, r);
-  fx.toasts.push({ kind: 'plain', text: `Desfeito: -${r.xp} XP${r.gold ? ` | -${r.gold} OURO` : ''}` });
+  fx.toasts.push({ kind: 'plain', text: `Desfeito: ${[r.xp && `-${r.xp} XP`, r.gold && `-${r.gold} OURO`].filter(Boolean).join(' | ')}` });
 }
 /** Alterna um item pago/pendente. */
 function toggle(s: State, fx: Fx, item: { paid: Reward | null }, r: Reward) {
@@ -91,6 +92,7 @@ function closeDay(s: State, fx: Fx, opts: { note: string; auto: boolean; nextDay
   s.penalty = lost ? { date: s.day, mandatory: frozen ? [] : mandatory, optional: frozen ? [] : optional, streakLost, missedDays } : null;
   for (const q of s.quests) q.paid = null;
   for (const r of s.alchemy.routine) r.paid = null;
+  Object.assign(s.alchemy.care, { done: {}, bonus: { manha: null, noite: null } });
   for (const m of s.alchemy.meals) Object.assign(m, { paid: null, foods: [] });
   s.alchemy.water.ml = 0;
   s.alchemy.water.paid = null;
@@ -240,6 +242,48 @@ export const removeFood = (mealId: string, foodId: string) =>
 /* ---------- Academia e carrinho ---------- */
 export const setCareProfile = (profile: CareProfile) => update((s) => void (s.alchemy.care.profile = profile));
 export const setSkinType = (skin: SkinType | null) => update((s) => void (s.alchemy.care.skin = skin));
+export const setBeginner = (on: boolean) =>
+  update((s, fx) => {
+    s.alchemy.care.beginner = on;
+    // Esconder os avançados pode deixar o turno completo na hora.
+    for (const t of TURNS) settleTurn(s, fx, t.id);
+  });
+function settleTurn(s: State, fx: Fx, turn: Turn) {
+  const { care } = s.alchemy;
+  if (care.bonus[turn] || !turnSteps(s, turn).complete) return;
+  care.bonus[turn] = pay(s, fx, TURN_BONUS, 'silent');
+  const title = TURNS.find((t) => t.id === turn)!.title.toUpperCase();
+  fx.toasts.push({ kind: 'gold', text: `[ ${title} COMPLETA! ] +${TURN_BONUS.gold} OURO` });
+}
+/** Marca um passo de skincare. Fora de ordem funciona, mas avisa. */
+export const toggleCare = (id: string) =>
+  update((s, fx) => {
+    const { care } = s.alchemy;
+    const step = care.profile && guide(care.profile, care.skin).find((x) => x.id === id);
+    if (!step) throw new GameError('Escolha um perfil antes de começar.');
+    const paid = care.done[id];
+    if (paid) {
+      const bonus = care.bonus[step.turn];
+      if (bonus) takeBack(s, fx, bonus);
+      care.bonus[step.turn] = null;
+      takeBack(s, fx, paid);
+      delete care.done[id];
+      return;
+    }
+    const { steps, next } = turnSteps(s, step.turn);
+    const at = (x: string) => steps.findIndex((y) => y.id === x);
+    if (next && at(next.id) < at(id) && next.badge !== 'Opcional') {
+      const n = at(next.id) + 1;
+      fx.toasts.push({ kind: 'plain', text: `Dica: o ideal é ${n === 1 ? 'começar pelo' : 'fazer antes o'} Passo ${n} (${next.title}) para o produto absorver direito!` });
+    }
+    care.done[id] = pay(s, fx, ROUTINE_REWARD, 'float');
+    settleTurn(s, fx, step.turn);
+  });
+export const dropCovered = () =>
+  update((s) => {
+    const gone = new Set(coveredByGuide(s.alchemy.routine).map((i) => i.id));
+    s.alchemy.routine = s.alchemy.routine.filter((i) => !gone.has(i.id));
+  });
 export const saveVideo = (key: string, video: { id: string; title: string } | null) =>
   update((s, fx) => {
     if (video) s.alchemy.care.videos[key] = video;

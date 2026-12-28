@@ -5,6 +5,7 @@ import { longDate, money, num, shortDate } from '../format';
 import { ATTR_META } from '../meta';
 import { activeQuests, attrXpToNext, attrXpUntil, balance, graceReward, nextBoss, QUEST_REWARD, restCovers, SPELLS, titleFor, xpToNext } from '../rules';
 import { ATTRS, type Attr, type State } from '../schema';
+import { TURNS, turnSteps } from '../skincare';
 import { tell } from '../store';
 import { Atmosphere, Bonfire, FlameIcon, Hero } from '../Scene';
 import { Tome } from '../Tome';
@@ -185,14 +186,16 @@ function Grace({ s, onClose }: { s: State; onClose: () => void }) {
   const resting = restCovers(s, s.day) || !active.length;
   const pending = active.filter((q) => !q.paid);
   const must = pending.filter((q) => q.mandatory);
-  const routine = s.alchemy.routine.filter((r) => r.paid).length;
+  const turns = TURNS.map((t) => turnSteps(s, t.id));
+  const care = s.alchemy.routine.length + turns.reduce((n, t) => n + t.steps.length, 0);
+  const routine = s.alchemy.routine.filter((r) => r.paid).length + turns.reduce((n, t) => n + t.count, 0);
   const reward = graceReward(s.player.streak + 1);
   const { water } = s.alchemy;
   return (
     <Modal title="Sítio de Graça" onClose={onClose}>
       <p className="text-soft first-letter:uppercase">{longDate(day)}</p>
       <dl className="my-4 grid grid-cols-3 gap-3 rounded-xs border border-line bg-void p-3 text-center">
-        {[['Missões', `${active.length - pending.length}/${active.length}`], ['Rotina', `${routine}/${s.alchemy.routine.length}`], ['Água', `${num(water.ml)} ml`]].map(([k, v]) => (
+        {[['Missões', `${active.length - pending.length}/${active.length}`], ['Rotina', `${routine}/${care}`], ['Água', `${num(water.ml)} ml`]].map(([k, v]) => (
           <div key={k}><dt className="text-sm text-soft">{k}</dt><dd className="text-lg font-semibold">{v}</dd></div>
         ))}
       </dl>

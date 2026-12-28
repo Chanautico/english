@@ -1,15 +1,23 @@
 import type { Category } from './catalog';
-import type { CareKind, CareProfile, Period, SkinType } from './schema';
+import type { CareProfile, RoutineItem, SkinType, State } from './schema';
 
+export type Turn = 'manha' | 'noite';
 export interface Step {
+  /** Também é a chave do vídeo salvo: não renomear */
   id: string;
+  turn: Turn;
   title: string;
-  /** Como aplicar, em uma ou duas linhas */
-  how: string;
+  /** O que fazer, em uma linha */
+  what: string;
+  /** Como fazer, na ordem */
+  how: string[];
   /** O que escolher para o tipo de pele */
   pick: string;
+  badge?: 'Obrigatório' | 'Opcional';
+  warning?: string;
+  /** Some no Modo Iniciante */
+  advanced?: boolean;
   search: string;
-  routine: { name: string; period: Period; kind: CareKind };
   products: { category: Category; query: string };
 }
 export const SKIN: Record<SkinType, string> = { oleosa: 'Oleosa', mista: 'Mista', seca: 'Seca' };
@@ -41,49 +49,98 @@ const PICK: Record<string, Record<SkinType | 'nenhuma', string>> = {
   },
 };
 
-/** Os cinco passos na ordem de uso, ajustados ao perfil e ao tipo de pele. */
+const BASICS_FIRST = 'Apenas depois de dominar o básico';
+
+/** Todos os passos, manhã e noite, na ordem exata de aplicação. */
 export function guide(profile: CareProfile, skin: SkinType | null): Step[] {
   const man = profile === 'masculino';
   const s = skin ?? 'nenhuma';
-  const search = (topic: string, withSkin = true) => `skincare ${profile} ${topic}${withSkin && skin ? ` pele ${skin}` : ''} iniciante passo a passo`;
+  const forSkin = skin ? ` pele ${skin}` : '';
+  const cream = { oleosa: 'hidratante em gel', mista: 'hidratante em gel-creme', seca: 'hidratante em creme', nenhuma: 'hidratante facial' }[s];
   return [
     {
-      id: 'limpeza', title: 'Limpeza', pick: PICK.limpeza[s],
-      how: man
-        ? 'Molhe o rosto, massageie por uns 30 segundos, inclusive na barba, e enxágue com água fria ou morna. De manhã e à noite.'
-        : 'Molhe o rosto, massageie por uns 30 segundos e enxágue com água fria ou morna. De manhã e à noite, sempre depois de tirar a maquiagem.',
-      search: search('limpeza facial sabonete'), routine: { name: 'Limpeza facial', period: 'manha', kind: 'Skincare' }, products: { category: 'Limpeza', query: '' },
+      id: 'limpeza', turn: 'manha', title: 'Limpeza', pick: PICK.limpeza[s],
+      what: `Lave o rosto com sabonete facial${skin ? ` para pele ${skin}` : ' adequado à sua pele'}.`,
+      how: ['Molhe o rosto com água fria ou morna.', `Ensaboe por 30 a 60 segundos, sem esfregar forte${man ? ', inclusive na barba' : ''}.`, 'Enxágue e seque dando batidinhas com uma toalha limpa.'],
+      search: `skincare ${profile} passo 1 como lavar o rosto${forSkin}`, products: { category: 'Limpeza', query: '' },
     },
     {
-      id: 'tratamento', title: 'Tratamento', pick: PICK.tratamento[s],
-      how: `De manhã, com a pele seca, aplique 3 a 4 gotas de vitamina C. Ácidos ficam para a noite, começando com duas vezes por semana${man ? ' e nunca logo após se barbear' : ''}.`,
-      search: search('vitamina C sérum ácidos'), routine: { name: 'Vitamina C', period: 'manha', kind: 'Skincare' }, products: { category: 'Tratamento', query: '' },
+      id: 'tratamento', turn: 'manha', title: 'Tratamento', badge: 'Opcional', warning: BASICS_FIRST, advanced: true, pick: PICK.tratamento[s],
+      what: 'Sérum ou vitamina C, com a pele seca.',
+      how: ['Pingue 3 a 4 gotas na palma da mão.', 'Espalhe no rosto e no pescoço com leves batidinhas.', 'Espere cerca de um minuto, até secar. Se arder ou descamar, pare de usar.'],
+      search: `skincare ${profile} como usar vitamina C no rosto iniciante`, products: { category: 'Tratamento', query: '' },
     },
     {
-      id: 'hidratacao', title: 'Hidratação', pick: PICK.hidratacao[s],
-      how: 'Espalhe uma camada fina no rosto e no pescoço, depois que o sérum secar. De manhã e à noite.',
-      search: search('hidratante facial'), routine: { name: 'Hidratante facial', period: 'manha', kind: 'Skincare' }, products: { category: 'Hidratação', query: '' },
+      id: 'hidratacao', turn: 'manha', title: 'Hidratação', pick: PICK.hidratacao[s],
+      what: `Aplique ${cream} no rosto e no pescoço.`,
+      how: ['Use uma quantidade do tamanho de uma ervilha.', 'Espalhe de dentro para fora, sem esquecer o pescoço.', 'Espere absorver antes do protetor solar.'],
+      search: `skincare ${profile} como passar hidratante facial${forSkin}`, products: { category: 'Hidratação', query: '' },
     },
     {
-      id: 'protecao', title: 'Proteção Solar', pick: PICK.protecao[s],
-      how: 'Último passo da manhã, todo dia: dois dedos de produto para rosto e pescoço, FPS 30 ou mais. No sol, reaplique a cada 2 horas.',
-      search: search('protetor solar facial como aplicar'), routine: { name: 'Protetor solar', period: 'manha', kind: 'Skincare' }, products: { category: 'Protetor Solar', query: '' },
+      id: 'protecao', turn: 'manha', title: 'Proteção Solar', badge: 'Obrigatório', pick: PICK.protecao[s],
+      what: 'Protetor FPS 30+ ou 50+, com a regra dos 2 dedos.',
+      how: ['Faça duas linhas de protetor, no dedo indicador e no médio. É a dose para rosto e pescoço.', 'Espalhe por tudo, incluindo orelhas e nuca.', 'No sol, reaplique a cada 2 horas. Use mesmo em dia nublado.'],
+      search: `skincare ${profile} como passar protetor solar quantidade correta`, products: { category: 'Protetor Solar', query: '' },
     },
     man
       ? {
-          id: 'noite', title: 'Noite, Barba e Pós-Barba',
-          how: 'À noite: limpeza, ácido se usar, e hidratante. Barbeie no sentido dos pelos, com o rosto molhado, e finalize com um pós-barba calmante.',
-          pick: 'Pós-barba sem álcool. No dia em que se barbear, pule o ácido.',
-          search: 'como fazer a barba sem irritar a pele pós-barba skincare masculino noite', routine: { name: 'Limpeza e hidratante da noite', period: 'noite', kind: 'Skincare' }, products: { category: 'Cabelo/Barba', query: 'barba' },
+          id: 'noite', turn: 'noite', title: 'Limpeza Extra / Pré-Barba', advanced: true,
+          what: 'Tire a sujeira e o protetor solar do dia antes do sabonete.',
+          how: ['Passe um algodão com água micelar no rosto todo, sem esfregar.', 'Troque o algodão até ele sair limpo.', 'Vai se barbear? Molhe a barba com água morna por um ou dois minutos para amaciar os pelos.'],
+          pick: 'Água micelar resolve. O óleo de limpeza é bom para protetor resistente à água.',
+          search: 'skincare masculino como tirar protetor solar do rosto água micelar', products: { category: 'Limpeza', query: 'micelar' },
         }
       : {
-          id: 'noite', title: 'Noite e Remoção de Maquiagem',
-          how: 'Pressione o demaquilante por alguns segundos e retire sem esfregar. Depois lave o rosto, use o ácido, se usar, e hidrate.',
+          id: 'noite', turn: 'noite', title: 'Remoção de Maquiagem', advanced: true,
+          what: 'Remova a maquiagem e o protetor solar antes do sabonete.',
+          how: ['Pressione o algodão com demaquilante sobre os olhos por alguns segundos.', 'Retire deslizando, sem esfregar. Depois passe no resto do rosto.', 'Com cleansing oil: massageie no rosto seco, molhe para emulsionar e enxágue.'],
           pick: 'Água micelar no dia a dia. Bifásico ou óleo para maquiagem à prova d\'água.',
-          search: 'como remover maquiagem corretamente demaquilante skincare feminino noite', routine: { name: 'Demaquilante, limpeza e hidratante', period: 'noite', kind: 'Skincare' }, products: { category: 'Limpeza', query: 'demaquilante' },
+          search: 'skincare feminino como remover maquiagem demaquilante cleansing oil', products: { category: 'Limpeza', query: 'demaquilante' },
         },
+    {
+      id: 'noite-limpeza', turn: 'noite', title: 'Limpeza', pick: PICK.limpeza[s],
+      what: `Lave o rosto com o sabonete facial${man ? '' : '. Se usou maquiagem, retire-a antes'}.`,
+      how: ['Molhe o rosto com água fria ou morna.', 'Ensaboe por 30 a 60 segundos, sem esfregar forte. Capriche no contorno do nariz.', 'Enxágue bem e seque dando batidinhas com uma toalha limpa.'],
+      search: `skincare ${profile} como lavar o rosto à noite${forSkin}`, products: { category: 'Limpeza', query: '' },
+    },
+    {
+      id: 'noite-tratamento', turn: 'noite', title: man ? 'Tratamento / Pós-Barba' : 'Tratamento / Cuidado Extra', badge: 'Opcional', warning: BASICS_FIRST, advanced: true,
+      what: man ? 'Sérum, creme para olheiras ou pós-barba calmante.' : 'Sérum ou creme para olheiras.',
+      how: man
+        ? ['Barbeou hoje? Aplique só o pós-barba calmante e pule os ácidos.', 'Não barbeou? Espalhe 3 a 4 gotas de sérum no rosto seco.', 'Creme para olheiras: batidinhas leves com o dedo anelar.']
+        : ['Espalhe 3 a 4 gotas de sérum no rosto seco.', 'Creme para olheiras: batidinhas leves com o dedo anelar.', 'Usa ácido? Comece com duas noites por semana e nunca pule o protetor de manhã.'],
+      pick: man ? 'Pós-barba sem álcool, que não arde nem resseca.' : PICK.tratamento[s],
+      search: man ? 'skincare masculino pós-barba calmante como usar sérum à noite' : 'skincare feminino sérum e creme para olheiras à noite como usar',
+      products: man ? { category: 'Cabelo/Barba', query: 'pós barba' } : { category: 'Tratamento', query: '' },
+    },
+    {
+      id: 'noite-hidratacao', turn: 'noite', title: 'Hidratação Reparadora', pick: PICK.hidratacao[s],
+      what: `Aplique ${cream} antes de dormir.`,
+      how: ['Espere o passo anterior secar.', 'Espalhe uma camada fina no rosto e no pescoço.', 'Aplique uns 20 minutos antes de deitar, para não ficar no travesseiro.'],
+      search: `skincare ${profile} hidratante noturno como aplicar${forSkin}`, products: { category: 'Hidratação', query: '' },
+    },
   ];
 }
+
+export const TURNS: { id: Turn; title: string }[] = [
+  { id: 'manha', title: 'Rotina da Manhã' },
+  { id: 'noite', title: 'Rotina da Noite' },
+];
+
+/** Passos visíveis de um turno e qual vem agora. Sem perfil escolhido não há passos. */
+export function turnSteps(s: State, turn: Turn) {
+  const { profile, skin, beginner, done } = s.alchemy.care;
+  const steps = profile ? guide(profile, skin).filter((x) => x.turn === turn && !(beginner && x.advanced)) : [];
+  const open = steps.filter((x) => !done[x.id]);
+  // Um opcional que já ficou para trás não trava a fila; volta a ser sugerido só no fim.
+  const skipped = (x: Step) => x.badge === 'Opcional' && steps.slice(steps.indexOf(x) + 1).some((y) => done[y.id]);
+  const next = open.find((x) => !skipped(x)) ?? open[0] ?? null;
+  return { steps, next, count: steps.length - open.length, complete: steps.length > 0 && !open.length };
+}
+
+/** Itens do checklist antigo que a rotina guiada já cobre. */
+export const coveredByGuide = (routine: RoutineItem[]) =>
+  routine.filter((i) => i.kind === 'Skincare' && i.period !== 'tarde' && /limpeza|hidrat|solar|vitamina c|s[eé]rum|demaquil|[aá]cido/i.test(i.name));
 
 export const youtubeSearch = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q).replace(/%20/g, '+')}`;
 export const youtubeWatch = (id: string) => `https://www.youtube.com/watch?v=${id}`;

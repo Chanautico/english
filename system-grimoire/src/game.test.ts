@@ -6,7 +6,7 @@ import { attrXpUntil, balance, bossHp, calendar, gameToday, grant, nutrition, pe
 import original from './fixtures/save-v1-original.json';
 import { parseState, stateSchema } from './schema';
 import { blankSlate, freshStart, seed } from './seed';
-import { guide, youtubeId, youtubeSearch } from './skincare';
+import { coveredByGuide, guide, turnSteps, youtubeId, youtubeSearch } from './skincare';
 import { currentBanner, exportJson, getState, parseBackup, replaceState } from './store';
 
 beforeEach(() => {
@@ -267,7 +267,7 @@ describe('carrinho', () => {
     const r = parseState(structuredClone(original)).data!;
     expect(r.alchemy.shopping).toHaveLength(original.alchemy.shopping.length);
     expect(r.alchemy.shopping[0]).toMatchObject({ name: 'Protetor solar facial FPS 50', qty: 1, link: '', category: 'Skincare' });
-    expect(r.alchemy.care).toEqual({ profile: null, skin: null, videos: {} });
+    expect(r.alchemy.care).toMatchObject({ profile: null, skin: null, videos: {}, beginner: false, done: {} });
   });
   it('adicionar de novo soma quantidade', () => {
     const { name, category, price } = CATALOG[0];
@@ -310,9 +310,58 @@ describe('academia', () => {
   it('cada passo tem busca e leva a produtos do catálogo', () => {
     for (const p of ['masculino', 'feminino'] as const) for (const skin of [null, 'oleosa', 'mista', 'seca'] as const) {
       const steps = guide(p, skin);
-      expect(steps.map((x) => x.id)).toEqual(['limpeza', 'tratamento', 'hidratacao', 'protecao', 'noite']);
+      expect(steps.map((x) => x.id)).toEqual(['limpeza', 'tratamento', 'hidratacao', 'protecao', 'noite', 'noite-limpeza', 'noite-tratamento', 'noite-hidratacao']);
       for (const st of steps) expect(searchCatalog(st.products.query, st.products.category).filter((x) => suits(x, p, skin)).length).toBeGreaterThan(0);
     }
     expect(youtubeSearch('skincare masculino passo')).toBe('https://www.youtube.com/results?search_query=skincare+masculino+passo');
+  });
+});
+
+describe('rotina guiada', () => {
+  const care = () => s().alchemy.care;
+  beforeEach(() => void act.setCareProfile('masculino'));
+  it('completar o turno paga o bônus uma vez, e desfazer devolve tudo', () => {
+    const before = structuredClone(s());
+    const ids = turnSteps(s(), 'manha').steps.map((x) => x.id);
+    ids.forEach((id) => act.toggleCare(id));
+    expect(care().bonus.manha).toMatchObject({ gold: 20 });
+    expect(care().bonus.noite).toBeNull();
+    expect(s().player.gold).toBeGreaterThanOrEqual(before.player.gold + 28);
+    act.toggleCare(ids[0]);
+    expect(care().bonus.manha).toBeNull();
+    ids.slice(1).forEach((id) => act.toggleCare(id));
+    expect(s()).toEqual(before);
+  });
+  it('fora de ordem marca mesmo assim, e o opcional pulado não trava a fila', () => {
+    expect(turnSteps(s(), 'manha').next?.id).toBe('limpeza');
+    expect(act.toggleCare('hidratacao')).toBeNull();
+    expect(care().done.hidratacao).toBeTruthy();
+    expect(turnSteps(s(), 'manha').next?.id).toBe('limpeza');
+    act.toggleCare('limpeza');
+    expect(turnSteps(s(), 'manha').next?.id).toBe('protecao');
+    act.toggleCare('protecao');
+    expect(turnSteps(s(), 'manha').next?.id).toBe('tratamento');
+  });
+  it('Modo Iniciante deixa 3 passos de manhã e 2 à noite, e fecha o turno se já estava feito', () => {
+    ['limpeza', 'hidratacao', 'protecao'].forEach((id) => act.toggleCare(id));
+    expect(care().bonus.manha).toBeNull();
+    act.setBeginner(true);
+    expect(turnSteps(s(), 'manha').steps.map((x) => x.id)).toEqual(['limpeza', 'hidratacao', 'protecao']);
+    expect(turnSteps(s(), 'noite').steps.map((x) => x.id)).toEqual(['noite-limpeza', 'noite-hidratacao']);
+    const gold = s().player.gold;
+    expect(care().bonus.manha).not.toBeNull();
+    act.setBeginner(false);
+    act.setBeginner(true);
+    expect(s().player.gold).toBe(gold);
+  });
+  it('zera na virada do dia, mas guarda vídeos e preferências', () => {
+    act.saveVideo('masculino-limpeza', { id: 'aB3_-xYz901', title: '' });
+    act.toggleCare('limpeza');
+    act.checkIn(s().day, '');
+    expect(care()).toMatchObject({ profile: 'masculino', done: {}, videos: { 'masculino-limpeza': { id: 'aB3_-xYz901' } } });
+  });
+  it('acha só os itens antigos que a rotina já cobre', () => {
+    const old = parseState(structuredClone(original)).data!.alchemy.routine;
+    expect(coveredByGuide(old).map((i) => i.name)).toEqual(['Limpeza facial', 'Vitamina C e hidratante', 'Protetor solar FPS 50', 'Limpeza facial noturna', 'Hidratante reparador']);
   });
 });

@@ -166,10 +166,16 @@ export const stateSchema = z.object({
       .object({
         profile: z.enum(CARE_PROFILES).nullable(),
         skin: z.enum(SKIN_TYPES).nullable(),
-        /** Vídeo favorito de cada passo; chave "perfil-passo" */
+        /** Vídeo favorito de cada passo; chave "perfil-id do passo" */
         videos: z.record(z.string(), z.object({ id: z.string().regex(/^[\w-]{11}$/), title: z.string() })),
+        /** Modo Iniciante: esconde os passos avançados */
+        beginner: z.boolean().default(false),
+        /** Passos feitos hoje, com o que cada um pagou */
+        done: z.record(z.string(), reward).default({}),
+        /** Bônus de turno completo pago hoje */
+        bonus: z.object({ manha: paid, noite: paid }).default({ manha: null, noite: null }),
       })
-      .default({ profile: null, skin: null, videos: {} }),
+      .default({ profile: null, skin: null, videos: {}, beginner: false, done: {}, bonus: { manha: null, noite: null } }),
   }),
   treasury: z.object({
     transactions: z.array(transaction),

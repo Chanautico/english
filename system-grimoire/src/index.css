@@ -124,11 +124,23 @@ dialog::backdrop { animation: fade 0.2s ease-out; }
 .float { position: absolute; padding: 0 0.45rem; border-radius: 2px; background: rgb(8 10 16 / 0.85); font: 700 1.05rem var(--font-hud); white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 10px #000; animation: float 1.35s ease-out both; }
 @keyframes float { 0% { opacity: 0; transform: translateY(8px); } 15%, 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
 
+/* ---------- Rotina guiada ---------- */
+.path-step { position: relative; padding-bottom: 1.5rem; }
+.path-step:last-child { padding-bottom: 0; }
+/* Linha com seta entre um passo e o próximo; acende quando o passo é concluído */
+.path-step:not(:last-child)::before { content: ''; position: absolute; left: 21px; top: 3rem; bottom: 5px; width: 2px; background: var(--color-line); transition: background 0.5s; }
+.path-step:not(:last-child)::after { content: ''; position: absolute; left: 17px; bottom: 5px; width: 10px; height: 10px; border: solid var(--color-soft); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: border-color 0.5s; }
+.path-step.is-done::before { background: var(--color-gain); }
+.path-step.is-done::after { border-color: var(--color-gain); }
+.path-step.is-next::before { background: linear-gradient(var(--color-system), var(--color-line)); }
+.next-step { position: relative; border-color: rgb(0 212 255 / 0.45); background: linear-gradient(100deg, rgb(0 212 255 / 0.12), rgb(10 10 15 / 0.7) 70%); }
+.next-step::after { content: ''; position: absolute; inset: -1px; pointer-events: none; border: 1px solid var(--color-system); box-shadow: 0 0 18px rgb(0 212 255 / 0.4); animation: risk 2.4s ease-in-out infinite alternate; }
+
 /* ---------- Carrinho e vídeos ---------- */
 .cart-in { animation: rise 0.25s ease-out; }
 .cart-total { animation: total 0.45s ease-out; }
 @keyframes total { from { color: var(--color-gold); transform: scale(1.08); } }
-.player { width: min(100%, 52rem); }
+.player { width: min(100%, 44rem); }
 input[type='search']::-webkit-search-cancel-button { display: none; }
 
 /* ---------- Bosses ---------- */
@@ -205,7 +217,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .ember { display: none; }
-  .risk::after { opacity: 0.7; }
+  .risk::after, .next-step::after { opacity: 0.7; }
 }
 
 /* A cena se dissolve no fundo da página */

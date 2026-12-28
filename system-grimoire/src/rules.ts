@@ -24,6 +24,8 @@ export const STEP_REWARD: Record<Difficulty, { hp: number; xp: number; gold: num
 };
 export const BOSS_SPOILS: Reward = { attr: 'disciplina', xp: 300, gold: 250 };
 export const ROUTINE_REWARD: Reward = { attr: 'vitalidade', xp: 10, gold: 2 };
+/** Bônus por fechar todos os passos de skincare de um turno */
+export const TURN_BONUS: Reward = { attr: 'vitalidade', xp: 0, gold: 20 };
 export const MEAL_REWARD: Reward = { attr: 'vitalidade', xp: 8, gold: 2 };
 export const WATER_REWARD: Reward = { attr: 'vitalidade', xp: 25, gold: 15 };
 export const VAULT_SPOILS: Reward = { attr: 'fortuna', xp: 200, gold: 200 };

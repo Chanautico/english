@@ -115,16 +115,13 @@ export function seed(): State {
     ],
     alchemy: {
       routine: [
-        item('Limpeza facial', 'manha', 'Skincare', true),
-        item('Vitamina C e hidratante', 'manha', 'Skincare', true),
-        item('Protetor solar FPS 50', 'manha', 'Skincare'),
         item('Escovação e fio dental', 'manha', 'Higiene', true),
+        item('Copo de água ao acordar', 'manha', 'Hábito', true),
+        item('Vitamina D', 'manha', 'Suplemento'),
         item('Treino do dia', 'tarde', 'Treino'),
         item('Creatina 5 g', 'tarde', 'Suplemento'),
         item('Banho e troca de roupa', 'tarde', 'Higiene'),
         item('Alongar por 5 minutos', 'tarde', 'Hábito'),
-        item('Limpeza facial noturna', 'noite', 'Skincare'),
-        item('Hidratante reparador', 'noite', 'Skincare'),
         item('Escovação e fio dental', 'noite', 'Higiene'),
         item('Telas desligadas 30 min antes de dormir', 'noite', 'Hábito'),
       ],
@@ -138,7 +135,7 @@ export function seed(): State {
         { id: uid(), name: 'Lanche', note: 'Iogurte natural com banana e aveia', paid: null, foods: [] },
         { id: uid(), name: 'Jantar', note: '', paid: null, foods: [] },
       ],
-      care: { profile: null, skin: null, videos: {} },
+      care: { profile: null, skin: null, videos: {}, beginner: false, done: {}, bonus: { manha: null, noite: null } },
       nutrition: { kcalGoal: 2200, proteinGoal: 130, recent: [] },
       shopping: [
         buy('Isdin Fusion Water 5 Stars FPS 60 50 ml', 'Protetor Solar', 'alta', 99.9),
@@ -197,6 +194,7 @@ export function freshStart(s: State): State {
     for (const st of b.steps) st.paid = null;
   }
   for (const r of n.alchemy.routine) r.paid = null;
+  Object.assign(n.alchemy.care, { done: {}, bonus: { manha: null, noite: null } });
   for (const m of n.alchemy.meals) Object.assign(m, { paid: null, note: '', foods: [] });
   n.alchemy.nutrition.recent = [];
   Object.assign(n.alchemy.water, { ml: 0, paid: null });

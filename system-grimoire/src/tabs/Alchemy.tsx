@@ -4,8 +4,8 @@ import {
   addWater, deleteRoutine, logFood, removeFood, saveRoutine, setMealNote,
   setNutritionGoals, setWaterGoal, toggleMeal, toggleRoutine,
 } from '../actions';
-import { Academy } from '../Academy';
 import { Cart } from '../Cart';
+import { GuidedRoutine } from '../GuidedRoutine';
 import type { Category } from '../catalog';
 import { num } from '../format';
 import { MEAL_REWARD, nutrition, ROUTINE_REWARD, WATER_REWARD } from '../rules';
@@ -19,7 +19,7 @@ const SUGGESTIONS: Record<string, string[]> = {
   Lanche: ['Iogurte natural com banana e aveia', 'Maçã com pasta de amendoim', 'Sanduíche integral de atum', 'Whey com fruta e castanhas'],
   Jantar: ['Sopa de legumes com frango desfiado', 'Omelete com espinafre e salada', 'Salmão ou tilápia com legumes no forno', 'Wrap integral de frango com folhas'],
 };
-const PERIOD = [['manha', 'Manhã', Sun], ['tarde', 'Pós-Treino / Tarde', Sunset], ['noite', 'Noite', Moon]] as const;
+const PERIOD = [['manha', 'Outros Cuidados da Manhã', Sun], ['tarde', 'Pós-Treino / Tarde', Sunset], ['noite', 'Outros Cuidados da Noite', Moon]] as const;
 const KIND_ICON: Record<CareKind, typeof Sun> = { Skincare: Sparkles, Suplemento: Pill, Treino: Dumbbell, Higiene: ShowerHead, Hábito: Leaf };
 /** Valores aproximados, só para agilizar o registro. */
 const COMMON: Food[] = [
@@ -40,7 +40,7 @@ export function Alchemy({ s }: { s: State }) {
   const [item, setItem] = useState<RoutineItem | { period: Period } | null>(null);
   const [log, setLog] = useState<string | null>(null);
   const [macros, setMacros] = useState(false);
-  /** Busca pedida pela Academia; n novo recria o carrinho já filtrado */
+  /** Busca pedida pela rotina guiada; n novo recria o carrinho já filtrado */
   const [seek, setSeek] = useState<{ category: Category | null; query: string; n: number }>({ category: null, query: '', n: 0 });
   const showProducts = (category: Category, query: string) => {
     setSeek((o) => ({ category, query, n: o.n + 1 }));
@@ -54,6 +54,8 @@ export function Alchemy({ s }: { s: State }) {
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
+      <GuidedRoutine s={s} onProducts={showProducts} />
+
       <div className="grid items-start gap-4 lg:col-span-2 xl:grid-cols-3">
         {PERIOD.map(([period, title, Icon]) => {
           const list = routine.filter((r) => r.period === period);
@@ -75,8 +77,6 @@ export function Alchemy({ s }: { s: State }) {
           );
         })}
       </div>
-
-      <Academy s={s} onProducts={showProducts} />
 
       <Section title="Hidratação" note={`Bater a meta vale +${WATER_REWARD.xp} XP e +${WATER_REWARD.gold} Ouro.`} action={<IconBtn label="Configurar meta de água" onClick={() => setGoal(true)}><Settings2 size={19} /></IconBtn>}>
         <p className="flex items-baseline gap-2"><Droplets size={22} className="self-center text-system" /><span className="font-hud text-4xl font-bold">{num(water.ml)}</span><span className="text-soft">de {num(water.goal)} ml</span></p>
@@ -143,8 +143,8 @@ export function Alchemy({ s }: { s: State }) {
         ]}
         onSubmit={(v) => setNutritionGoals(Number(v.kcal) || null, Number(v.protein) || null)} />}
       {item && <FormModal title={editing ? 'Editar cuidado' : 'Novo cuidado'} onClose={() => setItem(null)}
-        initial={{ name: editing?.name ?? '', period: item.period, kind: editing?.kind ?? 'Skincare' }}
-        fields={[{ key: 'name', label: 'Nome' }, { key: 'period', label: 'Período', type: 'select', half: true, options: PERIOD.map(([k, t]) => [k, t]) }, { key: 'kind', label: 'Tipo de cuidado', type: 'select', half: true, options: CARE_KINDS.map((k) => [k, k]) }]}
+        initial={{ name: editing?.name ?? '', period: item.period, kind: editing?.kind ?? 'Hábito' }}
+        fields={[{ key: 'name', label: 'Nome' }, { key: 'period', label: 'Período', type: 'select', half: true, options: [['manha', 'Manhã'], ['tarde', 'Pós-Treino / Tarde'], ['noite', 'Noite']] }, { key: 'kind', label: 'Tipo de cuidado', type: 'select', half: true, options: CARE_KINDS.map((k) => [k, k]) }]}
         onSubmit={(v) => saveRoutine(editing?.id ?? null, { name: v.name, period: v.period as Period, kind: v.kind as CareKind })} />}
       {goal && <FormModal title="Meta de água" onClose={() => setGoal(false)} initial={{ goal: String(water.goal) }}
         fields={[{ key: 'goal', label: 'Meta diária em ml', type: 'int', suggestions: ['2000', '2500', '3000', '3500'] }]}
