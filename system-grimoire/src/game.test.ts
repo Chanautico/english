@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as act from './actions';
 import { parseMoney } from './format';
-import { attrXpUntil, balance, bossHp, gameToday, grant, penaltyRisk, revoke, titleFor, vaultSaved, xpToNext } from './rules';
-import { stateSchema } from './schema';
-import { freshStart, seed } from './seed';
+import { attrXpUntil, balance, bossHp, calendar, gameToday, grant, nutrition, penaltyRisk, revoke, rewardStatus, titleFor, vaultSaved, xpToNext } from './rules';
+import original from './fixtures/save-v1-original.json';
+import { parseState, stateSchema } from './schema';
+import { blankSlate, freshStart, seed } from './seed';
 import { currentBanner, exportJson, getState, parseBackup, replaceState } from './store';
 
 beforeEach(() => {
@@ -40,7 +41,7 @@ describe('progresso', () => {
   });
   it('não deixa desfazer se o Ouro já foi gasto', () => {
     replaceState(freshStart(s()));
-    act.saveReward(null, { name: 'Café', cost: 30 });
+    act.saveReward(null, { name: 'Café', cost: 30, description: '', stock: null, cooldown: 0 });
     const q = s().quests.find((x) => x.difficulty === 'dificil')!;
     act.toggleQuest(q.id);
     act.buyReward(s().treasury.rewards.at(-1)!.id);
@@ -126,9 +127,11 @@ describe('tesouraria', () => {
   it('compra de saúde lança e remove a saída', () => {
     const bal = balance(s());
     const i = s().alchemy.shopping[0];
-    act.toggleShopping(i.id);
-    expect(balance(s())).toBe(bal - i.cost);
-    act.toggleShopping(i.id);
+    act.buyShopping(i.id, 5000, true);
+    expect(balance(s())).toBe(bal - 5000);
+    act.unbuyShopping(i.id);
+    expect(balance(s())).toBe(bal);
+    act.buyShopping(i.id, 5000, false);
     expect(balance(s())).toBe(bal);
   });
   it('interpreta valores em reais', () => {
@@ -167,4 +170,91 @@ it('Boss e Level Up na mesma ação viram faixas em sequência', () => {
   }
   expect(seen).toEqual(expect.arrayContaining(['INIMIGO ABATIDO', '[ LEVEL UP! ]']));
   expect(currentBanner()).toBeNull();
+});
+
+describe('dados salvos antes da Parte 2', () => {
+  it('abrem sem perder nada e ganham os campos novos', () => {
+    const r = parseState(structuredClone(original));
+    expect(r.success).toBe(true);
+    expect(r.data).toMatchObject(original);
+    expect(r.data!.rest).toBeNull();
+    expect(r.data!.quests.every((q) => q.paused === false)).toBe(true);
+    const kinds = Object.fromEntries(r.data!.alchemy.routine.map((i) => [i.name, i.kind]));
+    expect(kinds).toMatchObject({ 'Limpeza facial': 'Skincare', 'Creatina 5 g': 'Suplemento', 'Treino do dia': 'Treino', 'Escovação e fio dental': 'Higiene' });
+  });
+  it('também entram como backup', () => {
+    expect(parseBackup(JSON.stringify(original)).player).toEqual(original.player);
+  });
+});
+
+describe('descanso e pausa', () => {
+  it('descanso congela o streak, inclusive em dias sem abrir', () => {
+    act.startRest('2026-05-22');
+    vi.setSystemTime(new Date(2026, 4, 23, 9, 0));
+    act.syncDay();
+    expect(s().player.streak).toBe(6);
+    expect(s().penalty).toBeNull();
+    expect(s().rest).toBeNull();
+    expect(calendar(s()).cells.filter((c) => c.date >= '2026-05-20' && c.date <= '2026-05-23').map((c) => c.status)).toEqual(['rest', 'rest', 'rest', 'open']);
+  });
+  it('dias depois do fim do descanso voltam a contar', () => {
+    act.startRest('2026-05-21');
+    vi.setSystemTime(new Date(2026, 4, 24, 9, 0));
+    act.syncDay();
+    expect(s().player.streak).toBe(0);
+    expect(s().penalty).toMatchObject({ mandatory: [], missedDays: 2 });
+  });
+  it('missão pausada não quebra o streak; sem nenhuma ativa ele congela', () => {
+    for (const q of s().quests) if (!q.paid) act.pauseQuest(q.id, true);
+    act.checkIn(s().day, '');
+    expect(s().player.streak).toBe(7);
+    replaceState(blankSlate(s()));
+    s().player.streak = 3;
+    act.checkIn(s().day, '');
+    expect(s().player.streak).toBe(3);
+    expect(s().penalty).toBeNull();
+  });
+});
+
+it('calendário cobre 28 dias ou mais e separa os estados', () => {
+  const { cells, won, counted } = calendar(s());
+  expect(cells).toHaveLength(35);
+  expect(cells.filter((c) => c.date <= '2026-05-20').length).toBeGreaterThanOrEqual(28);
+  expect(cells.find((c) => c.date === '2026-05-20')!.status).toBe('open');
+  expect(cells.find((c) => c.date === '2026-05-13')!.status).toBe('failed');
+  expect(cells.at(-1)!.status).toBe('future');
+  expect([won, counted]).toEqual([22, 24]);
+});
+
+it('alimentos somam no dia, ficam nos recentes e zeram na virada', () => {
+  const m = s().alchemy.meals[1];
+  const before = nutrition(s());
+  act.logFood(m.id, { name: 'Whey', kcal: 120, protein: 24 });
+  expect(nutrition(s())).toEqual({ kcal: before.kcal + 120, protein: before.protein + 24 });
+  act.checkIn(s().day, '');
+  expect(nutrition(s())).toEqual({ kcal: 0, protein: 0 });
+  expect(s().alchemy.nutrition.recent[0].name).toBe('Whey');
+});
+
+it('estoque e espera travam a compra, e o estorno devolve ao estoque', () => {
+  replaceState({ ...s(), player: { ...s().player, gold: 5000 } });
+  act.saveReward(null, { name: 'Raro', cost: 10, description: '', stock: 1, cooldown: 3 });
+  const r = () => s().treasury.rewards.at(-1)!;
+  expect(act.buyReward(r().id)).toBeNull();
+  expect(rewardStatus(s(), r())).toMatchObject({ soldOut: true, wait: 3, times: 1 });
+  expect(act.buyReward(r().id)).toMatch(/esgotado/);
+  act.refundPurchase(s().treasury.purchases[0].id);
+  expect(r().stock).toBe(1);
+  expect(act.buyReward(r().id)).toBeNull();
+});
+
+it('saldo de um mês passado ignora o que veio depois', () => {
+  expect(balance(s(), '2026-04-30')).toBe(480000 - 145000 - 78035 - 50000);
+});
+
+it('reset de exemplos deixa tudo vazio e válido', () => {
+  const b = blankSlate(s());
+  expect(stateSchema.safeParse(b).success).toBe(true);
+  expect(b.player).toMatchObject({ level: 1, xp: 0, gold: 0, streak: 0 });
+  expect([b.quests, b.bosses, b.alchemy.routine, b.alchemy.shopping, b.treasury.vaults, b.treasury.rewards, b.treasury.transactions, b.journal].flat()).toEqual([]);
 });

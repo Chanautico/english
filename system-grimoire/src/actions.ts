@@ -1,10 +1,10 @@
 import { addDays, daysBetween, money, today, uid } from './format';
 import {
-  balance, bossHp, BOSS_SPOILS, depositXp, GameError, gameToday, GRACE_FAILED, graceReward, grant, levelUpGold,
-  MEAL_REWARD, QUEST_REWARD, revoke, ROUTINE_REWARD, SPELLS, STEP_REWARD, titleFor, VAULT_SPOILS, vaultSaved, WATER_REWARD, type Spell,
+  activeQuests, balance, bossHp, BOSS_SPOILS, depositXp, GameError, gameToday, GRACE_FAILED, graceReward, grant, levelUpGold,
+  MEAL_REWARD, QUEST_REWARD, restCovers, revoke, rewardStatus, ROUTINE_REWARD, SPELLS, STEP_REWARD, titleFor, VAULT_SPOILS, vaultSaved, WATER_REWARD, type Spell,
 } from './rules';
 import { ATTR_META } from './meta';
-import type { Attr, Boss, Quest, Reward, RoutineItem, ShoppingItem, ShopReward, State, Transaction, Vault } from './schema';
+import type { Attr, Boss, Food, Quest, Reward, RoutineItem, ShoppingItem, ShopReward, State, Transaction, Vault } from './schema';
 import { getState, update, type Fx } from './store';
 
 /** Todas as ações do jogador. Cada uma devolve uma mensagem de erro ou null. */
@@ -55,32 +55,49 @@ const without = <T extends { id: string }>(list: T[], id: string) => list.filter
 export const renamePlayer = (name: string) => update((s) => void (s.player.name = name));
 export const setResetHour = (h: number) => update((s) => void (s.settings.resetHour = h));
 
-function closeDay(s: State, fx: Fx, opts: { note: string; auto: boolean; missedDays: number; nextDay: string }) {
-  const pending = s.quests.filter((q) => !q.paid);
+function closeDay(s: State, fx: Fx, opts: { note: string; auto: boolean; nextDay: string }) {
+  const active = activeQuests(s);
+  const pending = active.filter((q) => !q.paid);
   const mandatory = pending.filter((q) => q.mandatory).map((q) => q.name);
   const optional = pending.filter((q) => !q.mandatory).map((q) => q.name);
-  const success = mandatory.length === 0;
+  const success = active.length > 0 && mandatory.length === 0;
+  // Descanso, ou nenhuma missão ativa: o streak congela em vez de quebrar.
+  const frozen = !success && (restCovers(s, s.day) || active.length === 0);
+  const missed: string[] = [];
+  for (let d = addDays(s.day, 1); d < opts.nextDay; d = addDays(d, 1)) missed.push(d);
+  const missedDays = missed.filter((d) => !restCovers(s, d)).length;
+
   const p = s.player;
   const before = p.streak;
   if (success) {
     p.streak++;
     p.bestStreak = Math.max(p.bestStreak, p.streak);
   }
-  const lost = !success || opts.missedDays > 0;
+  const lost = (!success && !frozen) || missedDays > 0;
   const streakLost = lost ? Math.max(before, p.streak) : 0;
   if (lost) p.streak = 0;
   if (!opts.auto) pay(s, fx, success ? graceReward(p.streak) : GRACE_FAILED, { toast: 'Sítio de Graça: ' });
   s.journal.unshift({
-    id: uid(), date: s.day, note: opts.note.trim(), done: s.quests.length - pending.length, total: s.quests.length,
-    pending: pending.map((q) => q.name), success, streak: p.streak, auto: opts.auto,
+    id: uid(), date: s.day, note: opts.note.trim(), done: active.length - pending.length, total: active.length,
+    pending: pending.map((q) => q.name), success, streak: p.streak, auto: opts.auto, rest: frozen, missed: false,
   });
-  s.penalty = lost ? { date: s.day, mandatory, optional, streakLost, missedDays: opts.missedDays } : null;
+  for (const date of missed.slice(-60)) {
+    s.journal.unshift({
+      id: uid(), date, note: '', done: 0, total: active.length, pending: [], success: false, streak: p.streak,
+      auto: true, rest: restCovers(s, date), missed: true,
+    });
+  }
+  s.penalty = lost ? { date: s.day, mandatory: frozen ? [] : mandatory, optional: frozen ? [] : optional, streakLost, missedDays } : null;
   for (const q of s.quests) q.paid = null;
   for (const r of s.alchemy.routine) r.paid = null;
-  for (const m of s.alchemy.meals) m.paid = null;
+  for (const m of s.alchemy.meals) Object.assign(m, { paid: null, foods: [] });
   s.alchemy.water.ml = 0;
   s.alchemy.water.paid = null;
   s.day = opts.nextDay;
+  if (s.rest?.until && s.day > s.rest.until) {
+    s.rest = null;
+    fx.toasts.push({ kind: 'gold', text: 'O descanso terminou. Sua jornada continua' });
+  }
 }
 
 export const canCheckIn = (s: State) => s.day <= gameToday(s.settings.resetHour);
@@ -89,7 +106,7 @@ export const checkIn = (day: string, note: string) =>
   update((s, fx) => {
     if (s.day !== day) throw new GameError('O dia virou enquanto esta janela estava aberta. Feche e confira o resultado.');
     if (!canCheckIn(s)) throw new GameError('Este dia ainda não começou.');
-    closeDay(s, fx, { note, auto: false, missedDays: 0, nextDay: addDays(s.day, 1) });
+    closeDay(s, fx, { note, auto: false, nextDay: addDays(s.day, 1) });
   });
 
 /** Fecha dias que viraram sem check-in. Chamado ao abrir, ao voltar ao app e a cada minuto. */
@@ -97,30 +114,47 @@ export function syncDay() {
   const s = getState();
   const now = gameToday(s.settings.resetHour);
   if (s.day < now) {
-    update((d, fx) => closeDay(d, fx, { note: '', auto: true, missedDays: daysBetween(d.day, now) - 1, nextDay: now }));
+    update((d, fx) => closeDay(d, fx, { note: '', auto: true, nextDay: now }));
   } else if (daysBetween(now, s.day) > 1) {
     update((d) => void (d.day = now)); // relógio do aparelho esteve adiantado
   }
 }
+export const startRest = (until: string | null) =>
+  update((s, fx) => {
+    if (until && until < s.day) throw new GameError('A volta precisa ser hoje ou depois.');
+    s.rest = { since: s.day, until };
+    fx.toasts.push({ kind: 'gold', text: 'Modo Descanso ativo. Seu streak está protegido' });
+  });
+export const endRest = () =>
+  update((s, fx) => {
+    s.rest = null;
+    fx.toasts.push({ kind: 'good', text: 'Bem-vindo de volta. O streak volta a valer hoje' });
+  });
 export const dismissPenalty = () => update((s) => void (s.penalty = null));
 
 /* ---------- Missões ---------- */
 export const toggleQuest = (id: string) =>
   update((s, fx) => {
     const q = find(s.quests, id);
+    if (q.paused) throw new GameError('Missão pausada. Retome antes de concluir.');
     toggle(s, fx, q, { attr: q.attr, ...QUEST_REWARD[q.difficulty] });
   });
 export const saveQuest = (id: string | null, d: Pick<Quest, 'name' | 'attr' | 'difficulty' | 'mandatory'>) =>
   update((s) => {
     if (id) Object.assign(find(s.quests, id), d);
-    else s.quests.push({ id: uid(), ...d, paid: null, spellId: null });
+    else s.quests.push({ id: uid(), ...d, paid: null, spellId: null, paused: false });
+  });
+export const pauseQuest = (id: string, paused: boolean) =>
+  update((s, fx) => {
+    find(s.quests, id).paused = paused;
+    fx.toasts.push({ kind: 'plain', text: paused ? 'Missão pausada. Ela não conta para o streak' : 'Missão de volta à rotina' });
   });
 export const deleteQuest = (id: string) => update((s) => void (s.quests = without(s.quests, id)));
 export const inscribeSpell = (attr: Attr, spell: Spell) =>
   update((s, fx) => {
     if (s.attributes[attr].level < spell.level) throw new GameError('Página ainda selada.');
     if (s.quests.some((q) => q.spellId === spell.id)) throw new GameError('Esta página já está nas suas missões.');
-    s.quests.push({ id: uid(), name: spell.name, attr, difficulty: spell.difficulty, mandatory: false, paid: null, spellId: spell.id });
+    s.quests.push({ id: uid(), name: spell.name, attr, difficulty: spell.difficulty, mandatory: false, paid: null, spellId: spell.id, paused: false });
     fx.toasts.push({ kind: 'good', text: 'Rotina adicionada às missões diárias' });
   });
 
@@ -162,7 +196,7 @@ export const deleteBoss = (id: string) => update((s) => void (s.bosses = without
 /* ---------- Alquimia ---------- */
 export const toggleRoutine = (id: string) =>
   update((s, fx) => toggle(s, fx, find(s.alchemy.routine, id), ROUTINE_REWARD));
-export const saveRoutine = (id: string | null, d: Pick<RoutineItem, 'name' | 'period'>) =>
+export const saveRoutine = (id: string | null, d: Pick<RoutineItem, 'name' | 'period' | 'kind'>) =>
   update((s) => {
     if (id) Object.assign(find(s.alchemy.routine, id), d);
     else s.alchemy.routine.push({ id: uid(), ...d, paid: null });
@@ -186,31 +220,50 @@ export const setWaterGoal = (goal: number) =>
 export const toggleMeal = (id: string) => update((s, fx) => toggle(s, fx, find(s.alchemy.meals, id), MEAL_REWARD));
 export const setMealNote = (id: string, note: string) => update((s) => void (find(s.alchemy.meals, id).note = note));
 
+export const setNutritionGoals = (kcalGoal: number | null, proteinGoal: number | null) =>
+  update((s) => void Object.assign(s.alchemy.nutrition, { kcalGoal, proteinGoal }));
+export const logFood = (mealId: string, food: Food) =>
+  update((s, fx) => {
+    const m = find(s.alchemy.meals, mealId);
+    m.foods.push({ id: uid(), ...food });
+    const n = s.alchemy.nutrition;
+    n.recent = [food, ...n.recent.filter((f) => f.name.toLowerCase() !== food.name.toLowerCase())].slice(0, 6);
+    fx.toasts.push({ kind: 'good', text: `${food.name} registrado em ${m.name}` });
+  });
+export const removeFood = (mealId: string, foodId: string) =>
+  update((s) => {
+    const m = find(s.alchemy.meals, mealId);
+    m.foods = without(m.foods, foodId);
+  });
+
 export const saveShopping = (id: string | null, d: Pick<ShoppingItem, 'name' | 'category' | 'priority' | 'cost'>) =>
   update((s) => {
     if (id) Object.assign(find(s.alchemy.shopping, id), d);
     else s.alchemy.shopping.unshift({ id: uid(), ...d, bought: false, txId: null });
   });
 export const deleteShopping = (id: string) => update((s) => void (s.alchemy.shopping = without(s.alchemy.shopping, id)));
-export const setShoppingToTreasury = (on: boolean) => update((s) => void (s.settings.shoppingToTreasury = on));
-export const toggleShopping = (id: string) =>
+/** Marca como comprado pelo valor pago e, se pedido, lança a saída. A escolha vira o padrão da próxima compra. */
+export const buyShopping = (id: string, cost: number, toTreasury: boolean) =>
   update((s, fx) => {
     const i = find(s.alchemy.shopping, id);
-    const t = s.treasury;
-    i.bought = !i.bought;
-    if (!i.bought) {
-      if (i.txId) t.transactions = without(t.transactions, i.txId);
-      i.txId = null;
-      return;
-    }
-    if (s.settings.shoppingToTreasury && i.cost > 0) {
+    if (i.bought) throw new GameError('Este item já foi comprado.');
+    Object.assign(i, { bought: true, cost });
+    s.settings.shoppingToTreasury = toTreasury;
+    if (toTreasury && cost > 0) {
       i.txId = uid();
-      t.transactions.push({
-        id: i.txId, type: 'saida', description: i.name, amount: i.cost,
+      s.treasury.transactions.push({
+        id: i.txId, type: 'saida', description: i.name, amount: cost,
         category: i.category === 'Mercado' ? 'Alimentação' : 'Saúde', date: today(), vaultId: null, paid: null, peakGain: 0,
       });
-      fx.toasts.push({ kind: 'good', text: `Comprado. Saída de ${money(i.cost)} na Tesouraria` });
+      fx.toasts.push({ kind: 'good', text: `Comprado. Saída de ${money(cost)} na Tesouraria` });
     } else fx.toasts.push({ kind: 'good', text: 'Item comprado' });
+  });
+export const unbuyShopping = (id: string) =>
+  update((s, fx) => {
+    const i = find(s.alchemy.shopping, id);
+    if (i.txId) s.treasury.transactions = without(s.treasury.transactions, i.txId);
+    fx.toasts.push({ kind: 'plain', text: i.txId ? 'De volta à lista. A saída foi removida da Tesouraria' : 'De volta à lista' });
+    Object.assign(i, { bought: false, txId: null });
   });
 
 /* ---------- Tesouraria ---------- */
@@ -287,15 +340,21 @@ export const deleteReward = (id: string) => update((s) => void (s.treasury.rewar
 export const buyReward = (id: string) =>
   update((s, fx) => {
     const r = find(s.treasury.rewards, id);
-    if (s.player.gold < r.cost) throw new GameError(`Faltam ${r.cost - s.player.gold} de Ouro.`);
+    const { missing, soldOut, wait } = rewardStatus(s, r);
+    if (soldOut) throw new GameError('Prêmio esgotado.');
+    if (wait) throw new GameError(`Disponível de novo em ${wait} ${wait === 1 ? 'dia' : 'dias'}.`);
+    if (missing) throw new GameError(`Faltam ${missing} de Ouro.`);
+    if (r.stock !== null) r.stock--;
     s.player.gold -= r.cost;
-    s.treasury.purchases.unshift({ id: uid(), name: r.name, cost: r.cost, date: today() });
+    s.treasury.purchases.unshift({ id: uid(), name: r.name, cost: r.cost, date: today(), rewardId: r.id });
     fx.toasts.push({ kind: 'gold', text: `${r.name} | -${r.cost} OURO` });
   });
 export const refundPurchase = (id: string) =>
   update((s, fx) => {
     const p = find(s.treasury.purchases, id);
     s.player.gold += p.cost;
+    const r = s.treasury.rewards.find((x) => x.id === p.rewardId);
+    if (r && r.stock !== null) r.stock++;
     s.treasury.purchases = without(s.treasury.purchases, id);
     fx.toasts.push({ kind: 'gold', text: `Compra estornada | +${p.cost} OURO` });
   });

@@ -3,8 +3,8 @@ import { useState } from 'react';
 import {
   buyReward, deleteReward, deleteTransaction, deleteVault, moveVault, refundPurchase, saveReward, saveTransaction, saveVault,
 } from '../actions';
-import { addMonths, money, moneyInput, monthName, num, parseMoney, shortDate, today } from '../format';
-import { balance, monthTotals, vaultSaved } from '../rules';
+import { addDays, addMonths, money, moneyInput, monthName, num, parseMoney, shortDate, today } from '../format';
+import { balance, monthTotals, rewardStatus, vaultSaved } from '../rules';
 import type { ShopReward, State, Transaction, Vault } from '../schema';
 import { tell } from '../store';
 import { AddBtn, ask, Bar, Empty, Fields, FormModal, IconBtn, RowActions, Section, Tabs, type Field, type Values } from '../ui';
@@ -40,7 +40,15 @@ export function Treasury({ s }: { s: State }) {
   const [vault, setVault] = useState<Vault | 'new' | null>(null);
   const [move, setMove] = useState<{ v: Vault; sign: 1 | -1 } | null>(null);
   const [reward, setReward] = useState<ShopReward | 'new' | null>(null);
+  const current = today().slice(0, 7);
   const totals = monthTotals(s, month);
+  const result = totals.entrada - totals.saida;
+  const closing = month === current ? balance(s) : balance(s, addDays(`${addMonths(month, 1)}-01`, -1));
+  // Todos os meses entre o primeiro registro e o último, sem buracos.
+  const known = [current, month, ...transactions.map((x) => x.date.slice(0, 7))].sort();
+  const months: string[] = [];
+  for (let m = known[known.length - 1]; m >= known[0] && months.length < 240; m = addMonths(m, -1)) months.push(m);
+  const spent = purchases.reduce((t, x) => t + x.cost, 0);
   const list = transactions
     .map((x, i) => ({ x, i }))
     .filter(({ x }) => x.date.startsWith(month) && (filter === 'todas' || x.type === filter))
@@ -52,21 +60,27 @@ export function Treasury({ s }: { s: State }) {
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
-      <section className="card card-gold lg:col-span-2">
-        <div className="grid gap-5 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] sm:items-end">
-          <div><h1 className="text-lg">Saldo Atual</h1><p className={`mt-1 font-hud text-4xl font-bold ${balance(s) < 0 ? 'text-[#ff8a8a]' : ''}`}>{money(balance(s))}</p></div>
-          <div className="grid grid-cols-2 gap-5 sm:contents">
-            <div><p className="flex items-center gap-1 text-sm text-soft"><ArrowDownLeft size={16} className="text-gain" />Entradas no mês</p><p className="mt-1 text-xl font-semibold text-gain sm:text-2xl">{money(totals.entrada)}</p></div>
-            <div><p className="flex items-center gap-1 text-sm text-soft"><ArrowUpRight size={16} className="text-blood" />Saídas no mês</p><p className="mt-1 text-xl font-semibold text-[#ff8a8a] sm:text-2xl">{money(totals.saida)}</p></div>
-          </div>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-2">
+      <section className="card card-gold lg:col-span-2" aria-label="Visão mensal">
+        <div className="-mx-2 mb-4 flex items-center justify-between gap-x-2 border-b border-gold/25 pb-3">
           <div className="flex items-center">
             <IconBtn label="Mês anterior" onClick={() => setMonth(addMonths(month, -1))}><ChevronLeft size={20} /></IconBtn>
-            <span className="min-w-36 text-center font-semibold first-letter:uppercase">{monthName(month)}</span>
+            <select aria-label="Mês exibido" className="field !w-auto font-semibold" value={month} onChange={(e) => setMonth(e.target.value)}>
+              {months.map((m) => <option key={m} value={m}>{monthName(m).replace(/^./, (c) => c.toUpperCase())}</option>)}
+            </select>
             <IconBtn label="Próximo mês" onClick={() => setMonth(addMonths(month, 1))}><ChevronRight size={20} /></IconBtn>
           </div>
-          <p className="text-sm text-soft">{totals.cofre >= 0 ? 'Guardado nos cofres' : 'Resgatado dos cofres'}: {money(Math.abs(totals.cofre))}</p>
+          {month !== current && <button className="btn btn-line !px-3 text-sm" aria-label="Voltar ao mês atual" onClick={() => setMonth(current)}>Hoje</button>}
+        </div>
+        <div key={month} className="page-in grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)] lg:items-end">
+          <div><h1 className="text-lg">{month === current ? 'Saldo Atual' : month < current ? 'Saldo no fim do mês' : 'Saldo previsto'}</h1><p className={`mt-1 font-hud text-4xl font-bold ${closing < 0 ? 'text-[#ff8a8a]' : ''}`}>{money(closing)}</p></div>
+          <div className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4">
+            {([
+              [<><ArrowDownLeft size={16} className="text-gain" />Entradas</>, totals.entrada, 'text-gain'],
+              [<><ArrowUpRight size={16} className="text-blood" />Saídas</>, totals.saida, 'text-[#ff8a8a]'],
+              ['Resultado', result, result < 0 ? 'text-[#ff8a8a]' : 'text-gain'],
+              [totals.cofre >= 0 ? 'Guardado em cofres' : 'Resgatado de cofres', Math.abs(totals.cofre), 'text-gold'],
+            ] as const).map(([label, value, cls], i) => <div key={i}><p className="flex items-center gap-1 text-sm text-soft">{label}</p><p className={`mt-0.5 text-lg font-semibold sm:text-xl ${cls}`}>{money(value)}</p></div>)}
+          </div>
         </div>
       </section>
 
@@ -130,18 +144,22 @@ export function Treasury({ s }: { s: State }) {
         {rewards.length === 0 && <Empty>Cadastre algo que você queira merecer.</Empty>}
         <ul className="grid gap-x-8 lg:grid-cols-2">
           {rewards.map((x) => {
-            const missing = x.cost - s.player.gold;
+            const { times, last, wait, soldOut, missing } = rewardStatus(s, x);
+            const state = soldOut ? 'Esgotado' : wait ? `De novo em ${wait} ${wait === 1 ? 'dia' : 'dias'}` : missing ? `Faltam ${num(missing)} de Ouro` : 'Disponível';
             return (
               <li key={x.id} className="flex flex-wrap items-center gap-x-1 border-b border-line py-2">
-                <div className="min-w-40 flex-1"><p className="font-medium break-words">{x.name}</p><p className="text-sm text-soft">{missing > 0 ? `Faltam ${num(missing)} de Ouro` : 'Disponível'}</p></div>
+                <div className="min-w-40 flex-1"><p className="font-medium break-words">{x.name}</p>
+                  {x.description && <p className="text-sm leading-snug break-words text-ink/80">{x.description}</p>}
+                  <p className="text-sm text-soft"><span className={state === 'Disponível' ? 'text-gain' : ''}>{state}</span>{x.stock !== null && !soldOut && `, ${x.stock} em estoque`}{times > 0 && last && `, resgatado ${times}x (último em ${shortDate(last)})`}</p></div>
                 <span className="ml-auto flex items-center"><RowActions name={x.name} onEdit={() => setReward(x)} onDelete={() => ask({ title: 'Excluir prêmio?', text: `"${x.name}" sai da loja. O histórico continua.`, confirm: 'Excluir', run: () => tell(deleteReward(x.id)) })} />
-                  <button className="btn btn-rim min-w-24 !px-3" aria-label={`Comprar ${x.name} por ${x.cost} de Ouro`} disabled={missing > 0}
-                    onClick={() => ask({ title: 'Comprar prêmio?', text: `"${x.name}" custa ${num(x.cost)} de Ouro. Sobram ${num(-missing)}.`, confirm: 'Comprar', run: () => tell(buyReward(x.id)) })}><Coins size={16} />{num(x.cost)}</button></span>
+                  <button className="btn btn-rim min-w-24 !px-3" aria-label={`Comprar ${x.name} por ${x.cost} de Ouro`} disabled={state !== 'Disponível'}
+                    onClick={() => ask({ title: 'Comprar prêmio?', text: `"${x.name}" custa ${num(x.cost)} de Ouro. Sobram ${num(s.player.gold - x.cost)}.`, confirm: 'Comprar', run: () => tell(buyReward(x.id)) })}><Coins size={16} />{num(x.cost)}</button></span>
               </li>
             );
           })}
         </ul>
-        <h3 className="mt-5 font-sans text-sm font-semibold !text-soft">Histórico de compras</h3>
+        <h3 className="mt-5 font-sans text-sm font-semibold !text-soft">Prêmios conquistados</h3>
+        {purchases.length > 0 && <p className="mt-0.5">{purchases.length} {purchases.length === 1 ? 'prêmio resgatado' : 'prêmios resgatados'}, <b className="text-gold">{num(spent)}</b> de Ouro investido em você.</p>}
         {purchases.length === 0 ? <Empty>Nenhum prêmio resgatado ainda.</Empty> : (
           <ul className="max-h-64 overflow-y-auto">
             {purchases.map((x) => (
@@ -175,9 +193,19 @@ export function Treasury({ s }: { s: State }) {
           return cents === null ? BAD_MONEY : moveVault(move.v.id, cents * move.sign);
         }} />}
       {reward && <FormModal title={r ? 'Editar prêmio' : 'Novo prêmio'} onClose={() => setReward(null)}
-        initial={{ name: r?.name ?? '', cost: r ? String(r.cost) : '' }}
-        fields={[{ key: 'name', label: 'Prêmio' }, { key: 'cost', label: 'Preço em Ouro', type: 'int', hint: 'Um dia cheio de missões rende perto de 100 de Ouro.' }]}
-        onSubmit={(val) => (/^[1-9]\d{0,6}$/.test(val.cost) ? saveReward(r?.id ?? null, { name: val.name, cost: Number(val.cost) }) : 'O preço precisa ser um número inteiro maior que zero.')} />}
+        initial={{ name: r?.name ?? '', description: r?.description ?? '', cost: r ? String(r.cost) : '', stock: r && r.stock !== null ? String(r.stock) : '', cooldown: r?.cooldown ? String(r.cooldown) : '' }}
+        fields={[
+          { key: 'name', label: 'Prêmio' },
+          { key: 'description', label: 'Descrição', optional: true },
+          { key: 'cost', label: 'Preço em Ouro', type: 'int', hint: 'Um dia cheio de missões rende perto de 100 de Ouro.' },
+          { key: 'stock', label: 'Estoque', half: true, optional: true, hint: 'Vazio = ilimitado' },
+          { key: 'cooldown', label: 'Espera (dias)', half: true, optional: true, hint: 'Entre um resgate e outro' },
+        ]}
+        onSubmit={(val) => {
+          if (!/^[1-9]\d{0,6}$/.test(val.cost)) return 'O preço precisa ser um número inteiro maior que zero.';
+          if (!/^\d{0,4}$/.test(val.stock) || !/^\d{0,3}$/.test(val.cooldown)) return 'Estoque e espera precisam ser números inteiros.';
+          return saveReward(r?.id ?? null, { name: val.name, description: val.description, cost: Number(val.cost), stock: val.stock === '' ? null : Number(val.stock), cooldown: Number(val.cooldown) });
+        }} />}
     </div>
   );
 }

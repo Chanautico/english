@@ -1,9 +1,9 @@
-import { addMonths, today, uid } from './format';
+import { addDays, addMonths, today, uid } from './format';
 import { gameToday, QUEST_REWARD, ROUTINE_REWARD, MEAL_REWARD, STEP_REWARD } from './rules';
-import type { Attr, Boss, Difficulty, Quest, State, Transaction } from './schema';
+import type { Attr, Boss, CareKind, Difficulty, JournalEntry, Period, Quest, State, Transaction } from './schema';
 
 const quest = (name: string, attr: Attr, difficulty: Difficulty, mandatory: boolean, done = false): Quest => ({
-  id: uid(), name, attr, difficulty, mandatory, spellId: null,
+  id: uid(), name, attr, difficulty, mandatory, spellId: null, paused: false,
   paid: done ? { attr, ...QUEST_REWARD[difficulty] } : null,
 });
 
@@ -14,6 +14,26 @@ const boss = (name: string, category: string, attr: Attr, description: string, s
     return { id: uid(), name: n, difficulty, paid: done ? { attr, xp, gold } : null };
   }),
 });
+
+/** 26 dias de histórico coerentes com o streak 6 e o recorde 11 do jogador de exemplo. */
+function sampleJournal(): JournalEntry[] {
+  const out: JournalEntry[] = [];
+  const notes: Record<number, string> = { 1: 'Treino pesado, dormi cedo.', 7: 'Cheguei tarde e pulei o treino.', 21: 'Gripado, dia de cama.' };
+  let streak = 0;
+  for (let ago = 26; ago >= 1; ago--) {
+    const rest = ago === 21 || ago === 20;
+    const failed = ago === 7 || ago === 19;
+    const success = !rest && !failed;
+    if (success) streak++;
+    if (failed) streak = 0;
+    const pending = rest || failed ? ['Treinar 45 minutos'] : ago % 3 === 0 ? ['Organizar o quarto antes de dormir'] : [];
+    out.unshift({
+      id: uid(), date: addDays(gameToday(4), -ago), note: notes[ago] ?? '', done: 5 - pending.length, total: 5, pending,
+      success, streak, auto: false, rest, missed: false,
+    });
+  }
+  return out;
+}
 
 /** Dados de exemplo da primeira abertura, com datas relativas a hoje. */
 export function seed(): State {
@@ -40,13 +60,15 @@ export function seed(): State {
       vaultId: v.id, paid: { attr: 'fortuna', xp: Math.min(100, reais / 10), gold: 0 }, peakGain: reais * 100,
     };
   };
-  const item = (name: string, period: 'manha' | 'noite', done = false) => ({
-    id: uid(), name, period, paid: done ? { ...ROUTINE_REWARD } : null,
+  const item = (name: string, period: Period, kind: CareKind, done = false) => ({
+    id: uid(), name, period, kind, paid: done ? { ...ROUTINE_REWARD } : null,
   });
   const buy = (
     name: string, category: 'Skincare' | 'Suplemento' | 'Mercado' | 'Equipamento',
     priority: 'alta' | 'media' | 'baixa', reais: number, bought = false,
   ) => ({ id: uid(), name, category, priority, cost: Math.round(reais * 100), bought, txId: null });
+
+  const game = uid();
 
   return {
     version: 1,
@@ -93,23 +115,30 @@ export function seed(): State {
     ],
     alchemy: {
       routine: [
-        item('Limpeza facial', 'manha', true),
-        item('Vitamina C e hidratante', 'manha', true),
-        item('Protetor solar FPS 50', 'manha'),
-        item('Escovação e fio dental', 'manha', true),
-        item('Creatina 5 g', 'manha'),
-        item('Treino do dia', 'noite'),
-        item('Limpeza facial noturna', 'noite'),
-        item('Hidratante reparador', 'noite'),
-        item('Escovação e fio dental', 'noite'),
+        item('Limpeza facial', 'manha', 'Skincare', true),
+        item('Vitamina C e hidratante', 'manha', 'Skincare', true),
+        item('Protetor solar FPS 50', 'manha', 'Skincare'),
+        item('Escovação e fio dental', 'manha', 'Higiene', true),
+        item('Treino do dia', 'tarde', 'Treino'),
+        item('Creatina 5 g', 'tarde', 'Suplemento'),
+        item('Banho e troca de roupa', 'tarde', 'Higiene'),
+        item('Alongar por 5 minutos', 'tarde', 'Hábito'),
+        item('Limpeza facial noturna', 'noite', 'Skincare'),
+        item('Hidratante reparador', 'noite', 'Skincare'),
+        item('Escovação e fio dental', 'noite', 'Higiene'),
+        item('Telas desligadas 30 min antes de dormir', 'noite', 'Hábito'),
       ],
       water: { ml: 1000, goal: 2500, paid: null },
       meals: [
-        { id: uid(), name: 'Café', note: 'Ovos mexidos, pão integral e mamão', paid: { ...MEAL_REWARD } },
-        { id: uid(), name: 'Almoço', note: 'Arroz, feijão, frango grelhado e salada', paid: null },
-        { id: uid(), name: 'Lanche', note: 'Iogurte natural com banana e aveia', paid: null },
-        { id: uid(), name: 'Jantar', note: '', paid: null },
+        { id: uid(), name: 'Café', note: 'Ovos mexidos, pão integral e mamão', paid: { ...MEAL_REWARD }, foods: [
+          { id: uid(), name: 'Ovos mexidos (2 un.)', kcal: 180, protein: 13 },
+          { id: uid(), name: 'Pão integral (2 fatias)', kcal: 130, protein: 6 },
+        ] },
+        { id: uid(), name: 'Almoço', note: 'Arroz, feijão, frango grelhado e salada', paid: null, foods: [] },
+        { id: uid(), name: 'Lanche', note: 'Iogurte natural com banana e aveia', paid: null, foods: [] },
+        { id: uid(), name: 'Jantar', note: '', paid: null, foods: [] },
       ],
+      nutrition: { kcalGoal: 2200, proteinGoal: 130, recent: [] },
       shopping: [
         buy('Protetor solar facial FPS 50', 'Skincare', 'alta', 69.9),
         buy('Creatina monohidratada 300 g', 'Suplemento', 'alta', 89.9),
@@ -138,15 +167,19 @@ export function seed(): State {
       ],
       vaults: [ape, reserva, lazer],
       rewards: [
-        { id: uid(), name: '1h livre de game', cost: 80 },
-        { id: uid(), name: 'Pedir delivery sem culpa', cost: 150 },
-        { id: uid(), name: 'Sessão de cinema com pipoca', cost: 220 },
-        { id: uid(), name: 'Comprar um jogo em promoção', cost: 500 },
+        { id: game, name: '1h livre de game', cost: 80, description: 'Sem culpa e sem olhar o relógio.', stock: null, cooldown: 1 },
+        { id: uid(), name: 'Pedir delivery sem culpa', cost: 150, description: 'Pode ser aquele hambúrguer.', stock: null, cooldown: 7 },
+        { id: uid(), name: 'Sessão de cinema com pipoca', cost: 220, description: '', stock: 2, cooldown: 0 },
+        { id: uid(), name: 'Comprar um jogo em promoção', cost: 500, description: 'Um da lista de desejos, até R$ 100.', stock: 1, cooldown: 0 },
       ],
-      purchases: [{ id: uid(), name: '1h livre de game', cost: 80, date: `${last}-20` }],
+      purchases: [
+        { id: uid(), name: '1h livre de game', cost: 80, date: addDays(now, -9), rewardId: game },
+        { id: uid(), name: '1h livre de game', cost: 80, date: addDays(now, -20), rewardId: game },
+      ],
     },
-    journal: [],
+    journal: sampleJournal(),
     penalty: null,
+    rest: null,
     settings: { resetHour: 4, shoppingToTreasury: true },
   };
 }
@@ -164,7 +197,8 @@ export function freshStart(s: State): State {
     for (const st of b.steps) st.paid = null;
   }
   for (const r of n.alchemy.routine) r.paid = null;
-  for (const m of n.alchemy.meals) Object.assign(m, { paid: null, note: '' });
+  for (const m of n.alchemy.meals) Object.assign(m, { paid: null, note: '', foods: [] });
+  n.alchemy.nutrition.recent = [];
   Object.assign(n.alchemy.water, { ml: 0, paid: null });
   for (const i of n.alchemy.shopping) Object.assign(i, { bought: false, txId: null });
   n.treasury.transactions = [];
@@ -172,5 +206,19 @@ export function freshStart(s: State): State {
   for (const v of n.treasury.vaults) Object.assign(v, { initial: 0, peak: 0, spoils: null });
   n.journal = [];
   n.penalty = null;
+  n.rest = null;
+  return n;
+}
+
+/** Tira também tudo que veio de exemplo. Ficam só o nome, a meta de água e os ajustes. */
+export function blankSlate(s: State): State {
+  const n = freshStart(s);
+  Object.assign(n.alchemy.nutrition, { kcalGoal: null, proteinGoal: null });
+  n.quests = [];
+  n.bosses = [];
+  n.alchemy.routine = [];
+  n.alchemy.shopping = [];
+  n.treasury.vaults = [];
+  n.treasury.rewards = [];
   return n;
 }

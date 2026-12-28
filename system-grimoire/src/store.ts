@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { uid } from './format';
 import { GameError } from './rules';
-import { stateSchema, type State } from './schema';
+import { parseState, type State } from './schema';
 import { seed } from './seed';
 
 export const STORAGE_KEY = 'system_grimoire_v1';
@@ -85,7 +85,9 @@ function read(): State {
   try {
     raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return seed();
-    return stateSchema.parse(JSON.parse(raw));
+    const r = parseState(JSON.parse(raw));
+    if (!r.success) throw r.error;
+    return r.data;
   } catch {
     // Nunca descarta dados ilegíveis: guarda uma cópia antes de recomeçar.
     if (raw) {
@@ -150,13 +152,33 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
     if (e.key !== STORAGE_KEY || !e.newValue) return;
     try {
-      state = stateSchema.parse(JSON.parse(e.newValue));
+      const r = parseState(JSON.parse(e.newValue));
+      if (!r.success) return;
+      state = r.data;
       emit();
     } catch { /* ignora gravação inválida */ }
   });
 }
 
 /* ---------- Backup ---------- */
+const UNDO_KEY = `${STORAGE_KEY}_anterior`;
+/** Troca tudo (importar, resetar) guardando uma cópia do estado que sai. */
+export function swapState(next: State) {
+  try {
+    localStorage.setItem(UNDO_KEY, JSON.stringify(state));
+  } catch { /* sem espaço para a cópia: segue com a troca que o usuário confirmou */ }
+  replaceState(next);
+}
+export function previousState(): State | null {
+  try {
+    const raw = localStorage.getItem(UNDO_KEY);
+    const r = raw ? parseState(JSON.parse(raw)) : null;
+    return r?.success ? r.data : null;
+  } catch {
+    return null;
+  }
+}
+
 export const exportJson = () => JSON.stringify(state, null, 2);
 export function parseBackup(text: string): State {
   let json: unknown;
@@ -165,7 +187,7 @@ export function parseBackup(text: string): State {
   } catch {
     throw new GameError('Isso não é um JSON válido.');
   }
-  const r = stateSchema.safeParse(json);
+  const r = parseState(json);
   if (!r.success) {
     const where = r.error.issues[0]?.path.join('.') || 'raiz';
     throw new GameError(`Este arquivo não é um backup do Grimoire (problema em "${where}").`);

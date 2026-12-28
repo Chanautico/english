@@ -1,5 +1,5 @@
-import type { Attr, Boss, BossStep, Difficulty, Reward, State, Vault } from './schema';
-import { addDays, isoDate, today } from './format';
+import { addDays, daysBetween, isoDate, toDate, today } from './format';
+import type { Attr, Boss, BossStep, Difficulty, JournalEntry, Purchase, Reward, ShopReward, State, Vault } from './schema';
 
 /** Regras do jogo: números e cálculos puros, sem React nem armazenamento. */
 
@@ -96,10 +96,10 @@ export const nextBoss = (s: State) =>
     .filter((b) => b.hp > 0)
     .sort((a, b) => a.hp - b.hp)[0];
 
-export function balance(s: State) {
-  const now = today();
+/** Saldo ao fim de um dia (hoje, por padrão). */
+export function balance(s: State, until = today()) {
   return s.treasury.transactions.reduce(
-    (t, x) => (x.date > now ? t : x.type === 'entrada' ? t + x.amount : t - x.amount),
+    (t, x) => (x.date > until ? t : x.type === 'entrada' ? t + x.amount : t - x.amount),
     0,
   );
 }
@@ -117,12 +117,52 @@ export function gameToday(resetHour: number, now = new Date()) {
   return now.getHours() < resetHour ? addDays(iso, -1) : iso;
 }
 
+export const activeQuests = (s: State) => s.quests.filter((q) => !q.paused);
+export const restCovers = (s: State, day: string) =>
+  !!s.rest && day >= s.rest.since && (!s.rest.until || day <= s.rest.until);
+
+export function nutrition(s: State) {
+  const foods = s.alchemy.meals.flatMap((m) => m.foods);
+  return { kcal: foods.reduce((t, f) => t + f.kcal, 0), protein: foods.reduce((t, f) => t + f.protein, 0) };
+}
+
+/* ---------- Loja ---------- */
+/** Compras antigas não guardavam o prêmio de origem; nelas vale o nome. */
+export const purchasesOf = (s: State, r: ShopReward) =>
+  s.treasury.purchases.filter((p: Purchase) => (p.rewardId ? p.rewardId === r.id : p.name === r.name));
+export function rewardStatus(s: State, r: ShopReward) {
+  const bought = purchasesOf(s, r);
+  const last = bought.reduce<string | null>((d, p) => (!d || p.date > d ? p.date : d), null);
+  const wait = last && r.cooldown ? Math.max(0, r.cooldown - daysBetween(last, today())) : 0;
+  return { times: bought.length, last, wait, soldOut: r.stock === 0, missing: Math.max(0, r.cost - s.player.gold) };
+}
+
+/* ---------- Calendário de consistência ---------- */
+export type DayStatus = 'perfect' | 'cleared' | 'failed' | 'rest' | 'none' | 'open' | 'future';
+/** Cinco semanas de domingo a sábado terminando na semana atual: sempre cobre os últimos 28 dias. */
+export function calendar(s: State, now = gameToday(s.settings.resetHour)) {
+  const start = addDays(now, -toDate(now).getDay() - 28);
+  const byDate = new Map<string, JournalEntry>();
+  for (const j of s.journal) if (!byDate.has(j.date)) byDate.set(j.date, j);
+  const cells = Array.from({ length: 35 }, (_, i) => {
+    const date = addDays(start, i);
+    const entry = byDate.get(date);
+    let status: DayStatus = 'none';
+    if (date > now) status = 'future';
+    else if (entry) status = entry.success ? (entry.done === entry.total ? 'perfect' : 'cleared') : entry.rest ? 'rest' : 'failed';
+    else if (date === now) status = 'open';
+    return { date, status, entry };
+  });
+  const won = cells.filter((c) => c.status === 'perfect' || c.status === 'cleared').length;
+  return { cells, won, counted: won + cells.filter((c) => c.status === 'failed').length };
+}
+
 /** Fim do dia (18h em diante, até a virada) com missão obrigatória em aberto. */
 export function penaltyRisk(s: State, now = new Date()) {
   const { resetHour } = s.settings;
   const late = now.getHours() >= 18 || now.getHours() < resetHour;
-  if (!late || s.day !== gameToday(resetHour, now)) return null;
-  const pending = s.quests.filter((q) => q.mandatory && !q.paid).length;
+  if (!late || restCovers(s, s.day) || s.day !== gameToday(resetHour, now)) return null;
+  const pending = activeQuests(s).filter((q) => q.mandatory && !q.paid).length;
   return pending ? { pending, hoursLeft: Math.ceil((resetHour + 24 - now.getHours() - now.getMinutes() / 60) % 24 || 24) } : null;
 }
 

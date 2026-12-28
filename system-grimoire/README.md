@@ -23,6 +23,17 @@ npm run build    # gera dist/index.html, um arquivo único pronto para hospedar
 | `src/seed.ts` | Dados de exemplo e "Começar do zero" |
 | `src/tabs/` | As quatro abas |
 
+## Hospedar e instalar no iPhone
+
+- **Vercel:** importe o repositório e defina *Root Directory* como `system-grimoire`. O resto é detectado sozinho.
+- **Render (Static Site):** *Root Directory* `system-grimoire`, *Build Command* `npm install && npm run build`, *Publish Directory* `dist`.
+- No iPhone, abra o site no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Ele abre em tela cheia e funciona sem internet.
+- Os dados ficam presos ao endereço do site. Para trazer o progresso de outro lugar, exporte o backup lá e importe aqui.
+
+## Mudar o formato dos dados
+
+Todo campo novo em `src/schema.ts` entra com `.default()`. O teste com `src/fixtures/save-v1-original.json`, um save real da primeira versão, garante que dados antigos continuam abrindo.
+
 ## Regras que vale conhecer
 
 - Próximo nível geral: `nível * 150` XP. Atributos: `nível * 100`. Subir de nível dá `novo nível * 25` de Ouro.
@@ -32,5 +43,7 @@ npm run build    # gera dist/index.html, um arquivo único pronto para hospedar
 - A árvore da aba Status acende conforme o XP do nível atual.
 - A partir das 18h, obrigatórias em aberto mostram o aviso de risco no topo de Missões.
 - Animações são só CSS (`src/index.css`) e respeitam "reduzir movimento" do aparelho.
+- Modo Descanso, ou nenhuma missão ativa, congela o streak. Missões pausadas não contam para nada.
+- Resetar ou importar guarda uma cópia do estado anterior, que as Configurações deixam restaurar.
 - Aportes saem do saldo, mas não contam como gasto. Só dinheiro novo no cofre dá XP.
 - Valores em dinheiro são guardados em centavos.

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { canCheckIn, checkIn, inscribeSpell, renamePlayer } from '../actions';
 import { longDate, money, num, shortDate } from '../format';
 import { ATTR_META } from '../meta';
-import { attrXpToNext, attrXpUntil, balance, graceReward, nextBoss, QUEST_REWARD, SPELLS, titleFor, xpToNext } from '../rules';
+import { activeQuests, attrXpToNext, attrXpUntil, balance, graceReward, nextBoss, QUEST_REWARD, restCovers, SPELLS, titleFor, xpToNext } from '../rules';
 import { ATTRS, type Attr, type State } from '../schema';
 import { tell } from '../store';
 import { Atmosphere, Bonfire, FlameIcon, Hero } from '../Scene';
@@ -15,8 +15,9 @@ export function Status({ s, go }: { s: State; go: (tab: string) => void }) {
   const close = () => setOpen(null);
   const p = s.player;
   const next = xpToNext(p.level);
-  const done = s.quests.filter((q) => q.paid).length;
-  const must = s.quests.filter((q) => q.mandatory && !q.paid).length;
+  const active = activeQuests(s);
+  const done = active.filter((q) => q.paid).length;
+  const must = active.filter((q) => q.mandatory && !q.paid).length;
   const near = nextBoss(s);
   const ready = canCheckIn(s);
 
@@ -72,7 +73,7 @@ export function Status({ s, go }: { s: State; go: (tab: string) => void }) {
 
       <section aria-label="Resumo do dia" className="card !p-0 grid divide-line max-sm:divide-y sm:grid-cols-3 sm:divide-x">
         {[
-          { icon: Swords, label: 'Missões diárias', value: `${done}/${s.quests.length}`, sub: done === s.quests.length ? 'Tudo concluído' : must === 1 ? '1 obrigatória pendente' : `${must} obrigatórias pendentes`, tab: 'missoes' },
+          { icon: Swords, label: 'Missões diárias', value: `${done}/${active.length}`, sub: !active.length ? 'Nenhuma missão ativa' : s.rest ? 'Em descanso, streak protegido' : done === active.length ? 'Tudo concluído' : must === 1 ? '1 obrigatória pendente' : `${must} obrigatórias pendentes`, tab: 'missoes' },
           { icon: Wallet, label: 'Saldo atual', value: money(balance(s)), sub: 'Já descontados os cofres', tab: 'tesouraria' },
           { icon: Skull, label: 'Boss mais perto de cair', value: near ? `${num(near.hp)} HP` : 'Nenhum vivo', sub: near?.boss.name ?? 'Invoque um novo Boss', tab: 'missoes' },
         ].map(({ icon: Icon, label, value, sub, tab }) => (
@@ -101,13 +102,13 @@ export function Status({ s, go }: { s: State; go: (tab: string) => void }) {
       </Section>
 
       <Section tone="gold" title="Registros do Sítio de Graça">
-        {s.journal.length === 0 ? <Empty>Seu primeiro check-in noturno aparece aqui.</Empty> : (
+        {!s.journal.some((j) => !j.missed) ? <Empty>Seu primeiro check-in noturno aparece aqui.</Empty> : (
           <ul className="max-h-96 overflow-y-auto">
-            {s.journal.slice(0, 60).map((j) => (
+            {s.journal.filter((j) => !j.missed).slice(0, 60).map((j) => (
               <li key={j.id} className="border-b border-line py-3 last:border-0">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <span className="font-semibold">{shortDate(j.date)}{j.auto && <span className="font-normal text-soft"> sem check-in</span>}</span>
-                  <span className={`text-sm ${j.success ? 'text-gain' : 'text-[#ff8a8a]'}`}>{j.done}/{j.total} missões, streak {j.streak}</span>
+                  <span className={`text-sm ${j.success ? 'text-gain' : j.rest ? 'text-gold' : 'text-[#ff8a8a]'}`}>{j.done}/{j.total} missões{j.rest && ', descanso'}, streak {j.streak}</span>
                 </div>
                 {j.note && <p className="mt-1 break-words whitespace-pre-line">{j.note}</p>}
                 {j.pending.length > 0 && <p className="mt-1 text-sm text-soft">Pendentes: {j.pending.join('; ')}</p>}
@@ -180,7 +181,9 @@ function Chapter({ s, attr, onClose }: { s: State; attr: Attr; onClose: () => vo
 function Grace({ s, onClose }: { s: State; onClose: () => void }) {
   const [day] = useState(s.day);
   const [note, setNote] = useState('');
-  const pending = s.quests.filter((q) => !q.paid);
+  const active = activeQuests(s);
+  const resting = restCovers(s, s.day) || !active.length;
+  const pending = active.filter((q) => !q.paid);
   const must = pending.filter((q) => q.mandatory);
   const routine = s.alchemy.routine.filter((r) => r.paid).length;
   const reward = graceReward(s.player.streak + 1);
@@ -189,11 +192,13 @@ function Grace({ s, onClose }: { s: State; onClose: () => void }) {
     <Modal title="Sítio de Graça" onClose={onClose}>
       <p className="text-soft first-letter:uppercase">{longDate(day)}</p>
       <dl className="my-4 grid grid-cols-3 gap-3 rounded-xs border border-line bg-void p-3 text-center">
-        {[['Missões', `${s.quests.length - pending.length}/${s.quests.length}`], ['Rotina', `${routine}/${s.alchemy.routine.length}`], ['Água', `${num(water.ml)} ml`]].map(([k, v]) => (
+        {[['Missões', `${active.length - pending.length}/${active.length}`], ['Rotina', `${routine}/${s.alchemy.routine.length}`], ['Água', `${num(water.ml)} ml`]].map(([k, v]) => (
           <div key={k}><dt className="text-sm text-soft">{k}</dt><dd className="text-lg font-semibold">{v}</dd></div>
         ))}
       </dl>
-      {must.length > 0 ? (
+      {resting && (must.length > 0 || !active.length) ? (
+        <p className="rounded-xs border border-gold/50 bg-gold/10 p-3">{active.length ? 'Modo Descanso ativo' : 'Nenhuma missão ativa'}. Seu streak de {s.player.streak} {s.player.streak === 1 ? 'dia' : 'dias'} fica como está.</p>
+      ) : must.length > 0 ? (
         <div className="rounded-xs border border-blood/60 bg-blood/10 p-3">
           <p className="font-semibold text-[#ff8a8a]">Obrigatórias pendentes. Encerrar agora zera seu streak.</p>
           <ul className="mt-1 list-disc pl-5">{must.map((q) => <li key={q.id}>{q.name}</li>)}</ul>
@@ -203,7 +208,7 @@ function Grace({ s, onClose }: { s: State; onClose: () => void }) {
       <textarea id="grace-note" className="field" rows={3} maxLength={600} value={note} onChange={(e) => setNote(e.target.value)} placeholder="O que funcionou hoje?" />
       <div className="mt-5 flex justify-end gap-2">
         <button className="btn btn-line" onClick={onClose}>Voltar</button>
-        <button className={`btn ${must.length ? 'btn-red' : 'btn-gold'}`} onClick={() => { tell(checkIn(day, note)); onClose(); }}>Encerrar Dia</button>
+        <button className={`btn ${must.length && !resting ? 'btn-red' : 'btn-gold'}`} onClick={() => { tell(checkIn(day, note)); onClose(); }}>Encerrar Dia</button>
       </div>
     </Modal>
   );

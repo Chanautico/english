@@ -64,7 +64,7 @@ export function App() {
         <header className="sticky top-0 z-20 border-b border-gold/30 bg-[#0c0d14] pt-[env(safe-area-inset-top)] lg:hidden">
           <div className="flex items-center gap-2 pr-1 pl-4"><div className="min-w-0 flex-1 py-2"><Hud s={s} /></div><IconBtn label="Configurações" onClick={() => setSettings(true)}><Gear size={20} /></IconBtn></div>
         </header>
-        <main className="mx-auto max-w-6xl px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:px-8 lg:py-8">
+        <main className="mx-auto max-w-6xl pt-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] pb-[calc(6rem+env(safe-area-inset-bottom))] lg:px-8 lg:py-8">
           <div key={tab} className="page-in">
           {tab === 'status' && <Status s={s} go={go} />}
           {tab === 'missoes' && <Quests s={s} />}

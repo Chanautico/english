@@ -1,0 +1,625 @@
+{
+ "version": 1,
+ "day": "2026-12-28",
+ "player": {
+  "name": "Jogador",
+  "level": 4,
+  "xp": 465,
+  "gold": 295,
+  "streak": 6,
+  "bestStreak": 11
+ },
+ "attributes": {
+  "vitalidade": {
+   "level": 3,
+   "xp": 230
+  },
+  "intelecto": {
+   "level": 3,
+   "xp": 95
+  },
+  "fortuna": {
+   "level": 2,
+   "xp": 120
+  },
+  "disciplina": {
+   "level": 2,
+   "xp": 60
+  }
+ },
+ "quests": [
+  {
+   "id": "my6zvui0kmsynh1",
+   "name": "Treinar 45 minutos",
+   "attr": "vitalidade",
+   "difficulty": "dificil",
+   "mandatory": true,
+   "spellId": null,
+   "paid": {
+    "attr": "vitalidade",
+    "xp": 50,
+    "gold": 30
+   }
+  },
+  {
+   "id": "my6zvui0abps9fb",
+   "name": "Estudar inglês por 30 minutos",
+   "attr": "intelecto",
+   "difficulty": "media",
+   "mandatory": true,
+   "spellId": null,
+   "paid": {
+    "attr": "intelecto",
+    "xp": 25,
+    "gold": 15
+   }
+  },
+  {
+   "id": "my6zvui0c1h5vxn",
+   "name": "Uma hora de foco no projeto principal",
+   "attr": "intelecto",
+   "difficulty": "media",
+   "mandatory": true,
+   "spellId": null,
+   "paid": null
+  },
+  {
+   "id": "my6zvui0l0vdt24",
+   "name": "Registrar os gastos do dia",
+   "attr": "fortuna",
+   "difficulty": "facil",
+   "mandatory": true,
+   "spellId": null,
+   "paid": {
+    "attr": "fortuna",
+    "xp": 15,
+    "gold": 8
+   }
+  },
+  {
+   "id": "my6zvui022v0iyi",
+   "name": "Organizar o quarto antes de dormir",
+   "attr": "disciplina",
+   "difficulty": "facil",
+   "mandatory": false,
+   "spellId": null,
+   "paid": null
+  }
+ ],
+ "bosses": [
+  {
+   "id": "my6zvui04uedu06",
+   "name": "Castelo nas Alturas: Comprar Apê",
+   "category": "Moradia",
+   "attr": "fortuna",
+   "description": "Juntar a entrada, limpar o nome de dívidas e chegar ao banco com a documentação pronta para financiar.",
+   "spoils": null,
+   "defeatedAt": null,
+   "steps": [
+    {
+     "id": "my6zvui0knsuudj",
+     "name": "Mapear todos os gastos e definir quanto guardar por mês",
+     "difficulty": "facil",
+     "paid": {
+      "attr": "fortuna",
+      "xp": 60,
+      "gold": 40
+     }
+    },
+    {
+     "id": "my6zvui0x4jdnkf",
+     "name": "Quitar o cartão parcelado",
+     "difficulty": "media",
+     "paid": {
+      "attr": "fortuna",
+      "xp": 100,
+      "gold": 75
+     }
+    },
+    {
+     "id": "my6zvui0db9b9zh",
+     "name": "Juntar os primeiros R$ 20.000 da entrada",
+     "difficulty": "dificil",
+     "paid": null
+    },
+    {
+     "id": "my6zvui09g0j52n",
+     "name": "Simular financiamento em 3 bancos",
+     "difficulty": "facil",
+     "paid": null
+    },
+    {
+     "id": "my6zvui069vh7ix",
+     "name": "Visitar 5 apartamentos nos bairros escolhidos",
+     "difficulty": "media",
+     "paid": null
+    },
+    {
+     "id": "my6zvui0dst2hp2",
+     "name": "Completar a entrada e reunir a documentação",
+     "difficulty": "dificil",
+     "paid": null
+    }
+   ]
+  },
+  {
+   "id": "my6zvui0zcoyi6r",
+   "name": "Corpo de Ferro: Shape & Saúde",
+   "category": "Saúde",
+   "attr": "vitalidade",
+   "description": "Construir um corpo forte com treino constante, proteína suficiente e exames em dia.",
+   "spoils": null,
+   "defeatedAt": null,
+   "steps": [
+    {
+     "id": "my6zvui02io0pyp",
+     "name": "Fazer check-up e exames de sangue",
+     "difficulty": "facil",
+     "paid": {
+      "attr": "vitalidade",
+      "xp": 60,
+      "gold": 40
+     }
+    },
+    {
+     "id": "my6zvui09ohf54z",
+     "name": "Completar 30 treinos",
+     "difficulty": "media",
+     "paid": {
+      "attr": "vitalidade",
+      "xp": 100,
+      "gold": 75
+     }
+    },
+    {
+     "id": "my6zvui09wtfejo",
+     "name": "Manter a dieta por 4 semanas seguidas",
+     "difficulty": "media",
+     "paid": null
+    },
+    {
+     "id": "my6zvui0rx2k8dn",
+     "name": "Correr 5 km sem parar",
+     "difficulty": "media",
+     "paid": null
+    }
+   ]
+  },
+  {
+   "id": "my6zvui0cutzbgr",
+   "name": "Mestre dos Códigos & Idiomas",
+   "category": "Carreira",
+   "attr": "intelecto",
+   "description": "Chegar à fluência no inglês técnico e publicar projetos próprios que abram portas para vagas melhores.",
+   "spoils": null,
+   "defeatedAt": null,
+   "steps": [
+    {
+     "id": "my6zvui02gappws",
+     "name": "Concluir o módulo intermediário de inglês",
+     "difficulty": "media",
+     "paid": {
+      "attr": "intelecto",
+      "xp": 100,
+      "gold": 75
+     }
+    },
+    {
+     "id": "my6zvui0on32uhp",
+     "name": "Publicar um projeto completo no GitHub",
+     "difficulty": "dificil",
+     "paid": null
+    },
+    {
+     "id": "my6zvui0vmzndib",
+     "name": "Fazer 10 conversações de 30 minutos em inglês",
+     "difficulty": "media",
+     "paid": null
+    },
+    {
+     "id": "my6zvui0ulirpv3",
+     "name": "Atualizar currículo e LinkedIn em inglês",
+     "difficulty": "facil",
+     "paid": null
+    },
+    {
+     "id": "my6zvui0dsivbqf",
+     "name": "Passar por 3 entrevistas em inglês",
+     "difficulty": "dificil",
+     "paid": null
+    }
+   ]
+  }
+ ],
+ "alchemy": {
+  "routine": [
+   {
+    "id": "my6zvui0ke1xawn",
+    "name": "Limpeza facial",
+    "period": "manha",
+    "paid": {
+     "attr": "vitalidade",
+     "xp": 10,
+     "gold": 2
+    }
+   },
+   {
+    "id": "my6zvui0cge2x4d",
+    "name": "Vitamina C e hidratante",
+    "period": "manha",
+    "paid": {
+     "attr": "vitalidade",
+     "xp": 10,
+     "gold": 2
+    }
+   },
+   {
+    "id": "my6zvui0iny6i3o",
+    "name": "Protetor solar FPS 50",
+    "period": "manha",
+    "paid": null
+   },
+   {
+    "id": "my6zvui0pd6evdd",
+    "name": "Escovação e fio dental",
+    "period": "manha",
+    "paid": {
+     "attr": "vitalidade",
+     "xp": 10,
+     "gold": 2
+    }
+   },
+   {
+    "id": "my6zvui0m6v1774",
+    "name": "Creatina 5 g",
+    "period": "manha",
+    "paid": null
+   },
+   {
+    "id": "my6zvui0ofq9xx6",
+    "name": "Treino do dia",
+    "period": "noite",
+    "paid": null
+   },
+   {
+    "id": "my6zvui0prbkssv",
+    "name": "Limpeza facial noturna",
+    "period": "noite",
+    "paid": null
+   },
+   {
+    "id": "my6zvui0duzm6q2",
+    "name": "Hidratante reparador",
+    "period": "noite",
+    "paid": null
+   },
+   {
+    "id": "my6zvui0834qich",
+    "name": "Escovação e fio dental",
+    "period": "noite",
+    "paid": null
+   }
+  ],
+  "water": {
+   "ml": 1000,
+   "goal": 2500,
+   "paid": null
+  },
+  "meals": [
+   {
+    "id": "my6zvui0u8xyvy2",
+    "name": "Café",
+    "note": "Ovos mexidos, pão integral e mamão",
+    "paid": {
+     "attr": "vitalidade",
+     "xp": 8,
+     "gold": 2
+    }
+   },
+   {
+    "id": "my6zvui0tscqwki",
+    "name": "Almoço",
+    "note": "Arroz, feijão, frango grelhado e salada",
+    "paid": null
+   },
+   {
+    "id": "my6zvui098ob082",
+    "name": "Lanche",
+    "note": "Iogurte natural com banana e aveia",
+    "paid": null
+   },
+   {
+    "id": "my6zvui0cyuxnqd",
+    "name": "Jantar",
+    "note": "",
+    "paid": null
+   }
+  ],
+  "shopping": [
+   {
+    "id": "my6zvui0rayqgzg",
+    "name": "Protetor solar facial FPS 50",
+    "category": "Skincare",
+    "priority": "alta",
+    "cost": 6990,
+    "bought": false,
+    "txId": null
+   },
+   {
+    "id": "my6zvui0oxwjydq",
+    "name": "Creatina monohidratada 300 g",
+    "category": "Suplemento",
+    "priority": "alta",
+    "cost": 8990,
+    "bought": false,
+    "txId": null
+   },
+   {
+    "id": "my6zvui079tdf4q",
+    "name": "Sérum de vitamina C 10%",
+    "category": "Skincare",
+    "priority": "media",
+    "cost": 7450,
+    "bought": false,
+    "txId": null
+   },
+   {
+    "id": "my6zvui02l85lwx",
+    "name": "Whey protein 900 g",
+    "category": "Suplemento",
+    "priority": "media",
+    "cost": 13990,
+    "bought": false,
+    "txId": null
+   },
+   {
+    "id": "my6zvui0y88kzue",
+    "name": "Ovos, aveia e frango da semana",
+    "category": "Mercado",
+    "priority": "alta",
+    "cost": 9640,
+    "bought": false,
+    "txId": null
+   },
+   {
+    "id": "my6zvui02hjuuym",
+    "name": "Par de halteres de 10 kg",
+    "category": "Equipamento",
+    "priority": "baixa",
+    "cost": 21900,
+    "bought": false,
+    "txId": null
+   },
+   {
+    "id": "my6zvui04phci8i",
+    "name": "Gel de limpeza facial",
+    "category": "Skincare",
+    "priority": "media",
+    "cost": 4290,
+    "bought": true,
+    "txId": null
+   }
+  ]
+ },
+ "treasury": {
+  "transactions": [
+   {
+    "id": "my6zvui0rke7c5a",
+    "type": "entrada",
+    "description": "Salário",
+    "amount": 480000,
+    "category": "Salário",
+    "date": "2026-11-05",
+    "vaultId": null,
+    "paid": null,
+    "peakGain": 0
+   },
+   {
+    "id": "my6zvui0944kh01",
+    "type": "saida",
+    "description": "Aluguel e condomínio",
+    "amount": 145000,
+    "category": "Moradia",
+    "date": "2026-11-08",
+    "vaultId": null,
+    "paid": null,
+    "peakGain": 0
+   },
+   {
+    "id": "my6zvui0utsnutx",
+    "type": "saida",
+    "description": "Supermercado do mês",
+    "amount": 78035,
+    "category": "Alimentação",
+    "date": "2026-11-12",
+    "vaultId": null,
+    "paid": null,
+    "peakGain": 0
+   },
+   {
+    "id": "my6zvui0pireoh1",
+    "type": "cofre",
+    "description": "Aporte: Reserva de Emergência",
+    "amount": 50000,
+    "category": "Cofre",
+    "date": "2026-11-15",
+    "vaultId": "my6zvui00jwml1y",
+    "paid": {
+     "attr": "fortuna",
+     "xp": 50,
+     "gold": 0
+    },
+    "peakGain": 50000
+   },
+   {
+    "id": "my6zvui0sqshi0c",
+    "type": "entrada",
+    "description": "Salário",
+    "amount": 480000,
+    "category": "Salário",
+    "date": "2026-12-05",
+    "vaultId": null,
+    "paid": null,
+    "peakGain": 0
+   },
+   {
+    "id": "my6zvui0m8shad0",
+    "type": "entrada",
+    "description": "Freela de landing page",
+    "amount": 85000,
+    "category": "Freelance",
+    "date": "2026-12-11",
+    "vaultId": null,
+    "paid": null,
+    "peakGain": 0
+   },
+   {
+    "id": "my6zvui05sh3fwq",
+    "type": "saida",
+    "description": "Aluguel e condomínio",
+    "amount": 145000,
+    "category": "Moradia",
+    "date": "2026-12-08",
+    "vaultId": null,
+    "paid": null,
+    "peakGain": 0
+   },
+   {
+    "id": "my6zvui0ss2y9b3",
+    "type": "saida",
+    "description": "Supermercado",
+    "amount": 41270,
+    "category": "Alimentação",
+    "date": "2026-12-09",
+    "vaultId": null,
+    "paid": null,
+    "peakGain": 0
+   },
+   {
+    "id": "my6zvui09czs315",
+    "type": "saida",
+    "description": "Internet e celular",
+    "amount": 16480,
+    "category": "Contas",
+    "date": "2026-12-10",
+    "vaultId": null,
+    "paid": null,
+    "peakGain": 0
+   },
+   {
+    "id": "my6zvui0j05r6ho",
+    "type": "saida",
+    "description": "Academia",
+    "amount": 11990,
+    "category": "Saúde",
+    "date": "2026-12-06",
+    "vaultId": null,
+    "paid": null,
+    "peakGain": 0
+   },
+   {
+    "id": "my6zvui0s7pbc1a",
+    "type": "saida",
+    "description": "Transporte por app",
+    "amount": 5840,
+    "category": "Transporte",
+    "date": "2026-12-14",
+    "vaultId": null,
+    "paid": null,
+    "peakGain": 0
+   },
+   {
+    "id": "my6zvui0vvugg8k",
+    "type": "cofre",
+    "description": "Aporte: Entrada do Apê",
+    "amount": 90000,
+    "category": "Cofre",
+    "date": "2026-12-06",
+    "vaultId": "my6zvui0yl6xkb4",
+    "paid": {
+     "attr": "fortuna",
+     "xp": 90,
+     "gold": 0
+    },
+    "peakGain": 90000
+   },
+   {
+    "id": "my6zvui0v1yxret",
+    "type": "cofre",
+    "description": "Aporte: Lazer e Upgrade",
+    "amount": 15000,
+    "category": "Cofre",
+    "date": "2026-12-12",
+    "vaultId": "my6zvui0wflgqdv",
+    "paid": {
+     "attr": "fortuna",
+     "xp": 15,
+     "gold": 0
+    },
+    "peakGain": 15000
+   }
+  ],
+  "vaults": [
+   {
+    "id": "my6zvui0yl6xkb4",
+    "name": "Entrada do Apê",
+    "target": 6000000,
+    "initial": 1350000,
+    "peak": 1440000,
+    "spoils": null
+   },
+   {
+    "id": "my6zvui00jwml1y",
+    "name": "Reserva de Emergência",
+    "target": 1800000,
+    "initial": 980000,
+    "peak": 1030000,
+    "spoils": null
+   },
+   {
+    "id": "my6zvui0wflgqdv",
+    "name": "Lazer e Upgrade",
+    "target": 450000,
+    "initial": 110000,
+    "peak": 125000,
+    "spoils": null
+   }
+  ],
+  "rewards": [
+   {
+    "id": "my6zvui0vyzn565",
+    "name": "1h livre de game",
+    "cost": 80
+   },
+   {
+    "id": "my6zvui0yxqx2vu",
+    "name": "Pedir delivery sem culpa",
+    "cost": 150
+   },
+   {
+    "id": "my6zvui0i4nti8v",
+    "name": "Sessão de cinema com pipoca",
+    "cost": 220
+   },
+   {
+    "id": "my6zvui0i7cv9f5",
+    "name": "Comprar um jogo em promoção",
+    "cost": 500
+   }
+  ],
+  "purchases": [
+   {
+    "id": "my6zvui0gp8jd5j",
+    "name": "1h livre de game",
+    "cost": 80,
+    "date": "2026-11-20"
+   }
+  ]
+ },
+ "journal": [],
+ "penalty": null,
+ "settings": {
+  "resetHour": 4,
+  "shoppingToTreasury": true
+ }
+}

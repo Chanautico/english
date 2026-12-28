@@ -107,6 +107,11 @@ export function Tabs<T extends string>({ value, options, onChange, label }: {
   );
 }
 
+export const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) => (
+  <button type="button" aria-pressed={on} onClick={onClick}
+    className={`min-h-10 rounded-xs border px-3 text-sm font-semibold transition-colors ${on ? 'border-gold bg-gold/15 text-[#f0d68a]' : 'border-line bg-void/70 text-soft hover:text-ink'}`}>{children}</button>
+);
+
 /* ---------- Janelas ---------- */
 export function Modal({ title, onClose, children, className = '', bare }: {
   title: string; /** Sem moldura nem cabeçalho: o conteúdo desenha a janela */ bare?: boolean; onClose: () => void; children: ReactNode; className?: string;
@@ -138,6 +143,25 @@ export function Modal({ title, onClose, children, className = '', bare }: {
       </div>
       <div className="px-5 pt-2 pb-5">{children}</div>
     </dialog>
+  );
+}
+
+/** Menu de ações de um item: uma linha por ação, fácil de acertar com o polegar. */
+export function ActionSheet({ title, actions, onClose }: {
+  title: string; onClose: () => void; actions: { label: string; hint?: string; icon: ReactNode; danger?: boolean; run: () => void }[];
+}) {
+  return (
+    <Modal title={title} onClose={onClose}>
+      <ul className="-mx-2">
+        {actions.map((a) => (
+          <li key={a.label} className="border-b border-line last:border-0">
+            <button onClick={() => { onClose(); a.run(); }} className={`flex min-h-14 w-full items-center gap-4 px-2 py-2 text-left hover:bg-raised ${a.danger ? 'text-[#ff8a8a]' : ''}`}>
+              {a.icon}<span><span className="font-semibold">{a.label}</span>{a.hint && <span className="block text-sm text-soft">{a.hint}</span>}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Modal>
   );
 }
 
@@ -213,7 +237,8 @@ export function Fields({ fields, values, set }: { fields: Field[]; values: Value
 }
 
 /** onSubmit devolve uma mensagem de erro (fica na janela) ou null (fecha). */
-export function FormModal({ title, fields, initial, submit = 'Salvar', onSubmit, onClose, children }: {
+export function FormModal({ title, fields, initial, submit = 'Salvar', presets, onSubmit, onClose, children }: {
+  /** Atalhos que preenchem o formulário */ presets?: { title: string; items: { label: string; values: Values }[] }[];
   title: string; fields: Field[]; initial: Values; submit?: string;
   onSubmit: (v: Values) => string | null; onClose: () => void; children?: ReactNode;
 }) {
@@ -229,6 +254,12 @@ export function FormModal({ title, fields, initial, submit = 'Salvar', onSubmit,
         if (err) setError(err);
         else onClose();
       }}>
+        {presets?.map((g) => g.items.length > 0 && (
+          <div key={g.title} className="mb-4">
+            <p className="mb-1.5 text-sm font-medium text-soft">{g.title}</p>
+            <div className="flex flex-wrap gap-2">{g.items.map((i) => <Chip key={i.label} on={Object.entries(i.values).every(([k, v]) => values[k] === v)} onClick={() => { setError(null); setValues((o) => ({ ...o, ...i.values })); }}>{i.label}</Chip>)}</div>
+          </div>
+        ))}
         <Fields fields={fields} values={values} set={(k, v) => { setError(null); setValues((o) => ({ ...o, [k]: v })); }} />
         {children}
         {error && <p role="alert" className="mt-4 text-[#ff8a8a]">{error}</p>}
