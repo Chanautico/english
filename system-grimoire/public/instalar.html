@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Como instalar | GRIMOIRE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="description" content="Passo a passo para pôr o GRIMOIRE na tela do seu iPhone, Android ou computador.">
+<meta property="og:title" content="Como instalar o GRIMOIRE">
+<meta property="og:description" content="Passo a passo para iPhone, Android e computador.">
+<meta property="og:image" content="https://grimoire-flax.vercel.app/icon-512.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="manifest" href="./manifest.json">
+<style>
+:root{--gold:#d4af37;--ice:#00d4ff;--soft:#a5a4b2;--line:#2b3442}
+*{box-sizing:border-box;min-width:0}
+html{background:#0a0a0f;color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:46rem;padding:max(1.25rem,env(safe-area-inset-top)) 1.25rem 4rem;color:#ecebe4;font:1.0625rem/1.5 system-ui,sans-serif}
+h1,h2,h3{font-family:Cinzel,'Times New Roman',serif;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(2rem,8vw,2.8rem);color:#f3dc93;margin:.9rem 0 .4rem}
+h2{font-size:1.45rem;color:#e2c05a;margin:0 0 .3rem}
+h3{font-size:1.15rem;color:#e2c05a;margin:2rem 0 .6rem}
+p{margin:.4rem 0}a{color:var(--ice)}.soft{color:var(--soft)}
+.top{display:flex;align-items:center;gap:1rem;margin-top:1rem}.top img{width:76px;height:76px;border-radius:17px;border:1px solid rgb(212 175 55/.5)}
+.btn,.tabs button{min-height:46px;padding:.6rem 1rem;border:1px solid rgb(212 175 55/.6);background:rgb(212 175 55/.1);color:#f0d68a;font:600 1rem system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.addr{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1.2rem 0 1.6rem;padding:.8rem;border:1px solid var(--line);background:#0c1018}.addr b{flex:1 1 15rem;font-size:1.1rem;overflow-wrap:anywhere}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-bottom:1.6rem}.tabs button{padding:.6rem .3rem;border-color:var(--line);background:#12121a;color:var(--soft)}
+.tabs button[aria-selected=true]{border-color:var(--ice);background:rgb(0 212 255/.14);color:#d9f8ff}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.main{display:grid;gap:1.4rem;margin-top:1rem}@media(min-width:620px){.main{grid-template-columns:1fr 15rem;align-items:start}}
+ol{list-style:none;counter-reset:s;margin:0;padding:0}
+ol li{counter-increment:s;position:relative;padding:.15rem 0 1rem 3rem;min-height:3rem}
+ol li::before{content:counter(s);position:absolute;left:.35rem;top:.1rem;width:1.7rem;height:1.7rem;display:grid;place-items:center;border:1px solid var(--ice);background:rgb(0 212 255/.12);color:#d9f8ff;font-weight:700}
+ol li:last-child{padding-bottom:0}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:1rem;font-weight:600;font-size:1.1rem;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:'';width:.6rem;height:.6rem;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 .4rem .3rem 0;flex:none}details[open] summary::after{transform:rotate(-135deg);margin-bottom:-.3rem}
+details>div,details>ol{padding-bottom:1.2rem}.you{font-size:.85rem;color:var(--ice);margin-left:.6rem;font-weight:500}
+svg{width:100%;max-width:15rem;height:auto;display:block;margin:auto}svg text{font-family:system-ui,sans-serif}
+.i{display:inline-block;width:1.25em;height:1.25em;margin:0 .15em;vertical-align:-.25em;max-width:none;fill:none;stroke:var(--ice);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.box{border:1px solid rgb(212 175 55/.45);background:rgb(212 175 55/.07);padding:.9rem 1rem;margin-top:1.6rem}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3M8 6.500 12 3l4 3.500M7 10H5v11h14V10h-2"/></symbol>
+  <symbol id="dots" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.500"/></symbol>
+  <symbol id="hdots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></symbol>
+  <symbol id="lines" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+</svg>
+<a class="btn" href="./">Voltar ao GRIMOIRE</a>
+<div class="top"><img src="./icon-192.png" alt=""><h1>Instale o GRIMOIRE</h1></div>
+<p>Ele vira um ícone na sua tela, abre em tela cheia e não passa por loja de aplicativos. É grátis e leva menos de um minuto.</p>
+<div class="addr"><b id="url">grimoire-flax.vercel.app</b><button class="btn" id="copy" type="button">Copiar endereço</button></div>
+
+<div class="tabs" role="tablist" aria-label="Seu aparelho">
+  <button role="tab" id="t-ios" aria-controls="ios" type="button">iPhone e iPad</button>
+  <button role="tab" id="t-android" aria-controls="android" type="button">Android</button>
+  <button role="tab" id="t-pc" aria-controls="pc" type="button">Computador</button>
+</div>
+
+<section id="ios" role="tabpanel" aria-labelledby="t-ios">
+  <h2>No Safari (recomendado)</h2>
+  <p class="soft">É o ícone da bússola azul. No iPhone, é o caminho que sempre funciona.</p>
+  <div class="main">
+    <ol>
+      <li>Abra o <b>Safari</b> e digite o endereço acima.</li>
+      <li>Toque em <b>Compartilhar</b> <svg class="i" aria-hidden="true"><use href="#share"/></svg>. Não apareceu? Toque antes nos <b>três pontos</b> <svg class="i" aria-hidden="true"><use href="#hdots"/></svg> ao lado do endereço.</li>
+      <li>Toque em <b>Ver Mais</b>, se aparecer, e role para baixo.</li>
+      <li>Toque em <b>Adicionar à Tela de Início</b> <svg class="i" aria-hidden="true"><use href="#plus"/></svg>. Fica no primeiro bloco, logo abaixo de "Buscar na Página".</li>
+      <li>Deixe <b>Abrir como App da Web</b> ligado, se aparecer, e toque em <b>Adicionar</b>.</li>
+    </ol>
+    <svg viewBox="0 0 220 330" role="img" aria-label="Menu Compartilhar do iPhone com a linha Adicionar à Tela de Início destacada">
+      <rect x="2" y="2" width="216" height="326" rx="26" fill="#17171d" stroke="#3a3a46" stroke-width="2"/>
+      <image href="./icon-192.png" x="18" y="20" width="36" height="36"/><text x="64" y="36" font-size="13" font-weight="700" fill="#fff">GRIMOIRE</text><text x="64" y="51" font-size="10" fill="#a5a4b2">grimoire-flax.vercel.app</text>
+      <g fill="#34343d"><circle cx="40" cy="92" r="17"/><circle cx="87" cy="92" r="17"/><circle cx="134" cy="92" r="17"/><circle cx="181" cy="92" r="17"/></g>
+      <path d="M175 89l6 6 6-6" fill="none" stroke="#fff" stroke-width="2"/><text x="181" y="122" font-size="9" fill="#fff" text-anchor="middle">Ver Mais</text>
+      <rect x="14" y="136" width="192" height="178" rx="14" fill="#3a3a42"/>
+      <g font-size="12" fill="#e6e6ea"><text x="28" y="159">Adicionar Favorito a...</text><text x="28" y="194">Preferidos</text><text x="28" y="229">Adicionar à Nota Rápida</text><text x="28" y="264">Buscar na Página</text></g>
+      <path d="M28 172h178M28 207h178M28 242h178" stroke="#50505a"/>
+      <rect x="10" y="277" width="200" height="38" rx="9" fill="#2b2410" stroke="#f0c64a" stroke-width="2.500"/><text x="28" y="301" font-size="12.500" font-weight="700" fill="#ffe08a">Adicionar à Tela de Início</text>
+    </svg>
+  </div>
+  <h3>Em outro navegador</h3>
+  <details data-b="crios"><summary>Chrome</summary><ol><li>Toque em <b>Compartilhar</b> <svg class="i" aria-hidden="true"><use href="#share"/></svg>, ao lado do endereço.</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol></details>
+  <details data-b="fxios"><summary>Firefox</summary><ol><li>Abra o menu <svg class="i" aria-hidden="true"><use href="#lines"/></svg> e toque em <b>Compartilhar</b>.</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol></details>
+  <details data-b="brave"><summary>Brave</summary><ol><li>Toque em <b>Compartilhar</b> <svg class="i" aria-hidden="true"><use href="#share"/></svg>, no endereço ou no menu <svg class="i" aria-hidden="true"><use href="#hdots"/></svg>.</li><li>Role e procure <b>Adicionar à Tela de Início</b>. Em algumas versões ela não existe: nesse caso, use o Safari.</li><li>Toque em <b>Adicionar</b>.</li></ol></details>
+  <details data-b="edgios"><summary>Edge</summary><ol><li>Abra o menu <svg class="i" aria-hidden="true"><use href="#lines"/></svg> e toque em <b>Compartilhar</b>.</li><li>Role e toque em <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol></details>
+  <details><summary>A opção não aparece</summary><div><p>No fim da lista de Compartilhar, toque em <b>Editar Ações</b> e adicione <b>Adicionar à Tela de Início</b> pelo <b>+</b> verde.</p><p>Se nem ali existir, copie o endereço e abra no <b>Safari</b>. Apagou o Safari? Ele é gratuito na App Store.</p></div></details>
+</section>
+
+<section id="android" role="tabpanel" aria-labelledby="t-android">
+  <h2>No Chrome (recomendado)</h2>
+  <p class="soft">Já vem na maioria dos celulares Android.</p>
+  <div class="main">
+    <ol>
+      <li>Abra o <b>Chrome</b> e digite o endereço acima.</li>
+      <li>Se aparecer um aviso oferecendo a instalação, é só aceitar.</li>
+      <li>Não apareceu? Toque nos <b>três pontos</b> <svg class="i" aria-hidden="true"><use href="#dots"/></svg>, no canto de cima.</li>
+      <li>Toque em <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</li>
+      <li>Se ele perguntar, escolha <b>Instalar</b> e confirme.</li>
+    </ol>
+    <svg viewBox="0 0 220 330" role="img" aria-label="Menu do Chrome no Android com a linha Adicionar à tela inicial destacada">
+      <rect x="2" y="2" width="216" height="326" rx="22" fill="#101016" stroke="#3a3a46" stroke-width="2"/>
+      <rect x="14" y="18" width="164" height="28" rx="14" fill="#2a2a33"/><text x="28" y="36" font-size="10.500" fill="#d7d7de">grimoire-flax.vercel.app</text>
+      <circle cx="197" cy="32" r="14" fill="#2b2410" stroke="#f0c64a" stroke-width="2"/><g fill="#ffe08a"><circle cx="197" cy="26" r="2"/><circle cx="197" cy="32" r="2"/><circle cx="197" cy="38" r="2"/></g>
+      <rect x="44" y="56" width="162" height="256" rx="10" fill="#2f2f38"/>
+      <g font-size="12" fill="#e6e6ea"><text x="60" y="84">Nova guia</text><text x="60" y="120">Histórico</text><text x="60" y="156">Downloads</text><text x="60" y="192">Compartilhar</text><text x="60" y="272">Site para computador</text><text x="60" y="300">Configurações</text></g>
+      <rect x="38" y="210" width="172" height="38" rx="8" fill="#2b2410" stroke="#f0c64a" stroke-width="2.500"/><text x="52" y="234" font-size="12.500" font-weight="700" fill="#ffe08a">Adicionar à tela inicial</text>
+    </svg>
+  </div>
+  <h3>Em outro navegador</h3>
+  <details data-b="samsung"><summary>Samsung Internet</summary><ol><li>Se houver um ícone de <b>instalar</b> ou <b>+</b> na barra de endereço, toque nele e confirme.</li><li>Senão, abra o menu <svg class="i" aria-hidden="true"><use href="#lines"/></svg>, embaixo, e toque em <b>Adicionar página a</b>.</li><li>Escolha <b>Tela inicial</b> e confirme.</li></ol></details>
+  <details data-b="firefox"><summary>Firefox</summary><ol><li>Abra o menu <svg class="i" aria-hidden="true"><use href="#dots"/></svg>.</li><li>Toque em <b>Instalar</b> ou <b>Adicionar à tela inicial</b>. Pode estar dentro de <b>Mais</b>.</li><li>Confirme em <b>Adicionar</b>.</li></ol></details>
+  <details data-b="brave"><summary>Brave</summary><ol><li>Abra o menu <svg class="i" aria-hidden="true"><use href="#dots"/></svg>.</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme em <b>Instalar</b>.</li></ol></details>
+  <details data-b="edga"><summary>Edge</summary><ol><li>Abra o menu <svg class="i" aria-hidden="true"><use href="#lines"/></svg>, embaixo.</li><li>Toque em <b>Adicionar ao telefone</b> ou <b>Adicionar à tela inicial</b>. Se não vir, deslize o menu para o lado.</li><li>Confirme em <b>Instalar</b>.</li></ol></details>
+  <details data-b="opr"><summary>Opera</summary><ol><li>Abra o menu <svg class="i" aria-hidden="true"><use href="#dots"/></svg>.</li><li>Toque em <b>Adicionar a</b> e depois em <b>Tela inicial</b>.</li><li>Confirme.</li></ol></details>
+  <details><summary>Instalei e o ícone não apareceu</summary><div><p>Procure "GRIMOIRE" na lista de todos os aplicativos e arraste para a tela inicial. Em celulares Xiaomi, permita <b>Atalhos na tela inicial</b> nas permissões do navegador e tente de novo.</p></div></details>
+</section>
+
+<section id="pc" role="tabpanel" aria-labelledby="t-pc">
+  <h2>No computador</h2>
+  <details data-b="chrome" open><summary>Chrome, Edge ou Brave</summary><ol><li>Abra o endereço acima.</li><li>Clique no ícone de <b>instalar</b>, no fim da barra de endereço.</li><li>Confirme em <b>Instalar</b>. O GRIMOIRE abre em uma janela própria.</li></ol></details>
+  <details data-b="safari"><summary>Safari no Mac</summary><ol><li>Abra o endereço acima.</li><li>No menu de cima, clique em <b>Arquivo</b> e em <b>Adicionar ao Dock</b>.</li><li>Clique em <b>Adicionar</b>.</li></ol></details>
+  <details data-b="firefox"><summary>Firefox</summary><div><p>No Firefox, use direto no navegador e salve nos favoritos com <b>Ctrl + D</b>. Para ter uma janela própria, instale pelo Chrome ou pelo Edge.</p></div></details>
+</section>
+
+<div class="box"><b>Abriu o link pelo WhatsApp, Instagram ou outro app?</b><p>Ali a opção de instalar costuma não existir. Copie o endereço e cole no Safari (iPhone) ou no Chrome (Android).</p></div>
+<h3>Depois de instalar</h3>
+<p>Abra pelo ícone novo e entre com seu e-mail e senha, mesmo que já tenha entrado pelo navegador. Seu progresso vem da nuvem.</p>
+<p class="soft">Os nomes dos menus mudam um pouco conforme a versão e a marca do aparelho. As atualizações chegam sozinhas quando você abre o app com internet.</p>
+<p><a class="btn" href="./">Abrir o GRIMOIRE</a></p>
+<script>
+{
+  const ua = navigator.userAgent, ids = ['ios', 'android', 'pc'];
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+  const show = (id) => ids.forEach((k) => {
+    document.getElementById(k).hidden = k !== id;
+    const t = document.getElementById('t-' + k);
+    t.setAttribute('aria-selected', k === id);
+    t.tabIndex = k === id ? 0 : -1;
+  });
+  ids.forEach((k, i) => {
+    const t = document.getElementById('t-' + k);
+    t.onclick = () => { show(k); history.replaceState(null, '', '#' + k); };
+    t.onkeydown = (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      const n = document.getElementById('t-' + ids[(i + d + 3) % 3]);
+      n.focus(); n.click();
+    };
+  });
+  const mine = ios ? 'ios' : android ? 'android' : 'pc', asked = location.hash.slice(1);
+  show(ids.includes(asked) ? asked : mine);
+  // Abre o navegador de quem está lendo, quando dá para reconhecer.
+  const rules = ios ? [['crios', /CriOS/], ['fxios', /FxiOS/], ['edgios', /EdgiOS/]] : android ? [['samsung', /SamsungBrowser/], ['edga', /EdgA/], ['opr', /OPR\//], ['firefox', /Firefox/]] : [['firefox', /Firefox/], ['chrome', /Chrome/], ['safari', /Safari/]];
+  const b = navigator.brave && mine !== 'pc' ? 'brave' : rules.find(([, r]) => r.test(ua))?.[0];
+  const d = b && document.querySelector('#' + mine + ' [data-b=' + b + ']');
+  if (d) {
+    d.parentElement.querySelectorAll('details').forEach((x) => (x.open = false));
+    d.open = true;
+    const s = document.createElement('span');
+    s.className = 'you'; s.textContent = 'você está aqui';
+    const label = document.createElement('span');
+    label.append(...d.firstElementChild.childNodes, s);
+    d.firstElementChild.append(label);
+  }
+  if (location.protocol.startsWith('http')) document.getElementById('url').textContent = location.host;
+  const c = document.getElementById('copy');
+  c.onclick = async () => {
+    try { await navigator.clipboard.writeText(location.origin + '/'); c.textContent = 'Copiado'; }
+    catch { getSelection().selectAllChildren(document.getElementById('url')); c.textContent = 'Selecionado: copie'; }
+  };
+}
+</script>
+</body>
+</html>

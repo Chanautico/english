@@ -111,7 +111,7 @@ export function AuthScreen() {
       </section>
       <button className="btn btn-line mt-4 w-full" onClick={playLocal}>Continuar sem login (Modo Local)</button>
       <p className="mt-2 text-center text-sm text-soft">No Modo Local, tudo fica salvo só neste aparelho.</p>
-      <p className="mt-3 flex justify-center gap-5 text-sm"><a className="py-2 text-soft underline hover:text-ink" href="./termos.html">Termos de Uso</a><a className="py-2 text-soft underline hover:text-ink" href="./privacidade.html">Privacidade</a></p>
+      <p className="mt-3 flex flex-wrap justify-center gap-x-5 text-sm"><a className="py-2 text-soft underline hover:text-ink" href="./instalar.html">Como instalar</a><a className="py-2 text-soft underline hover:text-ink" href="./termos.html">Termos de Uso</a><a className="py-2 text-soft underline hover:text-ink" href="./privacidade.html">Privacidade</a></p>
     </Gate>
   );
 }

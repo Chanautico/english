@@ -41,6 +41,7 @@ export function InstallGuide() {
       </ol>
       {where !== 'desktop' && <button className="btn btn-line mt-3 w-full" onClick={() => navigator.clipboard?.writeText(location.origin + location.pathname).then(() => setCopied(true), () => {})}>{copied ? <Check size={17} className="text-gain" /> : <Copy size={17} />}{copied ? 'Endereço copiado' : 'Copiar endereço do site'}</button>}
       {where.startsWith('ios') && <p className="mt-2 text-sm leading-snug text-soft">Abriu este site por um link em outro app? Toque no ícone da bússola para ir ao Safari. No app instalado, entre com a sua conta mais uma vez.</p>}
+      <a className="mt-1 inline-flex min-h-11 items-center text-[15px] text-system underline" href="./instalar.html">Ver o tutorial para todos os navegadores</a>
     </>
   );
 }
