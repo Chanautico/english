@@ -7,7 +7,7 @@ import original from './fixtures/save-v1-original.json';
 import { DIET_FOCUS, parseState, stateSchema } from './schema';
 import { blankSlate, freshStart, seed } from './seed';
 import { applyTemplate, BOSS_TEMPLATES, newJourney, PATHS, type Path } from './journey';
-import { detect } from './install';
+import { detect } from './pwa';
 import { mealsFor, SLOTS } from './meals';
 import { coveredByGuide, guide, turnSteps, youtubeId, youtubeSearch } from './skincare';
 import { currentBanner, exportJson, getState, parseBackup, replaceState } from './store';

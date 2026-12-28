@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { finishTutorial } from './actions';
 import { InstallGuide } from './Install';
-import { platform } from './install';
+import { platform } from './pwa';
 
 interface Stop { tab?: string; target?: string; title: string; text: ReactNode }
 

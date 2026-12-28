@@ -53,7 +53,7 @@ Como a sincronização funciona: o `localStorage` é salvo na hora e a nuvem 1,5
 
 ## Tutorial e instalação
 
-O tour (`src/Tour.tsx`) aparece uma vez por conta e pode ser revisto nas Configurações. Cada parada aponta para um `data-tour` na tela. `src/install.ts` detecta o navegador para mostrar só o caminho de instalação que existe nele.
+O tour (`src/Tour.tsx`) aparece uma vez por conta e pode ser revisto nas Configurações. Cada parada aponta para um `data-tour` na tela. `src/pwa.ts` detecta o navegador para mostrar só o caminho de instalação que existe nele.
 
 ## Mudar o formato dos dados
 

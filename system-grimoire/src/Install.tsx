@@ -1,6 +1,6 @@
 import { Check, Copy, Download, Ellipsis, EllipsisVertical, Share, SquarePlus, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { platform, promptInstall, usePrompt, type Platform } from './install';
+import { platform, promptInstall, usePrompt, type Platform } from './pwa';
 
 const STEPS: Partial<Record<Platform, [LucideIcon, ReactNode][]>> = {
   'ios-safari': [
