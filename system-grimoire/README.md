@@ -72,3 +72,7 @@ Todo campo novo em `src/schema.ts` entra com `.default()`. O teste com `src/fixt
 - Resetar ou importar guarda uma cópia do estado anterior, que as Configurações deixam restaurar.
 - Aportes saem do saldo, mas não contam como gasto. Só dinheiro novo no cofre dá XP.
 - Valores em dinheiro são guardados em centavos.
+
+## Microsoft Store
+
+Textos, capturas e artes da ficha ficam em `store/`. O pacote é gerado no PWABuilder a partir do site publicado.

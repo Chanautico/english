@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "GRIMOIRE",
   "short_name": "GRIMOIRE",
   "description": "Missões, Bosses, saúde e finanças em um RPG da vida real.",
@@ -9,8 +10,94 @@
   "background_color": "#0a0a0f",
   "theme_color": "#0a0a0f",
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "./icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "dir": "ltr",
+  "categories": [
+    "lifestyle",
+    "productivity",
+    "health",
+    "finance"
+  ],
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Missões",
+      "url": "./#missoes",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Alquimia",
+      "url": "./#alquimia",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Tesouraria",
+      "url": "./#tesouraria",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./telas/status.jpg",
+      "sizes": "1366x768",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Seu Status: nível, atributos e a árvore que acende com o XP"
+    },
+    {
+      "src": "./telas/missoes.jpg",
+      "sizes": "1366x768",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Missões diárias e Bosses"
+    },
+    {
+      "src": "./telas/celular-status.jpg",
+      "sizes": "585x1266",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Seu Status no celular"
+    },
+    {
+      "src": "./telas/celular-missoes.jpg",
+      "sizes": "585x1266",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Missões diárias no celular"
+    }
   ]
 }
