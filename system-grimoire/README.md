@@ -1,4 +1,4 @@
-# SYSTEM // GRIMOIRE
+# GRIMOIRE
 
 Gamificação da vida real: missões diárias, Bosses, alquimia (saúde) e tesouraria (finanças e loja).
 Projeto independente do app Expo na raiz deste repositório.
@@ -19,7 +19,8 @@ npm run build    # gera dist/index.html, um arquivo único pronto para hospedar
 | `src/schema.ts` | Schema Zod do estado e os tipos derivados. Cada lista vira uma tabela no PostgreSQL |
 | `src/rules.ts` | Números e cálculos puros: XP, níveis, HP, recompensas, páginas do Grimório |
 | `src/actions.ts` | Todas as ações do jogador |
-| `src/store.ts` | Estado, `localStorage` (`system_grimoire_v1`) e backup. É o ponto a trocar para usar Supabase |
+| `src/store.ts` | Estado, `localStorage` (`grimoire_v1`, ou `grimoire_v1_<id>` por conta) e backup. Migra sozinho a chave antiga `system_grimoire_v1` |
+| `src/supabase.ts`, `src/session.ts`, `src/sync.ts` | Configuração, login e sincronização com a nuvem |
 | `src/seed.ts` | Dados de exemplo e "Começar do zero" |
 | `src/tabs/` | As quatro abas |
 
@@ -28,7 +29,18 @@ npm run build    # gera dist/index.html, um arquivo único pronto para hospedar
 - **Vercel:** importe o repositório e defina *Root Directory* como `system-grimoire`. O resto é detectado sozinho.
 - **Render (Static Site):** *Root Directory* `system-grimoire`, *Build Command* `npm install && npm run build`, *Publish Directory* `dist`.
 - No iPhone, abra o site no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Ele abre em tela cheia e funciona sem internet.
-- Os dados ficam presos ao endereço do site. Para trazer o progresso de outro lugar, exporte o backup lá e importe aqui.
+- No Modo Local, os dados ficam presos ao endereço do site. Para trazer o progresso de outro lugar, exporte o backup lá e importe aqui.
+
+## Contas e nuvem (Supabase)
+
+1. Crie um projeto em supabase.com, abra o **SQL Editor**, cole `supabase/schema.sql` e clique em **Run**.
+2. Copie a **Project URL** e a **publishable key** (`sb_publishable_...`; a `anon` antiga também serve). Nunca use a `secret` nem a `service_role`: o app recusa.
+3. Cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` na hospedagem (ou em `.env.local`, a partir de `.env.example`) e publique de novo. Elas entram no build, então mudar o valor exige um novo deploy.
+4. Em **Authentication > URL Configuration**, ponha o endereço do site em *Site URL* e em *Redirect URLs*. Sem isso, os links de confirmação e de senha levam ao lugar errado.
+
+Sem as variáveis, o app abre direto no Modo Local.
+
+Como a sincronização funciona: o `localStorage` é salvo na hora e a nuvem 1,5 s depois. Cada gravação só vale se a nuvem ainda estiver na versão que o aparelho conhece (`updated_at`). Se dois aparelhos mudaram ao mesmo tempo, o app pergunta qual versão manter e guarda a outra. Ao sair, a cópia da conta é apagada do aparelho se tudo já subiu.
 
 ## Conteúdo editável
 

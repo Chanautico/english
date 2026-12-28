@@ -1,6 +1,7 @@
 import { Copy, Download, Sword, Undo2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { renamePlayer, setResetHour, setWaterGoal, syncDay } from './actions';
+import { AccountSettings } from './Cloud';
 import { today } from './format';
 import type { State } from './schema';
 import { freshStart, seed } from './seed';
@@ -10,7 +11,7 @@ import { ask, Modal } from './ui';
 interface ArtifactHost { use(name: 'downloads'): Promise<{ save(f: { filename: string; data: string }): Promise<unknown> } | null> }
 
 async function download() {
-  const filename = `system-grimoire-${today()}.json`;
+  const filename = `grimoire-${today()}.json`;
   const host = (window as { claude?: ArtifactHost }).claude;
   if (host?.use) {
     // Dentro de um artifact do Claude o navegador bloqueia downloads comuns.
@@ -53,7 +54,10 @@ export function Settings({ s, onClose, onNewJourney }: { s: State; onClose: () =
 
   return (
     <Modal title="Configurações" onClose={onClose}>
-      <form className="mt-1" onSubmit={(e) => {
+      <h3 className="mt-1 mb-2 text-base">Conta e nuvem</h3>
+      <AccountSettings onClose={onClose} />
+
+      <form className="mt-7" onSubmit={(e) => {
         e.preventDefault();
         const ml = Number(water);
         if (!name.trim()) return setProfile({ ok: false, text: 'Informe o nome do Jogador.' });
@@ -71,7 +75,7 @@ export function Settings({ s, onClose, onNewJourney }: { s: State; onClose: () =
       </form>
 
       <h3 className="mt-7 text-base">Backup</h3>
-      <p className="mt-1 text-sm text-soft">Tudo fica salvo só neste navegador. Exporte de vez em quando para não perder o progresso.</p>
+      <p className="mt-1 text-sm text-soft">Um arquivo com todo o seu progresso, para guardar ou levar a outro lugar. No Modo Local, exporte de vez em quando.</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button className="btn btn-gold !px-2" onClick={() => download().then(() => setMsg({ ok: true, text: 'Backup gerado.' }), () => setMsg({ ok: false, text: 'O download não foi feito. Use Copiar JSON.' }))}><Download size={17} />Exportar Backup</button>
         <button className="btn btn-line !px-2" onClick={() => {

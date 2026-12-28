@@ -2,22 +2,30 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <title>SYSTEM // GRIMOIRE</title>
+    <title>GRIMOIRE</title>
     <meta name="claude:search" content="App de gamificação da vida real em português, com visual dark fantasy em preto, dourado e azul neon. A pessoa conclui missões diárias, derrota Bosses (grandes metas), acompanha rotina de saúde, água e refeições, registra finanças e troca ouro por recompensas. Lembra um habit tracker RPG no estilo Habitica." />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0a0a0f" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Grimoire" />
+    <meta name="apple-mobile-web-app-title" content="GRIMOIRE" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="description" content="Missões, Bosses, saúde e finanças em um RPG da vida real." />
     <link rel="manifest" href="./manifest.json" />
     <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
+    <style>
+      html { background: #0a0a0f }
+      .splash { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 18px; background: radial-gradient(circle at 50% 50%, rgb(212 175 55 / .16), transparent 22rem) #0a0a0f }
+      .splash p { margin: 0; color: #f3dc93; font: 600 clamp(2.5rem, 12vw, 4.25rem)/1 Cinzel, 'Times New Roman', serif; text-shadow: 0 0 30px rgb(212 175 55 / .5) }
+      .splash i { width: 11rem; height: 2px; background: linear-gradient(90deg, transparent, #00d4ff, transparent); animation: splash 1.6s ease-in-out infinite alternate }
+      @keyframes splash { from { opacity: .3; transform: scaleX(.35) } }
+      @media (prefers-reduced-motion: reduce) { .splash i { animation: none } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="splash"><p>GRIMOIRE</p><i></i></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

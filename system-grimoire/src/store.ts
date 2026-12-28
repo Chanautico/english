@@ -4,7 +4,23 @@ import { GameError } from './rules';
 import { parseState, type State } from './schema';
 import { seed } from './seed';
 
-export const STORAGE_KEY = 'system_grimoire_v1';
+/** Dados do Modo Local. Cada conta tem a própria chave, para nunca misturar jogadores. */
+export const LOCAL_KEY = 'grimoire_v1';
+export const userKey = (id: string) => `${LOCAL_KEY}_${id}`;
+const LEGACY_KEY = 'system_grimoire_v1';
+
+/** Traz os dados do nome antigo do app. A chave antiga só sai depois que a cópia confere. */
+export function migrateLegacy() {
+  try {
+    for (const suffix of ['', '_anterior', '_corrompido']) {
+      const old = localStorage.getItem(LEGACY_KEY + suffix);
+      if (old === null) continue;
+      if (localStorage.getItem(LOCAL_KEY + suffix) === null) localStorage.setItem(LOCAL_KEY + suffix, old);
+      else if (suffix === '' && localStorage.getItem(LOCAL_KEY) !== old) continue; // já existe progresso novo: não apaga o antigo
+      if (localStorage.getItem(LOCAL_KEY + suffix) === old) localStorage.removeItem(LEGACY_KEY + suffix);
+    }
+  } catch { /* sem armazenamento, nada a migrar */ }
+}
 
 /* ---------- Avisos flutuantes ---------- */
 export type ToastKind = 'xp' | 'good' | 'gold' | 'bad' | 'plain';
@@ -80,32 +96,39 @@ function launchFloats(list: Fx['floats']) {
 export const useFloats = () => useSyncExternalStore(subscribe, () => floats);
 
 /* ---------- Estado persistido ---------- */
-function read(): State {
+let key = LOCAL_KEY;
+export const activeKey = () => key;
+
+/** Lê um estado salvo. Nunca descarta dados ilegíveis: guarda uma cópia antes de devolver null. */
+export function readStore(k: string): State | null {
   let raw: string | null = null;
   try {
-    raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return seed();
+    raw = localStorage.getItem(k);
+    if (!raw) return null;
     const r = parseState(JSON.parse(raw));
     if (!r.success) throw r.error;
     return r.data;
   } catch {
-    // Nunca descarta dados ilegíveis: guarda uma cópia antes de recomeçar.
     if (raw) {
       try {
-        localStorage.setItem(`${STORAGE_KEY}_corrompido`, raw);
+        localStorage.setItem(`${k}_corrompido`, raw);
       } catch { /* sem armazenamento */ }
-      setTimeout(() => toast('Progresso salvo ilegível. Guardei uma cópia e abri os exemplos.', 'bad'));
+      setTimeout(() => toast('Progresso salvo ilegível. Guardei uma cópia dele neste aparelho.', 'bad'));
     }
-    return seed();
+    return null;
   }
 }
 
-let state = read();
+migrateLegacy();
+let state = readStore(LOCAL_KEY) ?? seed();
 let warned = false;
+let saveHook: ((auto: boolean) => void) | null = null;
+/** Avisado a cada mudança feita neste aparelho. auto = virada do dia, sem ação do jogador. */
+export const onSave = (hook: typeof saveHook) => void (saveHook = hook);
 
 function save() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(key, JSON.stringify(state));
     warned = false;
   } catch {
     if (!warned) toast('O navegador não deixou salvar. Exporte um backup nas configurações.', 'bad');
@@ -113,11 +136,31 @@ function save() {
   }
 }
 
+/** Troca o jogador ativo (Modo Local ou uma conta). */
+export function openStore(k: string, next: State, persist = false) {
+  key = k;
+  state = next;
+  if (persist) save();
+  emit();
+}
+/** Recebe o estado vindo da nuvem, sem marcá-lo como mudança deste aparelho. */
+export function adoptState(next: State) {
+  state = next;
+  save();
+  emit();
+}
+export function dropStore(k: string) {
+  try {
+    for (const suffix of ['', '_anterior', '_corrompido']) localStorage.removeItem(k + suffix);
+  } catch { /* nada a apagar */ }
+}
+
 export const getState = () => state;
 export const useGame = () => useSyncExternalStore(subscribe, () => state);
 
-export function replaceState(next: State) {
+export function replaceState(next: State, auto = false) {
   state = next;
+  saveHook?.(auto);
   save();
   emit();
 }
@@ -126,7 +169,7 @@ export function replaceState(next: State) {
  * Aplica uma mudança de forma atômica sobre uma cópia do estado.
  * Se a regra lançar GameError nada é alterado, e a mensagem é devolvida.
  */
-export function update(change: (s: State, fx: Fx) => void): string | null {
+export function update(change: (s: State, fx: Fx) => void, auto = false): string | null {
   const draft = structuredClone(state);
   const fx: Fx = { toasts: [], floats: [], banners: [] };
   try {
@@ -135,7 +178,7 @@ export function update(change: (s: State, fx: Fx) => void): string | null {
     if (e instanceof GameError) return e.message;
     throw e;
   }
-  replaceState(draft);
+  replaceState(draft, auto);
   fx.toasts.forEach((t) => toast(t.text, t.kind));
   launchFloats(fx.floats);
   queueBanners(fx.banners);
@@ -150,7 +193,7 @@ export const tell = (error: string | null) => {
 if (typeof window !== 'undefined') {
   // Outra aba salvou: adota o estado dela sem regravar.
   window.addEventListener('storage', (e) => {
-    if (e.key !== STORAGE_KEY || !e.newValue) return;
+    if (e.key !== key || !e.newValue) return;
     try {
       const r = parseState(JSON.parse(e.newValue));
       if (!r.success) return;
@@ -161,17 +204,20 @@ if (typeof window !== 'undefined') {
 }
 
 /* ---------- Backup ---------- */
-const UNDO_KEY = `${STORAGE_KEY}_anterior`;
+const undoKey = () => `${key}_anterior`;
+export function keepCopy(old: State) {
+  try {
+    localStorage.setItem(undoKey(), JSON.stringify(old));
+  } catch { /* sem espaço para a cópia: segue com a troca que o jogador confirmou */ }
+}
 /** Troca tudo (importar, resetar) guardando uma cópia do estado que sai. */
 export function swapState(next: State) {
-  try {
-    localStorage.setItem(UNDO_KEY, JSON.stringify(state));
-  } catch { /* sem espaço para a cópia: segue com a troca que o usuário confirmou */ }
+  keepCopy(state);
   replaceState(next);
 }
 export function previousState(): State | null {
   try {
-    const raw = localStorage.getItem(UNDO_KEY);
+    const raw = localStorage.getItem(undoKey());
     const r = raw ? parseState(JSON.parse(raw)) : null;
     return r?.success ? r.data : null;
   } catch {
@@ -190,7 +236,7 @@ export function parseBackup(text: string): State {
   const r = parseState(json);
   if (!r.success) {
     const where = r.error.issues[0]?.path.join('.') || 'raiz';
-    throw new GameError(`Este arquivo não é um backup do Grimoire (problema em "${where}").`);
+    throw new GameError(`Este arquivo não é um backup do GRIMOIRE (problema em "${where}").`);
   }
   return r.data;
 }

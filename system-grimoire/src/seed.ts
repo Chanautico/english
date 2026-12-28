@@ -1,5 +1,6 @@
 import { addDays, addMonths, today, uid } from './format';
 import { gameToday, QUEST_REWARD, ROUTINE_REWARD, MEAL_REWARD, STEP_REWARD } from './rules';
+import { SCHEMA_REV } from './schema';
 import type { Attr, Boss, CareKind, Difficulty, JournalEntry, Period, Quest, ShoppingItem, State, Transaction } from './schema';
 
 const quest = (name: string, attr: Attr, difficulty: Difficulty, mandatory: boolean, done = false): Quest => ({
@@ -90,6 +91,7 @@ export function seed(): State {
 
   return {
     version: 1,
+    rev: SCHEMA_REV,
     day: gameToday(4),
     player: { name: 'Jogador', level: 4, xp: 415, gold: 265, streak: 6, bestStreak: 11 },
     attributes: {

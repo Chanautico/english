@@ -160,8 +160,15 @@ const penalty = z.object({
   missedDays: count,
 });
 
+/**
+ * Aumente ao mudar o formato. Um aparelho com o app antigo vê o número maior na nuvem
+ * e para de sincronizar, em vez de regravar os dados sem os campos novos.
+ */
+export const SCHEMA_REV = 1;
+
 export const stateSchema = z.object({
   version: z.literal(1),
+  rev: z.number().int().default(SCHEMA_REV),
   /** Dia de jogo em aberto */
   day: date,
   player: z.object({
@@ -231,7 +238,9 @@ export function guessKind(name: string): (typeof CARE_KINDS)[number] {
 export function parseState(raw: unknown) {
   const items = (raw as { alchemy?: { routine?: unknown } } | null)?.alchemy?.routine;
   if (Array.isArray(items)) for (const i of items) if (i && typeof i.name === 'string') i.kind ??= guessKind(i.name);
-  return stateSchema.safeParse(raw);
+  const r = stateSchema.safeParse(raw);
+  if (r.success) r.data.rev = SCHEMA_REV;
+  return r;
 }
 
 export type State = z.infer<typeof stateSchema>;

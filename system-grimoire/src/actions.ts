@@ -118,9 +118,9 @@ export function syncDay() {
   const s = getState();
   const now = gameToday(s.settings.resetHour);
   if (s.day < now) {
-    update((d, fx) => closeDay(d, fx, { note: '', auto: true, nextDay: now }));
+    update((d, fx) => closeDay(d, fx, { note: '', auto: true, nextDay: now }), true);
   } else if (daysBetween(now, s.day) > 1) {
-    update((d) => void (d.day = now)); // relógio do aparelho esteve adiantado
+    update((d) => void (d.day = now), true); // relógio do aparelho esteve adiantado
   }
 }
 export const startRest = (until: string | null) =>

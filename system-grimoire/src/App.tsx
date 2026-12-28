@@ -1,6 +1,7 @@
 import { BookOpenText, Coins, Flame, FlaskConical, Landmark, Settings as Gear, Swords, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { dismissPenalty, syncDay } from './actions';
+import { CloudBadge, ConflictDialog } from './Cloud';
 import { num, shortDate } from './format';
 import { titleFor, xpToNext } from './rules';
 import type { State } from './schema';
@@ -8,6 +9,7 @@ import { Backdrop } from './Scene';
 import { NewJourney } from './NewJourney';
 import { Settings } from './Settings';
 import { tell, useGame, useBanner, useFloats, useToasts, type ToastKind } from './store';
+import { flush, pull, syncView } from './sync';
 import { Alchemy } from './tabs/Alchemy';
 import { Quests } from './tabs/Quests';
 import { Status } from './tabs/Status';
@@ -23,21 +25,33 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id'];
 const fromHash = (): TabId => TABS.find((t) => `#${t.id}` === location.hash)?.id ?? 'status';
 
-export function App() {
+export function App({ fresh }: { fresh: boolean }) {
   const s = useGame();
   const [tab, setTab] = useState(fromHash);
   const [settings, setSettings] = useState(false);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(fresh);
 
   useEffect(() => {
     const onHash = () => { setTab(fromHash()); window.scrollTo(0, 0); };
-    const onShow = () => { if (!document.hidden) syncDay(); };
-    syncDay();
-    const timer = setInterval(syncDay, 60_000);
+    let alive = true;
+    // Busca a nuvem antes de virar o dia, para não fechar um dia que outro aparelho já fechou.
+    const tick = async () => {
+      await pull();
+      if (alive && !syncView().conflict) syncDay();
+    };
+    const onShow = () => void (document.hidden ? flush() : tick());
+    const onHide = () => void flush();
+    void tick();
+    const timer = setInterval(() => { if (!document.hidden) void tick(); }, 60_000);
+    addEventListener('online', tick);
+    addEventListener('pagehide', onHide);
     addEventListener('hashchange', onHash);
     document.addEventListener('visibilitychange', onShow);
     return () => {
+      alive = false;
       clearInterval(timer);
+      removeEventListener('online', tick);
+      removeEventListener('pagehide', onHide);
       removeEventListener('hashchange', onHash);
       document.removeEventListener('visibilitychange', onShow);
     };
@@ -52,19 +66,20 @@ export function App() {
     <div className="relative isolate lg:grid lg:min-h-dvh lg:grid-cols-[15.5rem_minmax(0,1fr)]">
       <Backdrop />
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-gold/30 bg-[#0c0d14] p-4 lg:flex">
-        <p className="px-3 pt-2 font-title text-xl leading-tight text-gold">SYSTEM //<br />GRIMOIRE</p>
+        <p className="px-3 pt-2 font-title text-2xl leading-tight text-gold">GRIMOIRE</p>
         <nav aria-label="Principal" className="mt-8 space-y-1">{nav('flex min-h-12 items-center gap-3 px-3 font-semibold transition-colors aria-[current=page]:bg-gold/10 aria-[current=page]:shadow-[inset_0_0_0_1px_rgb(212_175_55/0.45)]')}</nav>
         <div className="mt-auto border-t border-line px-3 pt-4">
           <p className="truncate font-semibold">{s.player.name}</p>
           <p className="mb-3 text-sm text-soft">{titleFor(s.player.level)}</p>
           <Hud s={s} />
-          <button className="mt-3 flex min-h-11 items-center gap-2 text-soft hover:text-ink" onClick={() => setSettings(true)}><Gear size={18} />Configurações</button>
+          <div className="mt-3"><CloudBadge text /></div>
+          <button className="mt-1 flex min-h-11 items-center gap-2 text-soft hover:text-ink" onClick={() => setSettings(true)}><Gear size={18} />Configurações</button>
         </div>
       </aside>
 
       <div className="min-w-0">
         <header className="sticky top-0 z-20 border-b border-gold/30 bg-[#0c0d14] pt-[env(safe-area-inset-top)] lg:hidden">
-          <div className="flex items-center gap-2 pr-1 pl-4"><div className="min-w-0 flex-1 py-2"><Hud s={s} /></div><IconBtn label="Configurações" onClick={() => setSettings(true)}><Gear size={20} /></IconBtn></div>
+          <div className="flex items-center gap-2 pr-1 pl-4"><div className="min-w-0 flex-1 py-2"><Hud s={s} cloud /></div><IconBtn label="Configurações" onClick={() => setSettings(true)}><Gear size={20} /></IconBtn></div>
         </header>
         <main className="mx-auto max-w-6xl pt-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] pb-[calc(6rem+env(safe-area-inset-bottom))] lg:px-8 lg:py-8">
           <div key={tab} className="page-in">
@@ -83,6 +98,7 @@ export function App() {
       {settings && <Settings s={s} onClose={() => setSettings(false)} onNewJourney={() => setCreating(true)} />}
       {creating && <NewJourney onClose={() => setCreating(false)} />}
       <ConfirmHost />
+      <ConflictDialog device={s} />
       {s.penalty && <Penalty p={s.penalty} />}
       <Toasts />
       <Floats />
@@ -91,12 +107,13 @@ export function App() {
   );
 }
 
-function Hud({ s }: { s: State }) {
+function Hud({ s, cloud }: { s: State; cloud?: boolean }) {
   const p = s.player;
   return (
     <>
       <div className="mb-1.5 flex items-center gap-4 text-sm font-semibold">
         <span className="text-gold">Nível {p.level}</span>
+        {cloud && <CloudBadge />}
         <span className="ml-auto flex items-center gap-1"><Coins size={15} className="text-gold" aria-label="Ouro" />{num(p.gold)}</span>
         <span className="flex items-center gap-1"><Flame size={15} className="text-gold" aria-label="Streak" />{p.streak}</span>
       </div>

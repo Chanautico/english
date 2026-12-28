@@ -1,6 +1,6 @@
 {
-  "name": "SYSTEM // GRIMOIRE",
-  "short_name": "Grimoire",
+  "name": "GRIMOIRE",
+  "short_name": "GRIMOIRE",
   "description": "Missões, Bosses, saúde e finanças em um RPG da vida real.",
   "lang": "pt-BR",
   "start_url": "./",
