@@ -1,0 +1,65 @@
+@import '@fontsource/cinzel/latin-600.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-title: 'Cinzel', 'Times New Roman', serif;
+  --color-void: #0a0a0f;
+  --color-card: #12121a;
+  --color-raised: #1b1b26;
+  --color-line: #272735;
+  --color-ink: #ecebe4;
+  --color-soft: #a5a4b2;
+  --color-system: #00d4ff;
+  --color-gold: #d4af37;
+  --color-blood: #ef4444;
+  --color-gain: #10b981;
+}
+
+@layer base {
+  :root { color-scheme: dark; }
+  html { background: var(--color-void); -webkit-text-size-adjust: 100%; }
+  body { @apply m-0 min-h-dvh bg-void font-sans text-base text-ink antialiased; overflow-x: clip; }
+  h1, h2, h3 { @apply font-title text-gold; text-wrap: balance; }
+  button, select, label, summary { cursor: pointer; }
+  button { touch-action: manipulation; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-system); outline-offset: 2px; }
+  dialog { @apply m-auto; }
+  dialog::backdrop { background: rgb(4 4 8 / 0.8); }
+}
+
+@layer components {
+  .card { @apply rounded-lg border border-line bg-card p-4 sm:p-5; }
+  .field { @apply min-h-11 w-full rounded-md border border-line bg-void px-3 py-2 text-base text-ink placeholder:text-soft/70; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 py-2 font-semibold transition-colors disabled:opacity-45; }
+  .btn-gold { @apply border-gold bg-gold text-void hover:bg-[#e3c353]; }
+  .btn-line { @apply border-line bg-raised text-ink hover:border-soft/60; }
+  .btn-red { @apply border-blood/60 bg-blood/15 text-[#ff8a8a] hover:bg-blood/25; }
+}
+
+/* Sheet no celular, janela centralizada no desktop */
+.sheet { width: min(100%, 34rem); max-width: 100%; max-height: 90dvh; }
+@media (max-width: 639px) {
+  .sheet { margin: auto 0 0; width: 100%; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+}
+.sheet[open] { animation: rise 0.22s ease-out; }
+.penalty { box-shadow: 0 0 0 1px #ef4444, 0 0 60px rgb(239 68 68 / 0.35); background: #17070b; }
+
+.bar-fill { transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.toast { animation: rise 0.25s ease-out; }
+.levelup { animation: levelup 2.8s ease-out both; }
+.leaf-fill, .ring-fill { transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes levelup {
+  0% { opacity: 0; transform: scale(0.85); }
+  12%, 78% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .levelup { animation: none; }
+}

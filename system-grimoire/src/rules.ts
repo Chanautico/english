@@ -1,0 +1,157 @@
+import type { Attr, Boss, BossStep, Difficulty, Reward, State, Vault } from './schema';
+import { addDays, isoDate, today } from './format';
+
+/** Regras do jogo: números e cálculos puros, sem React nem armazenamento. */
+
+export class GameError extends Error {}
+
+export const xpToNext = (level: number) => level * 150;
+export const attrXpToNext = (level: number) => level * 100;
+export const levelUpGold = (newLevel: number) => newLevel * 25;
+
+export const titleFor = (level: number) =>
+  level >= 20 ? 'Lorde das Cinzas' : level >= 10 ? 'Guardião do Grimório' : level >= 5 ? 'Caçador de Rotinas' : 'Desperto';
+
+export const QUEST_REWARD: Record<Difficulty, { xp: number; gold: number }> = {
+  facil: { xp: 15, gold: 8 },
+  media: { xp: 25, gold: 15 },
+  dificil: { xp: 50, gold: 30 },
+};
+export const STEP_REWARD: Record<Difficulty, { hp: number; xp: number; gold: number }> = {
+  facil: { hp: 100, xp: 60, gold: 40 },
+  media: { hp: 200, xp: 100, gold: 75 },
+  dificil: { hp: 350, xp: 160, gold: 120 },
+};
+export const BOSS_SPOILS: Reward = { attr: 'disciplina', xp: 300, gold: 250 };
+export const ROUTINE_REWARD: Reward = { attr: 'vitalidade', xp: 10, gold: 2 };
+export const MEAL_REWARD: Reward = { attr: 'vitalidade', xp: 8, gold: 2 };
+export const WATER_REWARD: Reward = { attr: 'vitalidade', xp: 25, gold: 15 };
+export const VAULT_SPOILS: Reward = { attr: 'fortuna', xp: 200, gold: 200 };
+
+/** 1 XP a cada R$ 10 novos no cofre, de 5 a 100 XP por aporte. */
+export const depositXp = (newCents: number) =>
+  newCents <= 0 ? 0 : Math.min(100, Math.max(5, Math.round(newCents / 1000)));
+
+export const graceReward = (streak: number): Reward => ({
+  attr: 'disciplina',
+  xp: 30 + Math.min(streak, 10) * 2,
+  gold: 20,
+});
+export const GRACE_FAILED: Reward = { attr: 'disciplina', xp: 10, gold: 0 };
+
+/** Soma a recompensa e devolve os níveis alcançados. */
+export function grant(s: State, r: Reward) {
+  const p = s.player;
+  const levels: number[] = [];
+  const attrLevels: number[] = [];
+  p.xp += r.xp;
+  p.gold += r.gold;
+  while (p.xp >= xpToNext(p.level)) {
+    p.xp -= xpToNext(p.level);
+    p.level++;
+    p.gold += levelUpGold(p.level);
+    levels.push(p.level);
+  }
+  const a = s.attributes[r.attr];
+  a.xp += r.xp;
+  while (a.xp >= attrXpToNext(a.level)) {
+    a.xp -= attrXpToNext(a.level);
+    a.level++;
+    attrLevels.push(a.level);
+  }
+  return { levels, attrLevels };
+}
+
+/** Inverso exato de grant, inclusive níveis e bônus de nível. Falha se o Ouro já foi gasto. */
+export function revoke(s: State, r: Reward) {
+  const p = s.player;
+  let { level, xp, gold } = p;
+  xp -= r.xp;
+  gold -= r.gold;
+  while (xp < 0 && level > 1) {
+    gold -= levelUpGold(level);
+    level--;
+    xp += xpToNext(level);
+  }
+  if (gold < 0) throw new GameError('Você já gastou o Ouro dessa recompensa. Não dá para desfazer.');
+  Object.assign(p, { level, xp: Math.max(0, xp), gold });
+  const a = s.attributes[r.attr];
+  a.xp -= r.xp;
+  while (a.xp < 0 && a.level > 1) {
+    a.level--;
+    a.xp += attrXpToNext(a.level);
+  }
+  a.xp = Math.max(0, a.xp);
+}
+
+export const stepHp = (st: BossStep) => STEP_REWARD[st.difficulty].hp;
+export function bossHp(b: Boss) {
+  const max = b.steps.reduce((t, st) => t + stepHp(st), 0);
+  const hp = b.steps.reduce((t, st) => t + (st.paid ? 0 : stepHp(st)), 0);
+  return { hp, max };
+}
+export const nextBoss = (s: State) =>
+  s.bosses
+    .map((boss) => ({ boss, ...bossHp(boss) }))
+    .filter((b) => b.hp > 0)
+    .sort((a, b) => a.hp - b.hp)[0];
+
+export function balance(s: State) {
+  const now = today();
+  return s.treasury.transactions.reduce(
+    (t, x) => (x.date > now ? t : x.type === 'entrada' ? t + x.amount : t - x.amount),
+    0,
+  );
+}
+export function monthTotals(s: State, ym: string) {
+  const out = { entrada: 0, saida: 0, cofre: 0 };
+  for (const x of s.treasury.transactions) if (x.date.startsWith(ym)) out[x.type] += x.amount;
+  return out;
+}
+export const vaultSaved = (s: State, v: Vault) =>
+  s.treasury.transactions.reduce((t, x) => (x.vaultId === v.id ? t + x.amount : t), v.initial);
+
+/** Antes da hora de virada ainda vale o dia anterior. */
+export function gameToday(resetHour: number, now = new Date()) {
+  const iso = isoDate(now);
+  return now.getHours() < resetHour ? addDays(iso, -1) : iso;
+}
+
+export interface Spell {
+  id: string;
+  level: number;
+  name: string;
+  text: string;
+  difficulty: Difficulty;
+}
+/** Páginas do Grimório: rotinas liberadas pelo nível de cada atributo. */
+export const SPELLS: Record<Attr, Spell[]> = {
+  vitalidade: [
+    { id: 'v1', level: 1, name: 'Alongar por 5 minutos ao acordar', text: 'Solta coluna e quadril antes do dia começar.', difficulty: 'facil' },
+    { id: 'v2', level: 2, name: 'Caminhar 20 minutos ao ar livre', text: 'De preferência com luz da manhã.', difficulty: 'media' },
+    { id: 'v3', level: 3, name: 'Dormir antes das 23h30', text: 'Recuperação é onde o treino vira resultado.', difficulty: 'media' },
+    { id: 'v4', level: 5, name: 'Bater a meta de proteína do dia', text: 'Distribua entre as quatro refeições.', difficulty: 'media' },
+    { id: 'v5', level: 8, name: 'Treino completo com progressão de carga', text: 'Anote cargas e supere uma marca por semana.', difficulty: 'dificil' },
+  ],
+  intelecto: [
+    { id: 'i1', level: 1, name: 'Ler 10 páginas', text: 'Pequeno o bastante para nunca falhar.', difficulty: 'facil' },
+    { id: 'i2', level: 2, name: 'Revisar flashcards por 10 minutos', text: 'Repetição espaçada para idiomas ou conceitos.', difficulty: 'facil' },
+    { id: 'i3', level: 3, name: 'Um bloco de foco de 50 minutos', text: 'Celular em outro cômodo.', difficulty: 'media' },
+    { id: 'i4', level: 5, name: 'Conversar 15 minutos em outro idioma', text: 'Com alguém, ou em voz alta sem ninguém.', difficulty: 'media' },
+    { id: 'i5', level: 8, name: 'Duas horas de trabalho profundo', text: 'Um único projeto, sem notificações.', difficulty: 'dificil' },
+  ],
+  fortuna: [
+    { id: 'f1', level: 1, name: 'Registrar todos os gastos do dia', text: 'O que não é medido escapa.', difficulty: 'facil' },
+    { id: 'f2', level: 2, name: 'Levar comida de casa', text: 'Economia e dieta na mesma jogada.', difficulty: 'media' },
+    { id: 'f3', level: 3, name: 'Dia sem compras por impulso', text: 'Se quiser algo, espere 48 horas.', difficulty: 'media' },
+    { id: 'f4', level: 5, name: 'Estudar investimentos por 20 minutos', text: 'Entenda antes de aplicar.', difficulty: 'media' },
+    { id: 'f5', level: 8, name: 'Avançar em uma renda extra', text: 'Uma entrega concreta por dia.', difficulty: 'dificil' },
+  ],
+  disciplina: [
+    { id: 'd1', level: 1, name: 'Arrumar a cama', text: 'A primeira vitória do dia.', difficulty: 'facil' },
+    { id: 'd2', level: 2, name: 'Planejar as 3 prioridades de amanhã', text: 'Decidir à noite poupa energia de manhã.', difficulty: 'facil' },
+    { id: 'd3', level: 3, name: 'Primeira hora do dia sem celular', text: 'Você escolhe o que entra na mente primeiro.', difficulty: 'media' },
+    { id: 'd4', level: 5, name: 'Meditar por 10 minutos', text: 'Treino de atenção, sem misticismo.', difficulty: 'media' },
+    { id: 'd5', level: 8, name: 'Acordar às 6h sem soneca', text: 'Todos os dias, inclusive no fim de semana.', difficulty: 'dificil' },
+  ],
+};
