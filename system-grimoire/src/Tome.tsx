@@ -7,9 +7,10 @@ const LEATHER: Record<Attr, [string, string]> = {
   fortuna: ['#6b4c1c', '#2c1d0a'],
   disciplina: ['#4b4656', '#1c1a24'],
 };
-const LEAF = 'M0-6C-3-13-18-18-18-30-18-40-7-43 0-35 7-43 18-40 18-30 18-18 3-13 0-6Z';
+const RAY = 'M0-16L-9-24 0-46 9-24Z';
+const SPARK = 'M0-15L-5-22 0-34 5-22Z';
 
-/** Capa de um grimório: trevo de quatro folhas em ouro sobre couro. */
+/** Capa de um grimório: estrela-bússola em ouro sobre couro. */
 export function Tome({ attr, className }: { attr: Attr; className?: string }) {
   const [light, dark] = LEATHER[attr];
   const Icon = ATTR_META[attr].icon;
@@ -35,7 +36,8 @@ export function Tome({ attr, className }: { attr: Attr; className?: string }) {
         <path d="M89.500 32l5 7-5 7-5-7zM89.500 163l5 7-5 7-5-7z" fill="#d4af37" />
       </g>
       <g transform="translate(89.500 104)" fill="#d4af37">
-        {[45, 135, 225, 315].map((a) => <path key={a} d={LEAF} transform={`rotate(${a})`} />)}
+        {[0, 90, 180, 270].map((a) => <g key={a} transform={`rotate(${a})`}><path d={RAY} /><path d={SPARK} transform="rotate(45)" fillOpacity=".75" /></g>)}
+        <circle r="24" fill="none" stroke="#d4af37" strokeOpacity=".6" />
         <circle r="17" fill={dark} stroke="#d4af37" strokeWidth="2" />
         <Icon x={-10} y={-10} width={20} height={20} color="#ffe9a8" fill="none" />
       </g>

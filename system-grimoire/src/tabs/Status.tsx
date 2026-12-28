@@ -67,8 +67,8 @@ export function Status({ s, go, onNewJourney }: { s: State; go: (tab: string) =>
               );
             })}
           </ul>
-          <button data-tour="fogueira" className="btn btn-gold btn-grace mt-auto w-full" disabled={!ready} onClick={() => setOpen('grace')}><FlameIcon size={26} /><span className="leading-tight"><span className="block">Descansar na Fogueira</span><span className="block text-sm">(Sítio de Graça)</span></span></button>
-          <p className="mt-2 text-center text-sm text-soft">{ready ? 'Check-in noturno: encerra o dia e renova as missões' : `Dia encerrado. As missões já são de ${longDate(s.day)}.`}</p>
+          <button data-tour="fogueira" className="btn btn-gold btn-grace mt-auto w-full" disabled={!ready} onClick={() => setOpen('grace')}><FlameIcon size={26} /><span className="leading-tight"><span className="block">Descansar na Fogueira</span><span className="block text-sm">(Check-in Noturno)</span></span></button>
+          <p className="mt-2 text-center text-sm text-soft">{ready ? 'Encerra o dia e renova as missões' : `Dia encerrado. As missões já são de ${longDate(s.day)}.`}</p>
         </section>
       </div>
 
@@ -109,7 +109,7 @@ export function Status({ s, go, onNewJourney }: { s: State; go: (tab: string) =>
         </div>
       </Section>
 
-      <Section tone="gold" title="Registros do Sítio de Graça">
+      <Section tone="gold" title="Diário da Fogueira">
         {!s.journal.some((j) => !j.missed) ? <Empty>Seu primeiro check-in noturno aparece aqui.</Empty> : (
           <ul className="max-h-96 overflow-y-auto">
             {s.journal.filter((j) => !j.missed).slice(0, 60).map((j) => (
@@ -199,7 +199,7 @@ function Grace({ s, onClose }: { s: State; onClose: () => void }) {
   const reward = graceReward(s.player.streak + 1);
   const { water } = s.alchemy;
   return (
-    <Modal title="Sítio de Graça" onClose={onClose}>
+    <Modal title="Fogueira da Noite" onClose={onClose}>
       <p className="text-soft first-letter:uppercase">{longDate(day)}</p>
       <dl className="my-4 grid grid-cols-3 gap-3 rounded-xs border border-line bg-void p-3 text-center">
         {[['Missões', `${active.length - pending.length}/${active.length}`], ['Rotina', `${routine}/${care}`], ['Água', `${num(water.ml)} ml`]].map(([k, v]) => (

@@ -78,7 +78,7 @@ function closeDay(s: State, fx: Fx, opts: { note: string; auto: boolean; nextDay
   const lost = (!success && !frozen) || missedDays > 0;
   const streakLost = lost ? Math.max(before, p.streak) : 0;
   if (lost) p.streak = 0;
-  if (!opts.auto) pay(s, fx, success ? graceReward(p.streak) : GRACE_FAILED, { toast: 'Sítio de Graça: ' });
+  if (!opts.auto) pay(s, fx, success ? graceReward(p.streak) : GRACE_FAILED, { toast: 'Fogueira: ' });
   s.journal.unshift({
     id: uid(), date: s.day, note: opts.note.trim(), done: active.length - pending.length, total: active.length,
     pending: pending.map((q) => q.name), success, streak: p.streak, auto: opts.auto, rest: frozen, missed: false,
@@ -171,7 +171,7 @@ function settleBoss(s: State, fx: Fx, b: Boss) {
   const dead = bossHp(b).hp === 0;
   if (dead && !b.spoils) {
     // A faixa do Boss vem antes de um eventual Level Up da mesma ação.
-    fx.banners.unshift({ kind: 'boss', title: 'INIMIGO ABATIDO', text: b.name, detail: spoilsText(BOSS_SPOILS) });
+    fx.banners.unshift({ kind: 'boss', title: 'BOSS DERROTADO', text: b.name, detail: spoilsText(BOSS_SPOILS) });
     b.spoils = pay(s, fx, BOSS_SPOILS, 'silent');
     b.defeatedAt = today();
   } else if (!dead) b.defeatedAt = null;

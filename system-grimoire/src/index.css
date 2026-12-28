@@ -220,12 +220,12 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 /* ---------- Faixas cinematográficas ---------- */
 .cinema { position: fixed; inset: 0; z-index: 50; margin: 0; padding: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; pointer-events: none; place-items: center; background: none; color: var(--color-ink); text-align: center; display: grid; }
 .cinema-band { width: 100%; padding: 2.25rem 1.25rem; animation: cinema 2.8s ease-out both; }
-.cinema-souls .cinema-band { background: linear-gradient(transparent, rgb(0 0 0 / 0.93) 24%, rgb(0 0 0 / 0.93) 76%, transparent); padding-block: 4rem; }
-.cinema-souls .cinema-title { font: 600 clamp(1.7rem, 7.6vw, 4rem)/1.1 var(--font-title); color: #e2c05a; text-shadow: 0 0 30px rgb(212 175 55 / 0.55); animation: souls 2.8s ease-out both; text-wrap: balance; }
+.cinema-epic .cinema-band { background: linear-gradient(transparent, rgb(0 0 0 / 0.93) 24%, rgb(0 0 0 / 0.93) 76%, transparent); padding-block: 4rem; }
+.cinema-epic .cinema-title { font: 600 clamp(1.7rem, 7.6vw, 4rem)/1.1 var(--font-title); color: #e2c05a; text-shadow: 0 0 30px rgb(212 175 55 / 0.55); animation: epic 2.8s ease-out both; text-wrap: balance; }
 .cinema-system .cinema-band { max-width: min(30rem, 100% - 2rem); border: 1px solid rgb(0 212 255 / 0.7); background: repeating-linear-gradient(0deg, rgb(150 235 255 / 0.04) 0 1px, transparent 1px 4px), rgb(4 22 33 / 0.96); box-shadow: 0 0 44px rgb(0 212 255 / 0.3); animation-name: cinema-holo; }
 .cinema-system .cinema-title { font: 700 clamp(1.8rem, 8vw, 2.75rem)/1.1 var(--font-hud); color: #d9f8ff; text-shadow: 0 0 20px rgb(0 212 255 / 0.9); }
 @keyframes cinema { 0% { opacity: 0; } 14%, 80% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes souls { from { transform: scale(0.94); } to { transform: scale(1.04); } }
+@keyframes epic { from { transform: scale(0.94); } to { transform: scale(1.04); } }
 @keyframes cinema-holo { 0% { opacity: 0; clip-path: inset(49% 20%); } 7% { opacity: 1; clip-path: inset(49% 0); } 15%, 84% { opacity: 1; clip-path: inset(-60px); } 100% { opacity: 0; clip-path: inset(-60px); } }
 
 @media (prefers-reduced-motion: reduce) {

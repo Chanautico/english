@@ -33,7 +33,7 @@ npm run build    # gera dist/index.html, um arquivo único pronto para hospedar
 
 ## Contas e nuvem (Supabase)
 
-1. Crie um projeto em supabase.com, abra o **SQL Editor**, cole `supabase/schema.sql` e clique em **Run**.
+1. Crie um projeto em supabase.com, abra o **SQL Editor**, cole `supabase/schema.sql` e clique em **Run**. Depois faça o mesmo com `supabase/beta.sql` (exclusão de conta e feedback).
 2. Copie a **Project URL** e a **publishable key** (`sb_publishable_...`; a `anon` antiga também serve). Nunca use a `secret` nem a `service_role`: o app recusa.
 3. Cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` na hospedagem (ou em `.env.local`, a partir de `.env.example`) e publique de novo. Elas entram no build, então mudar o valor exige um novo deploy.
 4. Em **Authentication > URL Configuration**, ponha o endereço do site em *Site URL* e em *Redirect URLs*. Sem isso, os links de confirmação e de senha levam ao lugar errado.
@@ -64,7 +64,7 @@ Todo campo novo em `src/schema.ts` entra com `.default()`. O teste com `src/fixt
 - Próximo nível geral: `nível * 150` XP. Atributos: `nível * 100`. Subir de nível dá `novo nível * 25` de Ouro.
 - Desmarcar devolve exatamente o que foi pago. Se o Ouro já foi gasto, o Sistema recusa.
 - O dia vira às 04:00 (configurável). Sem check-in até lá, o dia é encerrado sozinho.
-- Obrigatória pendente, ou dia inteiro sem abrir o app, zera o streak e abre a Zona de Penalidade.
+- Obrigatória pendente, ou dia inteiro sem abrir o app, zera o streak e abre o Juramento Quebrado.
 - A árvore da aba Status acende conforme o XP do nível atual.
 - A partir das 18h, obrigatórias em aberto mostram o aviso de risco no topo de Missões.
 - Animações são só CSS (`src/index.css`) e respeitam "reduzir movimento" do aparelho.

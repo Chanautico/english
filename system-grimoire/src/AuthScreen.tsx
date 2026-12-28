@@ -49,6 +49,7 @@ export function AuthScreen() {
   const [password, setPass] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [agreed, setAgreed] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
   const go = (m: typeof mode) => { setMode(m); setError(null); setSent(null); };
 
@@ -95,6 +96,12 @@ export function AuthScreen() {
               <label htmlFor="email" className="mb-1 block text-sm font-medium text-soft">E-mail</label>
               <input id="email" name="email" type="email" required autoComplete="email" autoCapitalize="none" spellCheck={false} className="field" value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} />
               {mode !== 'esqueci' && <Password id="senha" label="Senha" value={password} onChange={(v) => { setPass(v); setError(null); }} fresh={mode === 'criar'} />}
+              {mode === 'criar' && (
+                <label className="mt-4 flex gap-3 text-[15px] leading-snug">
+                  <input id="aceite" type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-[#d4af37]" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+                  <span>Tenho 18 anos ou mais, aceito os <a className="text-system underline" href="./termos.html">Termos</a> e a <a className="text-system underline" href="./privacidade.html">Privacidade</a>, e concordo que o app guarde os dados de saúde e finanças que eu registrar.</span>
+                </label>
+              )}
               {error && <Alert>{error}</Alert>}
               <button className="btn btn-gold btn-grace mt-5 w-full" disabled={busy}><Busy on={busy}>{mode === 'entrar' ? 'Entrar' : mode === 'criar' ? 'Criar Conta' : 'Enviar link'}</Busy></button>
             </form>
@@ -104,6 +111,7 @@ export function AuthScreen() {
       </section>
       <button className="btn btn-line mt-4 w-full" onClick={playLocal}>Continuar sem login (Modo Local)</button>
       <p className="mt-2 text-center text-sm text-soft">No Modo Local, tudo fica salvo só neste aparelho.</p>
+      <p className="mt-3 flex justify-center gap-5 text-sm"><a className="py-2 text-soft underline hover:text-ink" href="./termos.html">Termos de Uso</a><a className="py-2 text-soft underline hover:text-ink" href="./privacidade.html">Privacidade</a></p>
     </Gate>
   );
 }

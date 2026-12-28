@@ -100,6 +100,8 @@ export function startAccount(user: Account, local: State | null) {
 export const retry = () => { if (session.user) void openAccount(session.user); };
 
 /* ---------- Ações de conta ---------- */
+/** Data da versão publicada de termos.html e privacidade.html */
+export const TERMS_VERSION = '2026-12-28';
 const MESSAGES: [RegExp, string][] = [
   [/invalid login credentials|invalid_credentials/i, 'E-mail ou senha incorretos.'],
   [/not confirmed/i, 'Confirme seu e-mail antes de entrar. Procure a mensagem na caixa de entrada e no spam.'],
@@ -126,7 +128,7 @@ export async function signIn(email: string, password: string) {
 /** done = false quando ainda falta confirmar o e-mail. */
 export async function signUp(email: string, password: string): Promise<{ error: string | null; done: boolean }> {
   if (!supabase) return { error: cloudProblem, done: false };
-  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: here() } });
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: here(), data: { termos_aceitos_em: new Date().toISOString(), termos_versao: TERMS_VERSION } } });
   if (error) return { error: authMessage(error), done: false };
   // Com confirmação ligada, o Supabase responde assim para e-mail já cadastrado.
   if (data.user && !data.user.identities?.length) return { error: 'Este e-mail já tem conta. Entre ou recupere a senha.', done: false };
@@ -172,6 +174,36 @@ export async function signOut(force = false): Promise<boolean> {
     leaving = false;
   }
   return true;
+}
+/** Apaga a conta e os dados da nuvem de vez. Devolve erro ou null. */
+export async function deleteAccount(): Promise<string | null> {
+  const { user } = session;
+  if (!user || !supabase) return 'Você não está em uma conta.';
+  stopSync(); // nada pode subir enquanto a conta é apagada
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) {
+    startSync(remoteFor(user.id));
+    return 'Não consegui excluir agora. Confira a conexão e tente de novo.';
+  }
+  leaving = true;
+  try {
+    forgetSync();
+    dropStore(userKey(user.id));
+    store.set(LAST_KEY, null);
+    store.set(MODE_KEY, null);
+    openStore(LOCAL_KEY, readStore(LOCAL_KEY) ?? seed());
+    set({ phase: 'auth', user: null, notice: 'Sua conta e os dados dela foram excluídos.' });
+    await supabase.auth.signOut({ scope: 'local' });
+  } finally {
+    leaving = false;
+  }
+  return null;
+}
+export async function sendFeedback(kind: string, message: string, platform: string): Promise<string | null> {
+  if (!session.user || !supabase) return 'Entre na sua conta para enviar.';
+  const { error } = await supabase.from('user_feedback').insert({ kind, message, platform });
+  if (!error) return null;
+  return error.code === 'P0001' ? 'Você já enviou bastante na última hora. Tente mais tarde.' : 'Não consegui enviar. Confira a conexão e tente de novo.';
 }
 /** A sessão caiu sem o jogador pedir. A cópia local e as pendências ficam guardadas. */
 function expired() {

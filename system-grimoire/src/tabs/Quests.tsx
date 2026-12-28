@@ -101,7 +101,7 @@ export function Quests({ s }: { s: State }) {
             { key: 'name', label: 'Nome' },
             { key: 'attr', label: 'Atributo', type: 'select', options: ATTR_OPTIONS },
             { key: 'difficulty', label: 'Dificuldade', type: 'select', options: DIFFS.map((d) => [d, `${DIFF_LABEL[d]}: ${QUEST_REWARD[d].xp} XP e ${QUEST_REWARD[d].gold} Ouro`]) },
-            { key: 'mandatory', label: 'Obrigatória', type: 'check', hint: 'Se ficar pendente, leva à Zona de Penalidade.' },
+            { key: 'mandatory', label: 'Obrigatória', type: 'check', hint: 'Se ficar pendente, leva ao Juramento Quebrado.' },
           ]}
           onSubmit={(v) => saveQuest(quest.id, { name: v.name, attr: v.attr as Attr, difficulty: v.difficulty as Difficulty, mandatory: v.mandatory === '1' })} />
       )}

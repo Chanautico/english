@@ -1,7 +1,7 @@
 import { BookOpenText, Coins, Flame, FlaskConical, Landmark, Settings as Gear, Swords, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { dismissPenalty, syncDay } from './actions';
-import { CloudBadge, ConflictDialog } from './Cloud';
+import { CloudBadge, ConflictDialog, Feedback } from './Cloud';
 import { num, shortDate } from './format';
 import { titleFor, xpToNext } from './rules';
 import type { State } from './schema';
@@ -31,6 +31,7 @@ export function App({ fresh }: { fresh: boolean }) {
   const [tab, setTab] = useState(fromHash);
   const [settings, setSettings] = useState(false);
   const [creating, setCreating] = useState(fresh);
+  const [feedback, setFeedback] = useState(false);
 
   useEffect(() => {
     const onHash = () => { setTab(fromHash()); window.scrollTo(0, 0); };
@@ -61,7 +62,7 @@ export function App({ fresh }: { fresh: boolean }) {
   // O tutorial espera a tela ficar livre: sem janelas abertas nem faixa passando.
   const banner = useBanner();
   const { conflict } = useSync();
-  const busy = settings || creating || !!s.penalty || !!banner || !!conflict;
+  const busy = settings || creating || feedback || !!s.penalty || !!banner || !!conflict;
   const [touring, setTouring] = useState(false);
   useEffect(() => {
     if (s.settings.tutorialDone) return setTouring(false);
@@ -108,7 +109,8 @@ export function App({ fresh }: { fresh: boolean }) {
         {nav('flex min-h-15 flex-col items-center justify-center gap-1 text-[13px] font-semibold transition-colors aria-[current=page]:bg-[linear-gradient(rgb(212_175_55/0.2),transparent)]')}
       </nav>
 
-      {settings && <Settings s={s} onClose={() => setSettings(false)} onNewJourney={() => setCreating(true)} />}
+      {settings && <Settings s={s} onClose={() => setSettings(false)} onNewJourney={() => setCreating(true)} onFeedback={() => setFeedback(true)} />}
+      {feedback && <Feedback onClose={() => setFeedback(false)} />}
       {creating && <NewJourney onClose={() => setCreating(false)} />}
       <ConfirmHost />
       <ConflictDialog device={s} />
@@ -139,7 +141,7 @@ function Hud({ s, cloud }: { s: State; cloud?: boolean }) {
 function Penalty({ p }: { p: NonNullable<State['penalty']> }) {
   const close = () => tell(dismissPenalty());
   return (
-    <Modal title="Zona de Penalidade" onClose={close} className="penalty !border-blood [&_h2]:!text-[#ff6b6b] [&_h2]:uppercase">
+    <Modal title="Juramento Quebrado" onClose={close} className="penalty !border-blood [&_h2]:!text-[#ff6b6b] [&_h2]:uppercase">
       <p className="flex items-start gap-3"><TriangleAlert className="mt-0.5 shrink-0 text-blood" /><span>
         {p.mandatory.length > 0 ? `Você não cumpriu as missões obrigatórias de ${shortDate(p.date)}.` : `Você passou ${p.missedDays} ${p.missedDays === 1 ? 'dia' : 'dias'} sem abrir o Sistema.`}{' '}
         {p.streakLost > 0 ? `Seu streak de ${p.streakLost} ${p.streakLost === 1 ? 'dia' : 'dias'} foi perdido.` : 'Seu streak continua em zero.'}
@@ -179,7 +181,7 @@ function Cinema() {
   useEffect(() => { if (b) ref.current?.showPopover?.(); }, [b]);
   if (!b) return null;
   return (
-    <div key={b.id} ref={ref} popover="manual" role="status" className={`cinema ${b.kind === 'level' ? 'cinema-system' : 'cinema-souls'}`}>
+    <div key={b.id} ref={ref} popover="manual" role="status" className={`cinema ${b.kind === 'level' ? 'cinema-system' : 'cinema-epic'}`}>
       <div className="cinema-band">
         <p className="cinema-title">{b.title}</p>
         <p className="mt-2 text-lg font-medium">{b.text}</p>

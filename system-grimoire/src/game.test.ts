@@ -26,7 +26,7 @@ const s = getState;
 describe('progresso', () => {
   it('segue a fórmula e os títulos', () => {
     expect(xpToNext(4)).toBe(600);
-    expect([1, 4, 5, 9, 10, 19, 20].map(titleFor)).toEqual(['Desperto', 'Desperto', 'Caçador de Rotinas', 'Caçador de Rotinas', 'Guardião do Grimório', 'Guardião do Grimório', 'Lorde das Cinzas']);
+    expect([1, 4, 5, 9, 10, 19, 20].map(titleFor)).toEqual(['Desperto', 'Desperto', 'Caçador de Rotinas', 'Caçador de Rotinas', 'Guardião do Grimório', 'Guardião do Grimório', 'Mestre das Brasas']);
   });
   it('revoke desfaz grant mesmo atravessando vários níveis', () => {
     const st = seed();
@@ -173,7 +173,7 @@ it('Boss e Level Up na mesma ação viram faixas em sequência', () => {
     const t = currentBanner()?.title;
     if (t && seen.at(-1) !== t) seen.push(t);
   }
-  expect(seen).toEqual(expect.arrayContaining(['INIMIGO ABATIDO', '[ LEVEL UP! ]']));
+  expect(seen).toEqual(expect.arrayContaining(['BOSS DERROTADO', '[ LEVEL UP! ]']));
   expect(currentBanner()).toBeNull();
 });
 

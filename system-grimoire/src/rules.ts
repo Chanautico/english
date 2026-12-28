@@ -10,7 +10,7 @@ export const attrXpToNext = (level: number) => level * 100;
 export const levelUpGold = (newLevel: number) => newLevel * 25;
 
 export const titleFor = (level: number) =>
-  level >= 20 ? 'Lorde das Cinzas' : level >= 10 ? 'Guardião do Grimório' : level >= 5 ? 'Caçador de Rotinas' : 'Desperto';
+  level >= 20 ? 'Mestre das Brasas' : level >= 10 ? 'Guardião do Grimório' : level >= 5 ? 'Caçador de Rotinas' : 'Desperto';
 
 export const QUEST_REWARD: Record<Difficulty, { xp: number; gold: number }> = {
   facil: { xp: 15, gold: 8 },

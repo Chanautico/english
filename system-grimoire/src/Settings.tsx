@@ -1,4 +1,4 @@
-import { Compass, Copy, Download, Sword, Undo2, Upload } from 'lucide-react';
+import { Compass, Copy, Download, MessageSquare, Sword, Undo2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { renamePlayer, replayTutorial, setResetHour, setWaterGoal, syncDay } from './actions';
 import { AccountSettings } from './Cloud';
@@ -29,7 +29,7 @@ async function download() {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-export function Settings({ s, onClose, onNewJourney }: { s: State; onClose: () => void; onNewJourney: () => void }) {
+export function Settings({ s, onClose, onNewJourney, onFeedback }: { s: State; onClose: () => void; onNewJourney: () => void; onFeedback: () => void }) {
   const [text, setText] = useState('');
   const [name, setName] = useState(s.player.name);
   const [water, setWater] = useState(String(s.alchemy.water.goal));
@@ -78,7 +78,8 @@ export function Settings({ s, onClose, onNewJourney }: { s: State; onClose: () =
       <h3 className="mt-7 mb-2 text-base">Instalar no celular</h3>
       <InstallGuide />
 
-      <h3 className="mt-7 text-base">Tutorial</h3>
+      <h3 className="mt-7 text-base">Ajuda</h3>
+      <button className="btn btn-rim mt-2 w-full" onClick={() => { onClose(); onFeedback(); }}><MessageSquare size={17} />Enviar feedback</button>
       <button className="btn btn-line mt-2 w-full" onClick={() => { onClose(); tell(replayTutorial()); }}><Compass size={17} />Rever o tutorial</button>
 
       <h3 className="mt-7 text-base">Backup</h3>
@@ -118,6 +119,7 @@ export function Settings({ s, onClose, onNewJourney }: { s: State; onClose: () =
         <button className="btn btn-line" onClick={() => { onClose(); ask({ title: 'Carregar exemplos?', text: 'Todos os seus dados serão trocados pelos dados de demonstração.', confirm: 'Carregar', run: () => { swapState(seed()); toast('Exemplos carregados'); } }); }}>Carregar dados de exemplo</button>
         {previous && <button className="btn btn-line" onClick={() => { onClose(); ask({ title: 'Desfazer a última troca?', text: `Volta ao estado de antes do último reset ou importação: ${previous.player.name}, nível ${previous.player.level}. O que há agora fica guardado no lugar dele.`, confirm: 'Voltar', run: () => { swapState(previous); syncDay(); toast('Estado anterior restaurado', 'good'); } }); }}><Undo2 size={17} />Desfazer último reset ou importação</button>}
       </div>
+      <p className="mt-6 flex justify-center gap-5 border-t border-line pt-3 text-sm"><a className="py-2 text-soft underline hover:text-ink" href="./termos.html">Termos de Uso</a><a className="py-2 text-soft underline hover:text-ink" href="./privacidade.html">Privacidade</a></p>
     </Modal>
   );
 }
