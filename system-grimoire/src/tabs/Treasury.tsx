@@ -52,9 +52,9 @@ export function Treasury({ s }: { s: State }) {
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
-      <section className="card lg:col-span-2">
+      <section className="card card-gold lg:col-span-2">
         <div className="grid gap-5 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] sm:items-end">
-          <div><h1 className="text-lg">Saldo Atual</h1><p className={`mt-1 text-4xl font-semibold ${balance(s) < 0 ? 'text-[#ff8a8a]' : ''}`}>{money(balance(s))}</p></div>
+          <div><h1 className="text-lg">Saldo Atual</h1><p className={`mt-1 font-hud text-4xl font-bold ${balance(s) < 0 ? 'text-[#ff8a8a]' : ''}`}>{money(balance(s))}</p></div>
           <div className="grid grid-cols-2 gap-5 sm:contents">
             <div><p className="flex items-center gap-1 text-sm text-soft"><ArrowDownLeft size={16} className="text-gain" />Entradas no mês</p><p className="mt-1 text-xl font-semibold text-gain sm:text-2xl">{money(totals.entrada)}</p></div>
             <div><p className="flex items-center gap-1 text-sm text-soft"><ArrowUpRight size={16} className="text-blood" />Saídas no mês</p><p className="mt-1 text-xl font-semibold text-[#ff8a8a] sm:text-2xl">{money(totals.saida)}</p></div>
@@ -105,27 +105,27 @@ export function Treasury({ s }: { s: State }) {
         </ul>
       </Section>
 
-      <Section className="lg:col-span-2" title="Cofres de Metas" note="Aportar sai do saldo e dá XP de Fortuna: 1 XP a cada R$ 10, de 5 a 100 por aporte." action={<AddBtn onClick={() => setVault('new')}>Cofre</AddBtn>}>
+      <Section className="lg:col-span-2" tone="gold" title="Cofres de Metas" note="Aportar sai do saldo e dá XP de Fortuna: 1 XP a cada R$ 10, de 5 a 100 por aporte." action={<AddBtn onClick={() => setVault('new')}>Cofre</AddBtn>}>
         {vaults.length === 0 && <Empty>Crie um cofre para o seu próximo objetivo.</Empty>}
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {vaults.map((x) => {
             const saved = vaultSaved(s, x);
             const full = saved >= x.target;
             return (
-              <article key={x.id} className="flex flex-col rounded-md border border-line bg-void p-4">
+              <article key={x.id} className="flex flex-col inner p-4">
                 <div className="flex items-center gap-2"><VaultIcon size={20} className="shrink-0 text-gold" /><h3 className="min-w-0 flex-1 text-base break-words">{x.name}</h3><RowActions name={x.name} onEdit={() => setVault(x)}
                   onDelete={() => ask({ title: 'Excluir cofre?', text: `Os movimentos de "${x.name}" são apagados e os aportes voltam ao saldo.`, confirm: 'Excluir', run: () => tell(deleteVault(x.id)) })} /></div>
                 <p className="mt-1 text-2xl font-semibold">{money(saved)}</p>
                 <p className="mb-3 text-sm text-soft">de {money(x.target)} ({Math.floor((saved / x.target) * 100)}%)</p>
                 <Bar value={saved} max={x.target} tone={full ? 'gain' : 'gold'} label={`Progresso de ${x.name}`} />
-                <div className="mt-4 flex gap-2"><button className="btn btn-gold flex-1" onClick={() => setMove({ v: x, sign: 1 })}>Aportar</button><button className="btn btn-line" disabled={saved <= 0} onClick={() => setMove({ v: x, sign: -1 })}>Resgatar</button></div>
+                <div className="mt-4 flex gap-2"><button className="btn btn-rim flex-1" onClick={() => setMove({ v: x, sign: 1 })}>Aportar</button><button className="btn btn-line" disabled={saved <= 0} onClick={() => setMove({ v: x, sign: -1 })}>Resgatar</button></div>
               </article>
             );
           })}
         </div>
       </Section>
 
-      <Section className="lg:col-span-2" title="Loja de Recompensas" action={<AddBtn onClick={() => setReward('new')}>Prêmio</AddBtn>}
+      <Section className="lg:col-span-2" tone="gold" title="Loja de Recompensas" action={<AddBtn onClick={() => setReward('new')}>Prêmio</AddBtn>}
         note={<span className="flex items-center gap-1.5"><Coins size={16} className="text-gold" />Você tem <b className="text-gold">{num(s.player.gold)}</b> de Ouro</span>}>
         {rewards.length === 0 && <Empty>Cadastre algo que você queira merecer.</Empty>}
         <ul className="grid gap-x-8 lg:grid-cols-2">
@@ -135,7 +135,7 @@ export function Treasury({ s }: { s: State }) {
               <li key={x.id} className="flex flex-wrap items-center gap-x-1 border-b border-line py-2">
                 <div className="min-w-40 flex-1"><p className="font-medium break-words">{x.name}</p><p className="text-sm text-soft">{missing > 0 ? `Faltam ${num(missing)} de Ouro` : 'Disponível'}</p></div>
                 <span className="ml-auto flex items-center"><RowActions name={x.name} onEdit={() => setReward(x)} onDelete={() => ask({ title: 'Excluir prêmio?', text: `"${x.name}" sai da loja. O histórico continua.`, confirm: 'Excluir', run: () => tell(deleteReward(x.id)) })} />
-                  <button className="btn btn-gold min-w-24 !px-3" aria-label={`Comprar ${x.name} por ${x.cost} de Ouro`} disabled={missing > 0}
+                  <button className="btn btn-rim min-w-24 !px-3" aria-label={`Comprar ${x.name} por ${x.cost} de Ouro`} disabled={missing > 0}
                     onClick={() => ask({ title: 'Comprar prêmio?', text: `"${x.name}" custa ${num(x.cost)} de Ouro. Sobram ${num(-missing)}.`, confirm: 'Comprar', run: () => tell(buyReward(x.id)) })}><Coins size={16} />{num(x.cost)}</button></span>
               </li>
             );

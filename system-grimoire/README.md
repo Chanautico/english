@@ -29,5 +29,6 @@ npm run build    # gera dist/index.html, um arquivo único pronto para hospedar
 - Desmarcar devolve exatamente o que foi pago. Se o Ouro já foi gasto, o Sistema recusa.
 - O dia vira às 04:00 (configurável). Sem check-in até lá, o dia é encerrado sozinho.
 - Obrigatória pendente, ou dia inteiro sem abrir o app, zera o streak e abre a Zona de Penalidade.
+- A árvore da aba Status acende conforme o XP do nível atual.
 - Aportes saem do saldo, mas não contam como gasto. Só dinheiro novo no cofre dá XP.
 - Valores em dinheiro são guardados em centavos.

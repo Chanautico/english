@@ -39,9 +39,9 @@ export function Quests({ s }: { s: State }) {
         ))}
       </Section>
 
-      <Section title="Bosses" note="Seus grandes sonhos. Cada etapa concluída tira HP." action={<AddBtn onClick={() => setBoss('new')}>Boss</AddBtn>}>
+      <Section tone="gold" title="Bosses" note="Seus grandes sonhos. Cada etapa concluída tira HP." action={<AddBtn onClick={() => setBoss('new')}>Boss</AddBtn>}>
         {bosses.length === 0 && <Empty>Nenhum Boss à vista. Qual é o seu próximo grande sonho?</Empty>}
-        <div className="space-y-3">
+        <div className="space-y-5">
           {bosses.map(({ b, hp, max }, i) => <BossCard key={b.id} startOpen={i === 0} b={b} hp={hp} max={max} onEdit={() => setBoss(b)} />)}
         </div>
       </Section>
@@ -67,10 +67,10 @@ function BossCard({ b, hp, max, startOpen, onEdit }: { startOpen: boolean; b: Bo
   const [open, setOpen] = useState(startOpen);
   const done = b.steps.filter((x) => x.paid).length;
   return (
-    <article className={`rounded-md border bg-void p-4 ${dead ? 'border-gain/50' : 'border-line'}`}>
+    <article className={`border-b border-gold/30 pb-4 last:border-0 last:pb-0`}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <h3 className={`text-lg leading-snug ${dead ? '!text-soft' : ''}`}>{b.name}</h3>
+          <h3 className={`text-xl leading-snug ${dead ? '!text-soft' : ''}`}>{b.name}</h3>
           <p className="mt-0.5 text-sm text-soft">{b.category}, dá XP de {ATTR_META[b.attr].name}</p>
         </div>
         <RowActions name={b.name} onEdit={onEdit}
@@ -81,7 +81,7 @@ function BossCard({ b, hp, max, startOpen, onEdit }: { startOpen: boolean; b: Bo
       ) : (
         <div className="mt-3">
           <div className="mb-1.5 flex justify-between text-sm"><span className="font-semibold text-[#ff8a8a]">HP</span><span>{num(hp)} / {num(max)}</span></div>
-          <Bar value={hp} max={max} tone="blood" label={`HP de ${b.name}`} thick />
+          <div className="flex items-center"><i className="size-2.5 shrink-0 rotate-45 bg-gold" /><div className="-mx-1 min-w-0 flex-1 border-y border-gold/70"><Bar value={hp} max={max} tone="blood" label={`HP de ${b.name}`} thick /></div><i className="size-2.5 shrink-0 rotate-45 bg-gold" /></div>
         </div>
       )}
       {b.description && <p className="mt-3 break-words">{b.description}</p>}

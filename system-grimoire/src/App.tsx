@@ -4,6 +4,7 @@ import { dismissPenalty, syncDay } from './actions';
 import { num, shortDate } from './format';
 import { titleFor, xpToNext } from './rules';
 import type { State } from './schema';
+import { Backdrop } from './Scene';
 import { Settings } from './Settings';
 import { tell, useGame, useLevelUp, useToasts, type ToastKind } from './store';
 import { Alchemy } from './tabs/Alchemy';
@@ -46,10 +47,11 @@ export function App() {
   ));
 
   return (
-    <div className="lg:grid lg:min-h-dvh lg:grid-cols-[15.5rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-card p-4 lg:flex">
+    <div className="relative isolate lg:grid lg:min-h-dvh lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+      <Backdrop />
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-gold/30 bg-[#0c0d14] p-4 lg:flex">
         <p className="px-3 pt-2 font-title text-xl leading-tight text-gold">SYSTEM //<br />GRIMOIRE</p>
-        <nav aria-label="Principal" className="mt-8 space-y-1">{nav('flex min-h-12 items-center gap-3 rounded-md px-3 font-semibold transition-colors aria-[current=page]:bg-raised')}</nav>
+        <nav aria-label="Principal" className="mt-8 space-y-1">{nav('flex min-h-12 items-center gap-3 px-3 font-semibold transition-colors aria-[current=page]:bg-gold/10 aria-[current=page]:shadow-[inset_0_0_0_1px_rgb(212_175_55/0.45)]')}</nav>
         <div className="mt-auto border-t border-line px-3 pt-4">
           <p className="truncate font-semibold">{s.player.name}</p>
           <p className="mb-3 text-sm text-soft">{titleFor(s.player.level)}</p>
@@ -59,7 +61,7 @@ export function App() {
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 border-b border-line bg-card pt-[env(safe-area-inset-top)] lg:hidden">
+        <header className="sticky top-0 z-20 border-b border-gold/30 bg-[#0c0d14] pt-[env(safe-area-inset-top)] lg:hidden">
           <div className="flex items-center gap-2 pr-1 pl-4"><div className="min-w-0 flex-1 py-2"><Hud s={s} /></div><IconBtn label="Configurações" onClick={() => setSettings(true)}><Gear size={20} /></IconBtn></div>
         </header>
         <main className="mx-auto max-w-6xl px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:px-8 lg:py-8">
@@ -70,8 +72,8 @@ export function App() {
         </main>
       </div>
 
-      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {nav('flex min-h-15 flex-col items-center justify-center gap-1 text-[13px] font-semibold')}
+      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-gold/40 bg-[#0c0d14] pb-[env(safe-area-inset-bottom)] lg:hidden">
+        {nav('flex min-h-15 flex-col items-center justify-center gap-1 text-[13px] font-semibold transition-colors aria-[current=page]:bg-[linear-gradient(rgb(212_175_55/0.2),transparent)]')}
       </nav>
 
       {settings && <Settings s={s} onClose={() => setSettings(false)} />}
@@ -120,7 +122,7 @@ function Toasts() {
   const list = useToasts();
   return (
     <div role="status" className="pointer-events-none fixed inset-x-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex flex-col items-center gap-2 lg:right-6 lg:bottom-6 lg:left-auto lg:items-end">
-      {list.map((t) => <p key={t.id} className={`toast max-w-full rounded-md border bg-raised px-4 py-2.5 text-sm font-semibold shadow-lg shadow-black/50 ${TONE[t.kind]}`}>{t.text}</p>)}
+      {list.map((t) => <p key={t.id} className={`toast max-w-full rounded-xs font-hud border bg-raised px-4 py-2.5 text-sm font-semibold shadow-lg shadow-black/50 ${TONE[t.kind]}`}>{t.text}</p>)}
     </div>
   );
 }

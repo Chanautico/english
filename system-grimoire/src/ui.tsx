@@ -11,10 +11,10 @@ export function Bar({ value, max, tone = 'system', label, thick }: {
   value: number; max: number; tone?: 'system' | 'blood' | 'gold' | 'gain'; label: string; thick?: boolean;
 }) {
   const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
-  const color = { system: 'bg-system', blood: 'bg-blood', gold: 'bg-gold', gain: 'bg-gain' }[tone];
+  const color = { system: 'bg-system text-system/60', blood: 'bg-blood text-blood/50', gold: 'bg-gold text-gold/50', gain: 'bg-gain text-gain/50' }[tone];
   return (
     <div role="progressbar" aria-label={label} aria-valuenow={Math.max(0, value)} aria-valuemin={0} aria-valuemax={max}
-      className={`w-full overflow-hidden rounded-sm bg-void ring-1 ring-line ${thick ? 'h-3' : 'h-2'}`}>
+      className={`w-full overflow-hidden bg-black/60 ring-1 ring-line ${thick ? 'h-3' : 'h-1.5'}`}>
       <div className={`bar-fill h-full ${color}`} style={{ width: `${pct}%` }} />
     </div>
   );
@@ -43,7 +43,7 @@ export function CheckRow({ done, onToggle, title, detail, actions, tone = 'gain'
 export function IconBtn({ label, onClick, children, disabled }: { label: string; onClick: () => void; children: ReactNode; disabled?: boolean }) {
   return (
     <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled}
-      className="grid size-11 shrink-0 place-items-center rounded-md text-soft transition-colors hover:bg-raised hover:text-ink disabled:opacity-40">
+      className="grid size-11 shrink-0 place-items-center rounded-xs text-soft transition-colors hover:bg-raised hover:text-ink disabled:opacity-40">
       {children}
     </button>
   );
@@ -57,14 +57,14 @@ export function RowActions({ name, onEdit, onDelete }: { name: string; onEdit?: 
   );
 }
 
-export function Section({ title, note, action, children, className = '' }: {
-  title: string; note?: ReactNode; action?: ReactNode; children: ReactNode; className?: string;
+export function Section({ title, note, action, children, tone, className = '' }: {
+  title: string; tone?: 'gold'; note?: ReactNode; action?: ReactNode; children: ReactNode; className?: string;
 }) {
   return (
-    <section className={`card ${className}`}>
-      <div className="mb-3 flex items-start justify-between gap-3">
+    <section className={`card ${tone ? 'card-gold' : ''} ${className}`}>
+      <div className="head">
         <div className="min-w-0">
-          <h2 className="text-lg leading-tight">{title}</h2>
+          <h2 className="hud-title">{title}</h2>
           {note && <p className="mt-1 text-sm text-soft">{note}</p>}
         </div>
         {action}
@@ -82,7 +82,7 @@ export function Tabs<T extends string>({ value, options, onChange, label }: {
   value: T; options: [T, string][]; onChange: (v: T) => void; label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex rounded-md border border-line bg-void p-1">
+    <div role="group" aria-label={label} className="flex rounded-xs border border-line bg-void p-1">
       {options.map(([v, text]) => (
         <button key={v} aria-pressed={v === value} onClick={() => onChange(v)}
           className={`min-h-10 flex-1 rounded px-3 text-sm font-semibold transition-colors ${v === value ? 'bg-raised text-ink' : 'text-soft hover:text-ink'}`}>
@@ -111,7 +111,7 @@ export function Modal({ title, onClose, children, className = '' }: {
   }, []);
   return (
     <dialog ref={ref} aria-labelledby={titleId} onCancel={(e) => { e.preventDefault(); onClose(); }}
-      className={`sheet overflow-y-auto overscroll-contain rounded-lg border border-line bg-card text-ink ${className}`}>
+      className={`sheet overflow-y-auto overscroll-contain rounded-xs border border-gold/50 bg-card text-ink ${className}`}>
       <div className="flex items-center justify-between gap-2 pt-3 pr-2 pl-5">
         <h2 id={titleId} className="text-xl leading-tight">{title}</h2>
         <IconBtn label="Fechar" onClick={onClose}><X size={20} /></IconBtn>
@@ -228,7 +228,7 @@ export function StepsEditor({ steps, onChange }: { steps: BossStep[]; onChange: 
       <legend className="mb-2 text-sm font-medium text-soft">Etapas (cada uma tira HP do Boss)</legend>
       <ul className="space-y-2">
         {steps.map((s, i) => (
-          <li key={s.id} className="flex flex-wrap items-center gap-2 rounded-md border border-line p-2">
+          <li key={s.id} className="flex flex-wrap items-center gap-2 rounded-xs border border-line p-2">
             <input aria-label={`Nome da etapa ${i + 1}`} className="field !w-auto min-w-0 flex-1 basis-full" value={s.name} maxLength={160}
               placeholder={`Etapa ${i + 1}`} onChange={(e) => patch(s.id, { name: e.target.value })} />
             <select aria-label={`Dificuldade da etapa ${i + 1}`} className="field !w-auto flex-1" value={s.difficulty} disabled={!!s.paid}

@@ -2,15 +2,18 @@
 @import '@fontsource/barlow/latin-400.css';
 @import '@fontsource/barlow/latin-500.css';
 @import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/chakra-petch/latin-600.css';
+@import '@fontsource/chakra-petch/latin-700.css';
 @import 'tailwindcss';
 
 @theme {
   --font-sans: 'Barlow', system-ui, sans-serif;
   --font-title: 'Cinzel', 'Times New Roman', serif;
+  --font-hud: 'Chakra Petch', 'Barlow', sans-serif;
   --color-void: #0a0a0f;
   --color-card: #12121a;
   --color-raised: #1b1b26;
-  --color-line: #272735;
+  --color-line: #2b3442;
   --color-ink: #ecebe4;
   --color-soft: #a5a4b2;
   --color-system: #00d4ff;
@@ -21,8 +24,8 @@
 
 @layer base {
   :root { color-scheme: dark; }
-  html { background: var(--color-void); -webkit-text-size-adjust: 100%; }
-  body { @apply m-0 min-h-dvh bg-void font-sans text-base text-ink antialiased; overflow-x: clip; }
+  html { background: #0a0a0f; -webkit-text-size-adjust: 100%; }
+  body { @apply m-0 min-h-dvh font-sans text-base text-ink antialiased; overflow-x: clip; }
   h1, h2, h3 { @apply font-title text-gold; text-wrap: balance; }
   button, select, label, summary { cursor: pointer; }
   button { touch-action: manipulation; }
@@ -33,26 +36,56 @@
 }
 
 @layer components {
-  .card { @apply rounded-lg border border-line bg-card p-4 sm:p-5; }
-  .field { @apply min-h-11 w-full rounded-md border border-line bg-void px-3 py-2 text-base text-ink placeholder:text-soft/70; }
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 py-2 font-semibold transition-colors disabled:opacity-45; }
-  .btn-gold { @apply border-gold bg-gold text-void hover:bg-[#e3c353]; }
+  /* Janela do Sistema: vidro escuro, fio azul e cantoneiras */
+  .card {
+    --edge: var(--color-system);
+    @apply relative p-4 sm:p-5;
+    border: 1px solid color-mix(in srgb, var(--edge) 32%, transparent);
+    background:
+      linear-gradient(var(--edge), var(--edge)) top left / 22px 2px, linear-gradient(var(--edge), var(--edge)) top left / 2px 22px,
+      linear-gradient(var(--edge), var(--edge)) top right / 22px 2px, linear-gradient(var(--edge), var(--edge)) top right / 2px 22px,
+      linear-gradient(var(--edge), var(--edge)) bottom left / 22px 2px, linear-gradient(var(--edge), var(--edge)) bottom left / 2px 22px,
+      linear-gradient(var(--edge), var(--edge)) bottom right / 22px 2px, linear-gradient(var(--edge), var(--edge)) bottom right / 2px 22px,
+      linear-gradient(180deg, color-mix(in srgb, var(--edge) 13%, #0c1018f2), #0c0e15f2 9rem);
+    background-repeat: no-repeat;
+    box-shadow: 0 0 26px color-mix(in srgb, var(--edge) 13%, transparent), 0 14px 34px rgb(0 0 0 / 0.45);
+  }
+  .card-gold { --edge: var(--color-gold); }
+  .card > .head { @apply -mx-4 -mt-4 mb-4 flex items-center justify-between gap-3 px-4 py-3 sm:-mx-5 sm:-mt-5 sm:px-5; border-bottom: 1px solid color-mix(in srgb, var(--edge) 28%, transparent); }
+  .hud-title { @apply font-hud text-xl leading-tight font-bold text-[#d9f8ff]; text-shadow: 0 0 14px rgb(0 212 255 / 0.75); }
+  .card-gold .hud-title { @apply font-title font-semibold text-gold; text-shadow: 0 0 18px rgb(212 175 55 / 0.45); }
+  .inner { @apply rounded-xs border border-line bg-void/70; }
+  .field { @apply min-h-11 w-full rounded-xs border border-line bg-void px-3 py-2 text-base text-ink placeholder:text-soft/70; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xs border px-4 py-2 font-semibold transition-colors disabled:opacity-45; }
+  .btn-gold { @apply border-[#f1d77c] text-[#17120a]; background: linear-gradient(#ecd074, #c39a2b); box-shadow: inset 0 0 0 2px rgb(23 18 10 / 0.16); }
+  .btn-gold:hover:not(:disabled) { background: linear-gradient(#f6de8f, #d1a936); }
+  .btn-rim { @apply border-gold/70 bg-gold/10 text-[#f0d68a] hover:bg-gold/20; }
   .btn-line { @apply border-line bg-raised text-ink hover:border-soft/60; }
   .btn-red { @apply border-blood/60 bg-blood/15 text-[#ff8a8a] hover:bg-blood/25; }
+  .btn-grace { @apply font-title text-lg; box-shadow: inset 0 0 0 2px rgb(23 18 10 / 0.16), 0 0 28px rgb(212 175 55 / 0.4); }
+  .orn { height: 1px; background: linear-gradient(90deg, transparent, var(--color-gold), transparent); }
+}
+
+/* Página de pergaminho: troca as cores do tema só dentro dela */
+.parchment {
+  color-scheme: light;
+  --color-ink: #2b1d0e; --color-soft: #654f33; --color-line: #b59c68; --color-raised: #e9dab0; --color-gold: #6b4508; --color-void: #f0e4c2;
+  background: radial-gradient(120% 90% at 50% 40%, #e9dab0 55%, #c5ab72) !important;
+  border-color: #8a6b34 !important;
+  box-shadow: 0 0 60px rgb(212 175 55 / 0.35);
 }
 
 /* Sheet no celular, janela centralizada no desktop */
 .sheet { width: min(100%, 34rem); max-width: 100%; max-height: 90dvh; }
 @media (max-width: 639px) {
-  .sheet { margin: auto 0 0; width: 100%; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .sheet { margin: auto 0 0; width: 100%; border-radius: 0; padding-bottom: env(safe-area-inset-bottom); }
 }
 .sheet[open] { animation: rise 0.22s ease-out; }
 .penalty { box-shadow: 0 0 0 1px #ef4444, 0 0 60px rgb(239 68 68 / 0.35); background: #17070b; }
 
-.bar-fill { transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.bar-fill { box-shadow: 0 0 12px currentColor; transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .toast { animation: rise 0.25s ease-out; }
 .levelup { animation: levelup 2.8s ease-out both; }
-.leaf-fill, .ring-fill { transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes levelup {
   0% { opacity: 0; transform: scale(0.85); }
@@ -62,4 +95,10 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .levelup { animation: none; }
+}
+
+/* A cena se dissolve no fundo da página */
+.hero {
+  mask-image: linear-gradient(transparent, #000 12%, #000 87%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect;
 }

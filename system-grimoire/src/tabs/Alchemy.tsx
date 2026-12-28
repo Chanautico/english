@@ -50,7 +50,7 @@ export function Alchemy({ s }: { s: State }) {
       })}
 
       <Section title="Hidratação" note={`Bater a meta vale +${WATER_REWARD.xp} XP e +${WATER_REWARD.gold} Ouro.`} action={<IconBtn label="Configurar meta de água" onClick={() => setGoal(true)}><Settings2 size={19} /></IconBtn>}>
-        <p className="flex items-baseline gap-2"><Droplets size={22} className="self-center text-system" /><span className="text-3xl font-semibold">{num(water.ml)}</span><span className="text-soft">de {num(water.goal)} ml</span></p>
+        <p className="flex items-baseline gap-2"><Droplets size={22} className="self-center text-system" /><span className="font-hud text-4xl font-bold">{num(water.ml)}</span><span className="text-soft">de {num(water.goal)} ml</span></p>
         <div className="my-4"><Bar value={water.ml} max={water.goal} label="Água do dia" thick /></div>
         <p className="mb-3 text-sm text-soft">{water.ml >= water.goal ? 'Meta do dia batida.' : `Faltam ${num(water.goal - water.ml)} ml.`}</p>
         <div className="grid grid-cols-3 gap-2">
@@ -75,7 +75,7 @@ export function Alchemy({ s }: { s: State }) {
         </ul>
       </Section>
 
-      <Section className="lg:col-span-2" title="Grimório de Compras" note={`Pendente: ${money(pendingCost)} estimados`} action={<AddBtn onClick={() => setBuy('new')}>Item</AddBtn>}>
+      <Section className="lg:col-span-2" tone="gold" title="Grimório de Compras" note={`Pendente: ${money(pendingCost)} estimados`} action={<AddBtn onClick={() => setBuy('new')}>Item</AddBtn>}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Tabs label="Filtrar compras" value={filter} onChange={setFilter} options={[['pendentes', 'Pendentes'], ['comprados', 'Comprados']]} />
           <label className="flex min-h-11 items-center gap-3 text-sm">
