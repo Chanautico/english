@@ -9,7 +9,8 @@ import { Backdrop } from './Scene';
 import { NewJourney } from './NewJourney';
 import { Settings } from './Settings';
 import { tell, useGame, useBanner, useFloats, useToasts, type ToastKind } from './store';
-import { flush, pull, syncView } from './sync';
+import { flush, pull, syncView, useSync } from './sync';
+import { Tour } from './Tour';
 import { Alchemy } from './tabs/Alchemy';
 import { Quests } from './tabs/Quests';
 import { Status } from './tabs/Status';
@@ -57,6 +58,18 @@ export function App({ fresh }: { fresh: boolean }) {
     };
   }, []);
 
+  // O tutorial espera a tela ficar livre: sem janelas abertas nem faixa passando.
+  const banner = useBanner();
+  const { conflict } = useSync();
+  const busy = settings || creating || !!s.penalty || !!banner || !!conflict;
+  const [touring, setTouring] = useState(false);
+  useEffect(() => {
+    if (s.settings.tutorialDone) return setTouring(false);
+    if (busy) return;
+    const t = setTimeout(() => setTouring(true), 1200);
+    return () => clearTimeout(t);
+  }, [busy, s.settings.tutorialDone]);
+
   const go = (id: string) => { location.hash = id; };
   const nav = (cls: string) => TABS.map(({ id, label, icon: Icon }) => (
     <a key={id} href={`#${id}`} aria-current={tab === id ? 'page' : undefined} className={`${cls} ${tab === id ? 'text-gold' : 'text-soft hover:text-ink'}`}><Icon size={21} />{label}</a>
@@ -103,6 +116,7 @@ export function App({ fresh }: { fresh: boolean }) {
       <Toasts />
       <Floats />
       <Cinema />
+      {touring && !busy && <Tour name={s.player.name} />}
     </div>
   );
 }

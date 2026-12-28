@@ -39,7 +39,7 @@ export function Status({ s, go, onNewJourney }: { s: State; go: (tab: string) =>
           </div>
         </div>
 
-        <section className="card mx-4 flex flex-col sm:mx-0" aria-labelledby="status-title">
+        <section data-tour="status" className="card mx-4 flex flex-col sm:mx-0" aria-labelledby="status-title">
           <h2 id="status-title" className="hud-title mx-auto border border-system/60 bg-system/10 px-8 py-1.5 text-2xl">STATUS</h2>
           <div className="mt-4 flex items-end gap-4">
             <p className="shrink-0 text-center leading-none"><span className="block font-hud text-6xl font-bold text-[#d9f8ff] [text-shadow:0_0_24px_rgb(0_212_255/0.8)]">{p.level}</span><span className="mt-1 block text-sm text-soft">Nível</span></p>
@@ -67,7 +67,7 @@ export function Status({ s, go, onNewJourney }: { s: State; go: (tab: string) =>
               );
             })}
           </ul>
-          <button className="btn btn-gold btn-grace mt-auto w-full" disabled={!ready} onClick={() => setOpen('grace')}><FlameIcon size={26} /><span className="leading-tight"><span className="block">Descansar na Fogueira</span><span className="block text-sm">(Sítio de Graça)</span></span></button>
+          <button data-tour="fogueira" className="btn btn-gold btn-grace mt-auto w-full" disabled={!ready} onClick={() => setOpen('grace')}><FlameIcon size={26} /><span className="leading-tight"><span className="block">Descansar na Fogueira</span><span className="block text-sm">(Sítio de Graça)</span></span></button>
           <p className="mt-2 text-center text-sm text-soft">{ready ? 'Check-in noturno: encerra o dia e renova as missões' : `Dia encerrado. As missões já são de ${longDate(s.day)}.`}</p>
         </section>
       </div>

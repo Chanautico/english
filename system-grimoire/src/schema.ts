@@ -164,7 +164,7 @@ const penalty = z.object({
  * Aumente ao mudar o formato. Um aparelho com o app antigo vê o número maior na nuvem
  * e para de sincronizar, em vez de regravar os dados sem os campos novos.
  */
-export const SCHEMA_REV = 1;
+export const SCHEMA_REV = 2;
 
 export const stateSchema = z.object({
   version: z.literal(1),
@@ -223,6 +223,8 @@ export const stateSchema = z.object({
     shoppingToTreasury: z.boolean(),
     /** Dados de demonstração em uso: a tela de Status convida a começar de verdade */
     demo: z.boolean().default(false),
+    /** Tour inicial já visto (ou pulado) */
+    tutorialDone: z.boolean().default(false),
   }),
 });
 

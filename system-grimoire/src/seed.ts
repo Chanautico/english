@@ -198,7 +198,7 @@ export function seed(): State {
     journal: sampleJournal(),
     penalty: null,
     rest: null,
-    settings: { resetHour: 4, shoppingToTreasury: true, demo: true },
+    settings: { resetHour: 4, shoppingToTreasury: true, demo: true, tutorialDone: false },
   };
 }
 

@@ -87,7 +87,7 @@ export function Treasury({ s }: { s: State }) {
       </section>
 
       <div className="space-y-4">
-      <Section title="Registro Rápido">
+      <Section tour="tesouraria" title="Registro Rápido">
         <form onSubmit={(e) => {
           e.preventDefault();
           const err = !form.description.trim() || !form.category.trim() ? 'Preencha descrição e categoria.' : submitTx(null, kind, form);

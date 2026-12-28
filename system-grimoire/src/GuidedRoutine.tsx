@@ -19,7 +19,7 @@ export function GuidedRoutine({ s, onProducts }: { s: State; onProducts: (catego
   const old = coveredByGuide(s.alchemy.routine);
 
   return (
-    <Section className="lg:col-span-2" title="Rotina Guiada de Skincare" note="Siga a linha, um passo por vez. A ordem já está certa."
+    <Section tour="alquimia" className="lg:col-span-2" title="Rotina Guiada de Skincare" note="Siga a linha, um passo por vez. A ordem já está certa."
       action={profile && <button className="btn btn-line shrink-0 !px-3 text-sm" aria-expanded={adjusting} onClick={() => setAdjusting(!adjusting)}><SlidersHorizontal size={17} />Ajustar</button>}>
       {(adjusting || !profile) && (
         <div className="page-in mb-5">

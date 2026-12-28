@@ -71,11 +71,11 @@ export function RowActions({ name, onEdit, onDelete }: { name: string; onEdit?: 
   );
 }
 
-export function Section({ title, note, action, children, tone, className = '' }: {
-  title: string; tone?: 'gold'; note?: ReactNode; action?: ReactNode; children: ReactNode; className?: string;
+export function Section({ title, note, action, children, tone, tour, className = '' }: {
+  title: string; tone?: 'gold'; /** Alvo do tutorial */ tour?: string; note?: ReactNode; action?: ReactNode; children: ReactNode; className?: string;
 }) {
   return (
-    <section className={`card ${tone ? 'card-gold' : ''} ${className}`}>
+    <section data-tour={tour} className={`card ${tone ? 'card-gold' : ''} ${className}`}>
       <div className="head">
         <div className="min-w-0">
           <h2 className="hud-title">{title}</h2>

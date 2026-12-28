@@ -55,7 +55,7 @@ export function Quests({ s }: { s: State }) {
     )}
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <div className="space-y-4">
-      <Section title="Missões Diárias" note={`${done} de ${active.length} concluídas. ${s.rest ? 'Em descanso, nada quebra o streak.' : 'Falhar em uma obrigatória zera o streak.'}`} action={<AddBtn onClick={() => setQuest({ id: null })}>Missão</AddBtn>}>
+      <Section tour="missoes" title="Missões Diárias" note={`${done} de ${active.length} concluídas. ${s.rest ? 'Em descanso, nada quebra o streak.' : 'Falhar em uma obrigatória zera o streak.'}`} action={<AddBtn onClick={() => setQuest({ id: null })}>Missão</AddBtn>}>
         <Bar value={done} max={active.length} label="Missões concluídas" />
         {active.length === 0 && <Empty>{paused.length ? 'Todas as missões estão pausadas. O streak fica congelado.' : 'Nenhuma missão. Crie a primeira.'}</Empty>}
         {groups.map(([title, list]) => list.length > 0 && (
@@ -87,7 +87,7 @@ export function Quests({ s }: { s: State }) {
       <Heatmap s={s} />
       </div>
 
-      <Section tone="gold" title="Bosses" note="Seus grandes sonhos. Cada etapa concluída tira HP." action={<AddBtn onClick={() => setBoss('new')}>Boss</AddBtn>}>
+      <Section tour="bosses" tone="gold" title="Bosses" note="Seus grandes sonhos. Cada etapa concluída tira HP." action={<AddBtn onClick={() => setBoss('new')}>Boss</AddBtn>}>
         {bosses.length === 0 && <Empty>Nenhum Boss à vista. Qual é o seu próximo grande sonho?</Empty>}
         <div className="space-y-4">
           {bosses.map(({ b, hp, max }, i) => <BossCard key={b.id} s={s} startOpen={i === 0} b={b} hp={hp} max={max} onEdit={() => setBoss(b)} />)}

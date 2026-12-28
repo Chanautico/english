@@ -51,9 +51,13 @@ Como a sincronização funciona: o `localStorage` é salvo na hora e a nuvem 1,5
 - Fechar todos os passos visíveis de um turno paga o bônus de Ouro uma vez por dia (`TURN_BONUS` em `src/rules.ts`).
 - Produtos do carrinho: `src/catalog.ts`. Os preços são estimativas de dezembro de 2026; atualize à mão quando precisar.
 
+## Tutorial e instalação
+
+O tour (`src/Tour.tsx`) aparece uma vez por conta e pode ser revisto nas Configurações. Cada parada aponta para um `data-tour` na tela. `src/install.ts` detecta o navegador para mostrar só o caminho de instalação que existe nele.
+
 ## Mudar o formato dos dados
 
-Todo campo novo em `src/schema.ts` entra com `.default()`. O teste com `src/fixtures/save-v1-original.json`, um save real da primeira versão, garante que dados antigos continuam abrindo.
+Todo campo novo em `src/schema.ts` entra com `.default()`. O teste com `src/fixtures/save-v1-original.json`, um save real da primeira versão, garante que dados antigos continuam abrindo. Aumente também `SCHEMA_REV`, para um aparelho com a versão antiga aberta não regravar a nuvem sem os campos novos.
 
 ## Regras que vale conhecer
 

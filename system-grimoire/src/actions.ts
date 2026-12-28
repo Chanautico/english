@@ -134,6 +134,8 @@ export const endRest = () =>
     s.rest = null;
     fx.toasts.push({ kind: 'good', text: 'Bem-vindo de volta. O streak volta a valer hoje' });
   });
+export const finishTutorial = () => update((s) => void (s.settings.tutorialDone = true));
+export const replayTutorial = () => update((s) => void (s.settings.tutorialDone = false));
 export const endDemo = () => update((s) => void (s.settings.demo = false));
 export const dismissPenalty = () => update((s) => void (s.penalty = null));
 

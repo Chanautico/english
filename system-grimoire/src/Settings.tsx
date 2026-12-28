@@ -1,7 +1,8 @@
-import { Copy, Download, Sword, Undo2, Upload } from 'lucide-react';
+import { Compass, Copy, Download, Sword, Undo2, Upload } from 'lucide-react';
 import { useState } from 'react';
-import { renamePlayer, setResetHour, setWaterGoal, syncDay } from './actions';
+import { renamePlayer, replayTutorial, setResetHour, setWaterGoal, syncDay } from './actions';
 import { AccountSettings } from './Cloud';
+import { InstallGuide } from './Install';
 import { today } from './format';
 import type { State } from './schema';
 import { freshStart, seed } from './seed';
@@ -73,6 +74,12 @@ export function Settings({ s, onClose, onNewJourney }: { s: State; onClose: () =
         <button className="btn btn-line mt-2 w-full" disabled={name.trim() === s.player.name && water === String(s.alchemy.water.goal)}>Salvar perfil</button>
         {profile && <p role="status" className={`mt-2 ${profile.ok ? 'text-gain' : 'text-[#ff8a8a]'}`}>{profile.text}</p>}
       </form>
+
+      <h3 className="mt-7 mb-2 text-base">Instalar no celular</h3>
+      <InstallGuide />
+
+      <h3 className="mt-7 text-base">Tutorial</h3>
+      <button className="btn btn-line mt-2 w-full" onClick={() => { onClose(); tell(replayTutorial()); }}><Compass size={17} />Rever o tutorial</button>
 
       <h3 className="mt-7 text-base">Backup</h3>
       <p className="mt-1 text-sm text-soft">Um arquivo com todo o seu progresso, para guardar ou levar a outro lugar. No Modo Local, exporte de vez em quando.</p>
