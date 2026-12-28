@@ -10,7 +10,11 @@ export const DIFFS = ['facil', 'media', 'dificil'] as const;
 export const PRIORITIES = ['alta', 'media', 'baixa'] as const;
 export const PERIODS = ['manha', 'tarde', 'noite'] as const;
 export const CARE_KINDS = ['Skincare', 'Suplemento', 'Treino', 'Higiene', 'Hábito'] as const;
-export const SHOP_CATEGORIES = ['Skincare', 'Suplemento', 'Mercado', 'Equipamento'] as const;
+export const SHOP_CATEGORIES = [
+  'Limpeza', 'Hidratação', 'Protetor Solar', 'Tratamento', 'Cabelo/Barba', 'Suplemento', 'Mercado', 'Equipamento', 'Skincare',
+] as const;
+export const CARE_PROFILES = ['masculino', 'feminino'] as const;
+export const SKIN_TYPES = ['oleosa', 'mista', 'seca'] as const;
 
 const id = z.string().min(1);
 const count = z.number().int().min(0);
@@ -60,10 +64,13 @@ const shoppingItem = z.object({
   name: z.string(),
   category: z.enum(SHOP_CATEGORIES),
   priority: z.enum(PRIORITIES),
-  /** centavos */
+  /** centavos, por unidade */
   cost: count,
+  qty: z.number().int().min(1).max(99).default(1),
+  link: z.string().default(''),
   bought: z.boolean(),
-  /** Saída lançada na Tesouraria ao comprar */
+  boughtAt: date.nullable().default(null),
+  /** Saída lançada na Tesouraria ao comprar. Itens da mesma compra dividem a mesma saída */
   txId: z.string().nullable(),
 });
 
@@ -155,6 +162,14 @@ export const stateSchema = z.object({
       .object({ kcalGoal: count.nullable(), proteinGoal: count.nullable(), recent: z.array(food) })
       .default({ kcalGoal: null, proteinGoal: null, recent: [] }),
     shopping: z.array(shoppingItem),
+    care: z
+      .object({
+        profile: z.enum(CARE_PROFILES).nullable(),
+        skin: z.enum(SKIN_TYPES).nullable(),
+        /** Vídeo favorito de cada passo; chave "perfil-passo" */
+        videos: z.record(z.string(), z.object({ id: z.string().regex(/^[\w-]{11}$/), title: z.string() })),
+      })
+      .default({ profile: null, skin: null, videos: {} }),
   }),
   treasury: z.object({
     transactions: z.array(transaction),
@@ -200,6 +215,8 @@ export type CareKind = RoutineItem['kind'];
 export type Period = RoutineItem['period'];
 export type Purchase = z.infer<typeof purchase>;
 export type JournalEntry = z.infer<typeof journalEntry>;
+export type CareProfile = (typeof CARE_PROFILES)[number];
+export type SkinType = (typeof SKIN_TYPES)[number];
 export type ShoppingItem = z.infer<typeof shoppingItem>;
 export type Transaction = z.infer<typeof transaction>;
 export type Vault = z.infer<typeof vault>;

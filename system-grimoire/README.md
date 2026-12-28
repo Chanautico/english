@@ -30,6 +30,11 @@ npm run build    # gera dist/index.html, um arquivo único pronto para hospedar
 - No iPhone, abra o site no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Ele abre em tela cheia e funciona sem internet.
 - Os dados ficam presos ao endereço do site. Para trazer o progresso de outro lugar, exporte o backup lá e importe aqui.
 
+## Academia e catálogo
+
+- Textos, buscas e ordem dos passos de skincare: `src/skincare.ts`. Os vídeos favoritos são salvos por perfil e passo.
+- Produtos do carrinho: `src/catalog.ts`. Os preços são estimativas de dezembro de 2026; atualize à mão quando precisar.
+
 ## Mudar o formato dos dados
 
 Todo campo novo em `src/schema.ts` entra com `.default()`. O teste com `src/fixtures/save-v1-original.json`, um save real da primeira versão, garante que dados antigos continuam abrindo.

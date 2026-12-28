@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as act from './actions';
+import { CATALOG, mercadoLivre, safeUrl, searchCatalog, suits } from './catalog';
 import { parseMoney } from './format';
 import { attrXpUntil, balance, bossHp, calendar, gameToday, grant, nutrition, penaltyRisk, revoke, rewardStatus, titleFor, vaultSaved, xpToNext } from './rules';
 import original from './fixtures/save-v1-original.json';
 import { parseState, stateSchema } from './schema';
 import { blankSlate, freshStart, seed } from './seed';
+import { guide, youtubeId, youtubeSearch } from './skincare';
 import { currentBanner, exportJson, getState, parseBackup, replaceState } from './store';
 
 beforeEach(() => {
@@ -127,11 +129,11 @@ describe('tesouraria', () => {
   it('compra de saúde lança e remove a saída', () => {
     const bal = balance(s());
     const i = s().alchemy.shopping[0];
-    act.buyShopping(i.id, 5000, true);
+    act.checkout([i.id], 5000, true);
     expect(balance(s())).toBe(bal - 5000);
     act.unbuyShopping(i.id);
     expect(balance(s())).toBe(bal);
-    act.buyShopping(i.id, 5000, false);
+    act.checkout([i.id], 5000, false);
     expect(balance(s())).toBe(bal);
   });
   it('interpreta valores em reais', () => {
@@ -257,4 +259,60 @@ it('reset de exemplos deixa tudo vazio e válido', () => {
   expect(stateSchema.safeParse(b).success).toBe(true);
   expect(b.player).toMatchObject({ level: 1, xp: 0, gold: 0, streak: 0 });
   expect([b.quests, b.bosses, b.alchemy.routine, b.alchemy.shopping, b.treasury.vaults, b.treasury.rewards, b.treasury.transactions, b.journal].flat()).toEqual([]);
+});
+
+describe('carrinho', () => {
+  const cart = () => s().alchemy.shopping.filter((x) => !x.bought);
+  it('a lista antiga vira carrinho com quantidade 1', () => {
+    const r = parseState(structuredClone(original)).data!;
+    expect(r.alchemy.shopping).toHaveLength(original.alchemy.shopping.length);
+    expect(r.alchemy.shopping[0]).toMatchObject({ name: 'Protetor solar facial FPS 50', qty: 1, link: '', category: 'Skincare' });
+    expect(r.alchemy.care).toEqual({ profile: null, skin: null, videos: {} });
+  });
+  it('adicionar de novo soma quantidade', () => {
+    const { name, category, price } = CATALOG[0];
+    act.addToCart({ name, category, cost: price });
+    act.addToCart({ name, category, cost: price });
+    expect(cart().filter((x) => x.name === name)).toMatchObject([{ qty: 2 }]);
+  });
+  it('compra conjunta lança uma saída e cada devolução desconta a sua parte', () => {
+    const bal = balance(s());
+    const [a, b] = cart();
+    act.setQty(a.id, 2);
+    const total = a.cost * 2 + b.cost + 1500; // frete
+    act.checkout([a.id, b.id], total, true);
+    expect(balance(s())).toBe(bal - total);
+    act.unbuyShopping(a.id);
+    expect(balance(s())).toBe(bal - b.cost - 1500);
+    act.unbuyShopping(b.id);
+    expect(balance(s())).toBe(bal);
+  });
+  it('busca ignora acento e ordem, e o filtro respeita perfil e pele', () => {
+    expect(searchCatalog('hialuronico serum', null).map((x) => x.name)).toContain("L'Oréal Paris Revitalift Hialurônico Sérum 30 ml");
+    expect(searchCatalog('xyz inexistente', null)).toEqual([]);
+    const mine = CATALOG.filter((x) => suits(x, 'feminino', 'seca'));
+    expect(mine.some((x) => x.profile === 'masculino' || (x.skin.length > 0 && !x.skin.includes('seca')))).toBe(false);
+    expect(new Set(CATALOG.map((x) => x.name)).size).toBe(CATALOG.length);
+  });
+  it('só aceita links http e monta buscas válidas', () => {
+    expect(safeUrl('javascript:alert(1)')).toBeNull();
+    expect(safeUrl('amazon.com.br/dp/1')).toBe('https://amazon.com.br/dp/1');
+    expect(mercadoLivre('Creme A/B 50%')).toBe('https://lista.mercadolivre.com.br/Creme-A-B-50%25');
+  });
+});
+
+describe('academia', () => {
+  it('reconhece os formatos de link do YouTube', () => {
+    const id = 'aB3_-xYz901';
+    for (const u of [id, `https://www.youtube.com/watch?v=${id}&t=10s`, `youtu.be/${id}?si=x`, `https://m.youtube.com/shorts/${id}`, `https://youtube.com/embed/${id}`]) expect(youtubeId(u)).toBe(id);
+    for (const u of ['https://vimeo.com/123', 'https://youtube.com/@canal', `https://evil.com/watch?v=${id}`, '']) expect(youtubeId(u)).toBeNull();
+  });
+  it('cada passo tem busca e leva a produtos do catálogo', () => {
+    for (const p of ['masculino', 'feminino'] as const) for (const skin of [null, 'oleosa', 'mista', 'seca'] as const) {
+      const steps = guide(p, skin);
+      expect(steps.map((x) => x.id)).toEqual(['limpeza', 'tratamento', 'hidratacao', 'protecao', 'noite']);
+      for (const st of steps) expect(searchCatalog(st.products.query, st.products.category).filter((x) => suits(x, p, skin)).length).toBeGreaterThan(0);
+    }
+    expect(youtubeSearch('skincare masculino passo')).toBe('https://www.youtube.com/results?search_query=skincare+masculino+passo');
+  });
 });

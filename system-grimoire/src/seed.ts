@@ -1,6 +1,6 @@
 import { addDays, addMonths, today, uid } from './format';
 import { gameToday, QUEST_REWARD, ROUTINE_REWARD, MEAL_REWARD, STEP_REWARD } from './rules';
-import type { Attr, Boss, CareKind, Difficulty, JournalEntry, Period, Quest, State, Transaction } from './schema';
+import type { Attr, Boss, CareKind, Difficulty, JournalEntry, Period, Quest, ShoppingItem, State, Transaction } from './schema';
 
 const quest = (name: string, attr: Attr, difficulty: Difficulty, mandatory: boolean, done = false): Quest => ({
   id: uid(), name, attr, difficulty, mandatory, spellId: null, paused: false,
@@ -64,9 +64,9 @@ export function seed(): State {
     id: uid(), name, period, kind, paid: done ? { ...ROUTINE_REWARD } : null,
   });
   const buy = (
-    name: string, category: 'Skincare' | 'Suplemento' | 'Mercado' | 'Equipamento',
+    name: string, category: ShoppingItem['category'],
     priority: 'alta' | 'media' | 'baixa', reais: number, bought = false,
-  ) => ({ id: uid(), name, category, priority, cost: Math.round(reais * 100), bought, txId: null });
+  ) => ({ id: uid(), name, category, priority, cost: Math.round(reais * 100), qty: 1, link: '', bought, boughtAt: bought ? addDays(now, -12) : null, txId: null });
 
   const game = uid();
 
@@ -138,15 +138,15 @@ export function seed(): State {
         { id: uid(), name: 'Lanche', note: 'Iogurte natural com banana e aveia', paid: null, foods: [] },
         { id: uid(), name: 'Jantar', note: '', paid: null, foods: [] },
       ],
+      care: { profile: null, skin: null, videos: {} },
       nutrition: { kcalGoal: 2200, proteinGoal: 130, recent: [] },
       shopping: [
-        buy('Protetor solar facial FPS 50', 'Skincare', 'alta', 69.9),
-        buy('Creatina monohidratada 300 g', 'Suplemento', 'alta', 89.9),
-        buy('Sérum de vitamina C 10%', 'Skincare', 'media', 74.5),
-        buy('Whey protein 900 g', 'Suplemento', 'media', 139.9),
+        buy('Isdin Fusion Water 5 Stars FPS 60 50 ml', 'Protetor Solar', 'alta', 99.9),
+        buy('Max Titanium Creatina 300 g', 'Suplemento', 'alta', 79.9),
+        buy('Principia Vitamina C-10 Sérum', 'Tratamento', 'media', 59),
         buy('Ovos, aveia e frango da semana', 'Mercado', 'alta', 96.4),
         buy('Par de halteres de 10 kg', 'Equipamento', 'baixa', 219),
-        buy('Gel de limpeza facial', 'Skincare', 'media', 42.9, true),
+        buy('Principia GL-01 Gel de Limpeza 500 g', 'Limpeza', 'media', 69, true),
       ],
     },
     treasury: {
@@ -200,7 +200,7 @@ export function freshStart(s: State): State {
   for (const m of n.alchemy.meals) Object.assign(m, { paid: null, note: '', foods: [] });
   n.alchemy.nutrition.recent = [];
   Object.assign(n.alchemy.water, { ml: 0, paid: null });
-  for (const i of n.alchemy.shopping) Object.assign(i, { bought: false, txId: null });
+  for (const i of n.alchemy.shopping) Object.assign(i, { bought: false, boughtAt: null, txId: null });
   n.treasury.transactions = [];
   n.treasury.purchases = [];
   for (const v of n.treasury.vaults) Object.assign(v, { initial: 0, peak: 0, spoils: null });
@@ -210,7 +210,7 @@ export function freshStart(s: State): State {
   return n;
 }
 
-/** Tira também tudo que veio de exemplo. Ficam só o nome, a meta de água e os ajustes. */
+/** Tira também tudo que veio de exemplo. Ficam só o nome, a meta de água, a Academia (perfil e vídeos) e os ajustes. */
 export function blankSlate(s: State): State {
   const n = freshStart(s);
   Object.assign(n.alchemy.nutrition, { kcalGoal: null, proteinGoal: null });

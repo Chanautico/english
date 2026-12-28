@@ -1,10 +1,11 @@
+import { safeUrl } from './catalog';
 import { addDays, daysBetween, money, today, uid } from './format';
 import {
   activeQuests, balance, bossHp, BOSS_SPOILS, depositXp, GameError, gameToday, GRACE_FAILED, graceReward, grant, levelUpGold,
   MEAL_REWARD, QUEST_REWARD, restCovers, revoke, rewardStatus, ROUTINE_REWARD, SPELLS, STEP_REWARD, titleFor, VAULT_SPOILS, vaultSaved, WATER_REWARD, type Spell,
 } from './rules';
 import { ATTR_META } from './meta';
-import type { Attr, Boss, Food, Quest, Reward, RoutineItem, ShoppingItem, ShopReward, State, Transaction, Vault } from './schema';
+import type { Attr, Boss, CareProfile, Food, Quest, Reward, RoutineItem, ShoppingItem, ShopReward, SkinType, State, Transaction, Vault } from './schema';
 import { getState, update, type Fx } from './store';
 
 /** Todas as ações do jogador. Cada uma devolve uma mensagem de erro ou null. */
@@ -236,34 +237,80 @@ export const removeFood = (mealId: string, foodId: string) =>
     m.foods = without(m.foods, foodId);
   });
 
-export const saveShopping = (id: string | null, d: Pick<ShoppingItem, 'name' | 'category' | 'priority' | 'cost'>) =>
-  update((s) => {
+/* ---------- Academia e carrinho ---------- */
+export const setCareProfile = (profile: CareProfile) => update((s) => void (s.alchemy.care.profile = profile));
+export const setSkinType = (skin: SkinType | null) => update((s) => void (s.alchemy.care.skin = skin));
+export const saveVideo = (key: string, video: { id: string; title: string } | null) =>
+  update((s, fx) => {
+    if (video) s.alchemy.care.videos[key] = video;
+    else delete s.alchemy.care.videos[key];
+    fx.toasts.push({ kind: 'good', text: video ? 'Vídeo salvo na sua biblioteca' : 'Vídeo removido' });
+  });
+
+export const saveShopping = (id: string | null, d: Pick<ShoppingItem, 'name' | 'category' | 'priority' | 'cost' | 'qty' | 'link'>) =>
+  update((s, fx) => {
     if (id) Object.assign(find(s.alchemy.shopping, id), d);
-    else s.alchemy.shopping.unshift({ id: uid(), ...d, bought: false, txId: null });
+    else {
+      s.alchemy.shopping.unshift({ id: uid(), ...d, bought: false, boughtAt: null, txId: null });
+      fx.toasts.push({ kind: 'good', text: `${d.name} no carrinho` });
+    }
+  });
+/** Se o produto já está no carrinho, soma uma unidade. */
+export const addToCart = (d: Pick<ShoppingItem, 'name' | 'category' | 'cost'> & Partial<Pick<ShoppingItem, 'link' | 'priority'>>) =>
+  update((s) => {
+    const same = s.alchemy.shopping.find((x) => !x.bought && x.name === d.name);
+    if (same) same.qty = Math.min(99, same.qty + 1);
+    else {
+      s.alchemy.shopping.unshift({
+        id: uid(), name: d.name, category: d.category, cost: d.cost, link: d.link ?? '', priority: d.priority ?? 'media',
+        qty: 1, bought: false, boughtAt: null, txId: null,
+      });
+    }
+  });
+export const setQty = (id: string, qty: number) =>
+  update((s) => void (find(s.alchemy.shopping, id).qty = Math.min(99, Math.max(1, qty))));
+export const setLink = (id: string, raw: string) =>
+  update((s) => {
+    const link = raw.trim() ? safeUrl(raw) : '';
+    if (link === null) throw new GameError('Link inválido.');
+    find(s.alchemy.shopping, id).link = link;
   });
 export const deleteShopping = (id: string) => update((s) => void (s.alchemy.shopping = without(s.alchemy.shopping, id)));
-/** Marca como comprado pelo valor pago e, se pedido, lança a saída. A escolha vira o padrão da próxima compra. */
-export const buyShopping = (id: string, cost: number, toTreasury: boolean) =>
+
+/** Fecha a compra dos itens escolhidos e, se pedido, lança uma única saída com o total pago. */
+export const checkout = (ids: string[], total: number, toTreasury: boolean) =>
   update((s, fx) => {
-    const i = find(s.alchemy.shopping, id);
-    if (i.bought) throw new GameError('Este item já foi comprado.');
-    Object.assign(i, { bought: true, cost });
+    const items = ids.map((id) => find(s.alchemy.shopping, id));
+    if (!items.length) throw new GameError('Marque pelo menos um item.');
+    if (items.some((i) => i.bought)) throw new GameError('Um desses itens já foi comprado.');
     s.settings.shoppingToTreasury = toTreasury;
-    if (toTreasury && cost > 0) {
-      i.txId = uid();
+    const txId = toTreasury && total > 0 ? uid() : null;
+    for (const i of items) Object.assign(i, { bought: true, boughtAt: today(), txId });
+    const [first] = items;
+    // Com um item só, o valor pago vira o preço dele no histórico.
+    if (items.length === 1) first.cost = Math.round(total / first.qty);
+    if (txId) {
       s.treasury.transactions.push({
-        id: i.txId, type: 'saida', description: i.name, amount: cost,
-        category: i.category === 'Mercado' ? 'Alimentação' : 'Saúde', date: today(), vaultId: null, paid: null, peakGain: 0,
+        id: txId, type: 'saida', amount: total, date: today(), vaultId: null, paid: null, peakGain: 0,
+        description: items.length === 1 ? first.name : `Carrinho de Alquimia (${items.length} itens)`,
+        category: items.every((i) => i.category === 'Mercado') ? 'Alimentação' : 'Saúde',
       });
-      fx.toasts.push({ kind: 'good', text: `Comprado. Saída de ${money(cost)} na Tesouraria` });
-    } else fx.toasts.push({ kind: 'good', text: 'Item comprado' });
+    }
+    const what = items.length === 1 ? 'Item adquirido' : `${items.length} itens adquiridos`;
+    fx.toasts.push({ kind: 'good', text: txId ? `${what}. Saída de ${money(total)} na Tesouraria` : what });
   });
+/** Devolve ao carrinho e desconta o item da saída; o último item leva a saída junto. */
 export const unbuyShopping = (id: string) =>
   update((s, fx) => {
     const i = find(s.alchemy.shopping, id);
-    if (i.txId) s.treasury.transactions = without(s.treasury.transactions, i.txId);
-    fx.toasts.push({ kind: 'plain', text: i.txId ? 'De volta à lista. A saída foi removida da Tesouraria' : 'De volta à lista' });
-    Object.assign(i, { bought: false, txId: null });
+    const t = s.treasury;
+    const tx = t.transactions.find((x) => x.id === i.txId);
+    if (tx) {
+      if (s.alchemy.shopping.some((x) => x.id !== id && x.txId === tx.id)) tx.amount = Math.max(0, tx.amount - i.cost * i.qty);
+      else t.transactions = without(t.transactions, tx.id);
+    }
+    fx.toasts.push({ kind: 'plain', text: tx ? 'De volta ao carrinho. A saída foi ajustada na Tesouraria' : 'De volta ao carrinho' });
+    Object.assign(i, { bought: false, boughtAt: null, txId: null });
   });
 
 /* ---------- Tesouraria ---------- */

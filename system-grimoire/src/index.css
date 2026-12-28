@@ -124,6 +124,13 @@ dialog::backdrop { animation: fade 0.2s ease-out; }
 .float { position: absolute; padding: 0 0.45rem; border-radius: 2px; background: rgb(8 10 16 / 0.85); font: 700 1.05rem var(--font-hud); white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 10px #000; animation: float 1.35s ease-out both; }
 @keyframes float { 0% { opacity: 0; transform: translateY(8px); } 15%, 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
 
+/* ---------- Carrinho e vídeos ---------- */
+.cart-in { animation: rise 0.25s ease-out; }
+.cart-total { animation: total 0.45s ease-out; }
+@keyframes total { from { color: var(--color-gold); transform: scale(1.08); } }
+.player { width: min(100%, 52rem); }
+input[type='search']::-webkit-search-cancel-button { display: none; }
+
 /* ---------- Bosses ---------- */
 .boss-bar { position: relative; margin-inline: 7px; padding: 2px; border: 1px solid #b8953a; background: #050507; box-shadow: 0 0 0 1px #000, 0 0 14px rgb(212 175 55 / 0.14); }
 .boss-bar::before, .boss-bar::after { content: ''; position: absolute; top: 50%; width: 11px; height: 11px; background: linear-gradient(135deg, #f6e3a0, #a37b1f); transform: translateY(-50%) rotate(45deg); }

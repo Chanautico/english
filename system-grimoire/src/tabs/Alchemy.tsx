@@ -1,14 +1,17 @@
-import { Droplets, Dumbbell, Leaf, Minus, Moon, Pill, Plus, Settings2, ShowerHead, Sparkles, Sun, Sunset, Undo2, X } from 'lucide-react';
+import { Droplets, Dumbbell, Leaf, Minus, Moon, Pill, Plus, Settings2, ShowerHead, Sparkles, Sun, Sunset, X } from 'lucide-react';
 import { useState } from 'react';
 import {
-  addWater, buyShopping, deleteRoutine, deleteShopping, logFood, removeFood, saveRoutine, saveShopping, setMealNote,
-  setNutritionGoals, setWaterGoal, toggleMeal, toggleRoutine, unbuyShopping,
+  addWater, deleteRoutine, logFood, removeFood, saveRoutine, setMealNote,
+  setNutritionGoals, setWaterGoal, toggleMeal, toggleRoutine,
 } from '../actions';
-import { money, moneyInput, num, parseMoney } from '../format';
+import { Academy } from '../Academy';
+import { Cart } from '../Cart';
+import type { Category } from '../catalog';
+import { num } from '../format';
 import { MEAL_REWARD, nutrition, ROUTINE_REWARD, WATER_REWARD } from '../rules';
-import { CARE_KINDS, PRIORITIES, SHOP_CATEGORIES, type CareKind, type Food, type Period, type RoutineItem, type ShoppingItem, type State } from '../schema';
+import { CARE_KINDS, type CareKind, type Food, type Period, type RoutineItem, type State } from '../schema';
 import { tell } from '../store';
-import { AddBtn, ask, Bar, CheckRow, Chip, Empty, FormModal, IconBtn, RowActions, Section, Tabs } from '../ui';
+import { AddBtn, ask, Bar, CheckRow, Empty, FormModal, IconBtn, RowActions, Section } from '../ui';
 
 const SUGGESTIONS: Record<string, string[]> = {
   Café: ['Ovos mexidos, pão integral e mamão', 'Iogurte natural, aveia e morangos', 'Tapioca com queijo branco e café sem açúcar', 'Panqueca de banana com aveia e ovo'],
@@ -18,7 +21,6 @@ const SUGGESTIONS: Record<string, string[]> = {
 };
 const PERIOD = [['manha', 'Manhã', Sun], ['tarde', 'Pós-Treino / Tarde', Sunset], ['noite', 'Noite', Moon]] as const;
 const KIND_ICON: Record<CareKind, typeof Sun> = { Skincare: Sparkles, Suplemento: Pill, Treino: Dumbbell, Higiene: ShowerHead, Hábito: Leaf };
-const CATEGORY: Record<ShoppingItem['category'], string> = { Skincare: 'Skincare', Suplemento: 'Suplementos', Mercado: 'Mercado/Dieta', Equipamento: 'Equipamentos' };
 /** Valores aproximados, só para agilizar o registro. */
 const COMMON: Food[] = [
   { name: 'Ovos cozidos (2 un.)', kcal: 155, protein: 13 },
@@ -32,28 +34,23 @@ const COMMON: Food[] = [
 ];
 const foodPreset = (f: Food) => ({ label: f.name, values: { name: f.name, kcal: f.kcal ? String(f.kcal) : '', protein: f.protein ? String(f.protein) : '' } });
 const foodText = (f: Food) => [f.kcal && `${num(f.kcal)} kcal`, f.protein && `${num(f.protein)} g de proteína`].filter(Boolean).join(', ');
-const PRIORITY = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
 
 export function Alchemy({ s }: { s: State }) {
-  const { routine, water, meals, shopping } = s.alchemy;
+  const { routine, water, meals } = s.alchemy;
   const [item, setItem] = useState<RoutineItem | { period: Period } | null>(null);
   const [log, setLog] = useState<string | null>(null);
   const [macros, setMacros] = useState(false);
-  const [paying, setPaying] = useState<ShoppingItem | null>(null);
-  const [category, setCategory] = useState<ShoppingItem['category'] | null>(null);
+  /** Busca pedida pela Academia; n novo recria o carrinho já filtrado */
+  const [seek, setSeek] = useState<{ category: Category | null; query: string; n: number }>({ category: null, query: '', n: 0 });
+  const showProducts = (category: Category, query: string) => {
+    setSeek((o) => ({ category, query, n: o.n + 1 }));
+    requestAnimationFrame(() => document.getElementById('carrinho-topo')?.scrollIntoView({ behavior: 'smooth' }));
+  };
   const [goal, setGoal] = useState(false);
-  const [buy, setBuy] = useState<ShoppingItem | 'new' | null>(null);
-  const [filter, setFilter] = useState<'pendentes' | 'comprados'>('pendentes');
   const editing = item && 'id' in item ? item : null;
-  const b = buy === 'new' ? null : buy;
-  const inCategory = shopping.filter((x) => !category || x.category === category);
-  const shown = inCategory
-    .filter((x) => x.bought === (filter === 'comprados'))
-    .sort((x, y) => PRIORITIES.indexOf(x.priority) - PRIORITIES.indexOf(y.priority));
   const eaten = nutrition(s);
   const { kcalGoal, proteinGoal, recent } = s.alchemy.nutrition;
   const meal = meals.find((m) => m.id === log);
-  const pendingCost = inCategory.reduce((t, x) => t + (x.bought ? 0 : x.cost), 0);
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
@@ -78,6 +75,8 @@ export function Alchemy({ s }: { s: State }) {
           );
         })}
       </div>
+
+      <Academy s={s} onProducts={showProducts} />
 
       <Section title="Hidratação" note={`Bater a meta vale +${WATER_REWARD.xp} XP e +${WATER_REWARD.gold} Ouro.`} action={<IconBtn label="Configurar meta de água" onClick={() => setGoal(true)}><Settings2 size={19} /></IconBtn>}>
         <p className="flex items-baseline gap-2"><Droplets size={22} className="self-center text-system" /><span className="font-hud text-4xl font-bold">{num(water.ml)}</span><span className="text-soft">de {num(water.goal)} ml</span></p>
@@ -127,27 +126,7 @@ export function Alchemy({ s }: { s: State }) {
         </ul>
       </Section>
 
-      <Section tone="gold" className="lg:col-span-2" title="Grimório de Compras" note="Sua lista de desejos de saúde" action={<AddBtn onClick={() => setBuy('new')}>Item</AddBtn>}>
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div><p className="text-sm text-soft">Total estimado que falta{category && ` em ${CATEGORY[category]}`}</p><p className="font-hud text-3xl font-bold">{money(pendingCost)}</p></div>
-          <div className="w-full sm:w-72"><Tabs label="Situação" value={filter} onChange={setFilter} options={[['pendentes', 'Faltam'], ['comprados', 'Comprados']]} /></div>
-        </div>
-        <div role="group" aria-label="Filtrar por categoria" className="mt-3 flex flex-wrap gap-2">
-          <Chip on={!category} onClick={() => setCategory(null)}>Todas</Chip>
-          {SHOP_CATEGORIES.map((c) => <Chip key={c} on={category === c} onClick={() => setCategory(c)}>{CATEGORY[c]}</Chip>)}
-        </div>
-        {shown.length === 0 && <Empty>{filter === 'pendentes' ? 'Nada para comprar aqui.' : 'Nenhuma compra feita aqui ainda.'}</Empty>}
-        <ul className="mt-2 grid gap-x-8 lg:grid-cols-2">
-          {shown.map((x) => (
-            <li key={x.id} className="flex flex-wrap items-center gap-x-1 border-b border-line py-2">
-              <div className="min-w-44 flex-1"><p className="font-medium break-words">{x.name}</p><p className="text-sm text-soft">{CATEGORY[x.category]}, prioridade {PRIORITY[x.priority].toLowerCase()}, <span className="text-ink">{money(x.cost)}</span>{x.txId && ', na Tesouraria'}</p></div>
-              <span className="ml-auto flex items-center"><RowActions name={x.name} onEdit={x.bought ? undefined : () => setBuy(x)} onDelete={() => ask({ title: 'Excluir item?', text: `"${x.name}" sai da lista. Uma saída já lançada continua na Tesouraria.`, confirm: 'Excluir', run: () => tell(deleteShopping(x.id)) })} />
-                {x.bought ? <button className="btn btn-line !px-3 text-sm" onClick={() => tell(unbuyShopping(x.id))}><Undo2 size={16} />Desfazer</button>
-                  : <button className="btn btn-rim !px-3" aria-label={`Comprei ${x.name}`} onClick={() => setPaying(x)}>Comprei</button>}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>
+      <Cart key={seek.n} s={s} start={seek} />
 
       {meal && <FormModal title={`O que comi: ${meal.name}`} submit="Registrar" onClose={() => setLog(null)} initial={{ name: '', kcal: '', protein: '' }}
         presets={[{ title: 'Recentes', items: recent.map(foodPreset) }, { title: 'Comuns (valores aproximados)', items: COMMON.filter((c) => !recent.some((x) => x.name === c.name)).map(foodPreset) }]}
@@ -163,16 +142,6 @@ export function Alchemy({ s }: { s: State }) {
           { key: 'protein', label: 'Proteína (g)', type: 'int', half: true, optional: true, hint: 'Vazio = sem meta' },
         ]}
         onSubmit={(v) => setNutritionGoals(Number(v.kcal) || null, Number(v.protein) || null)} />}
-      {paying && <FormModal title="Comprei!" submit="Confirmar compra" onClose={() => setPaying(null)}
-        initial={{ cost: moneyInput(paying.cost), tx: s.settings.shoppingToTreasury ? '1' : '' }}
-        fields={[
-          { key: 'cost', label: `Quanto custou ${paying.name}? (R$)`, type: 'money' },
-          { key: 'tx', label: 'Lançar como Saída na Tesouraria', type: 'check', hint: 'Desconta do seu saldo com a data de hoje.' },
-        ]}
-        onSubmit={(v) => {
-          const cost = parseMoney(v.cost);
-          return cost === null ? 'Valor inválido. Use algo como 89,90.' : buyShopping(paying.id, cost, v.tx === '1');
-        }} />}
       {item && <FormModal title={editing ? 'Editar cuidado' : 'Novo cuidado'} onClose={() => setItem(null)}
         initial={{ name: editing?.name ?? '', period: item.period, kind: editing?.kind ?? 'Skincare' }}
         fields={[{ key: 'name', label: 'Nome' }, { key: 'period', label: 'Período', type: 'select', half: true, options: PERIOD.map(([k, t]) => [k, t]) }, { key: 'kind', label: 'Tipo de cuidado', type: 'select', half: true, options: CARE_KINDS.map((k) => [k, k]) }]}
@@ -182,19 +151,6 @@ export function Alchemy({ s }: { s: State }) {
         onSubmit={(v) => {
           const n = Number(v.goal);
           return n < 250 || n > 10000 ? 'Escolha uma meta entre 250 e 10.000 ml.' : setWaterGoal(n);
-        }} />}
-      {buy && <FormModal title={b ? 'Editar item' : 'Novo item'} onClose={() => setBuy(null)}
-        initial={{ name: b?.name ?? '', category: b?.category ?? 'Skincare', priority: b?.priority ?? 'media', cost: b ? moneyInput(b.cost) : '' }}
-        fields={[
-          { key: 'name', label: 'Nome' },
-          { key: 'category', label: 'Categoria', type: 'select', half: true, options: SHOP_CATEGORIES.map((c) => [c, CATEGORY[c]]) },
-          { key: 'priority', label: 'Prioridade', type: 'select', half: true, options: PRIORITIES.map((p) => [p, PRIORITY[p]]) },
-          { key: 'cost', label: 'Custo estimado (R$)', type: 'money' },
-        ]}
-        onSubmit={(v) => {
-          const cost = parseMoney(v.cost);
-          if (cost === null) return 'Valor inválido. Use algo como 89,90.';
-          return saveShopping(b?.id ?? null, { name: v.name, category: v.category as ShoppingItem['category'], priority: v.priority as ShoppingItem['priority'], cost });
         }} />}
     </div>
   );
