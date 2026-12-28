@@ -1,9 +1,9 @@
-import { Copy, Download, RotateCcw, Undo2, Upload } from 'lucide-react';
+import { Copy, Download, Sword, Undo2, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { renamePlayer, setResetHour, setWaterGoal, syncDay } from './actions';
 import { today } from './format';
 import type { State } from './schema';
-import { blankSlate, freshStart, seed } from './seed';
+import { freshStart, seed } from './seed';
 import { exportJson, getState, parseBackup, previousState, swapState, tell, toast } from './store';
 import { ask, Modal } from './ui';
 
@@ -27,7 +27,7 @@ async function download() {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-export function Settings({ s, onClose }: { s: State; onClose: () => void }) {
+export function Settings({ s, onClose, onNewJourney }: { s: State; onClose: () => void; onNewJourney: () => void }) {
   const [text, setText] = useState('');
   const [name, setName] = useState(s.player.name);
   const [water, setWater] = useState(String(s.alchemy.water.goal));
@@ -101,9 +101,9 @@ export function Settings({ s, onClose }: { s: State; onClose: () => void }) {
 
       <h3 className="mt-7 text-base">Recomeçar</h3>
       <div className="mt-2 grid gap-2">
-        <button className="btn btn-red" onClick={() => { onClose(); ask({ title: 'Resetar exemplos?', text: 'Apaga todas as missões, Bosses, rotinas, compras, finanças, cofres, prêmios e histórico. Você começa no nível 1 com tudo vazio, mantendo só o nome, a meta de água, a virada do dia e os seus vídeos de skincare.', confirm: 'Apagar e começar do zero', run: () => { swapState(blankSlate(getState())); location.hash = 'status'; toast('Sua jornada começa agora', 'gold'); } }); }}><RotateCcw size={17} />Resetar Exemplos</button>
-        <p className="mb-2 text-sm text-soft">Limpa tudo para você começar no nível 1 com seus dados reais.</p>
-        <button className="btn btn-line" onClick={() => { onClose(); ask({ title: 'Zerar só o progresso?', text: 'Níveis, Ouro, finanças e histórico voltam a zero. Missões, Bosses, rotinas, cofres e prêmios continuam cadastrados.', confirm: 'Zerar progresso', run: () => { swapState(freshStart(getState())); toast('Progresso zerado', 'gold'); } }); }}>Zerar só o progresso</button>
+        <button className="btn btn-gold btn-grace !text-base" onClick={() => { onClose(); ask({ title: 'Iniciar sua jornada real?', text: 'Missões, Bosses, rotinas, compras, finanças, cofres, prêmios e histórico atuais serão apagados. Antes, você cria seu personagem; nada some até você terminar.', confirm: 'Criar personagem', run: onNewJourney }); }}><Sword size={19} className="shrink-0" />Iniciar Minha Jornada Real (Nível 1)</button>
+        <p className="mb-2 text-sm text-soft">Limpa os exemplos e começa com seu nome, seu foco e suas primeiras missões.</p>
+        <button className="btn btn-line" onClick={() => { onClose(); ask({ title: 'Zerar só o progresso?', text: 'Níveis, Ouro, finanças e histórico voltam a zero. Missões, Bosses, rotinas, contas fixas, cofres e prêmios continuam cadastrados.', confirm: 'Zerar progresso', run: () => { swapState(freshStart(getState())); toast('Progresso zerado', 'gold'); } }); }}>Zerar só o progresso</button>
         <button className="btn btn-line" onClick={() => { onClose(); ask({ title: 'Carregar exemplos?', text: 'Todos os seus dados serão trocados pelos dados de demonstração.', confirm: 'Carregar', run: () => { swapState(seed()); toast('Exemplos carregados'); } }); }}>Carregar dados de exemplo</button>
         {previous && <button className="btn btn-line" onClick={() => { onClose(); ask({ title: 'Desfazer a última troca?', text: `Volta ao estado de antes do último reset ou importação: ${previous.player.name}, nível ${previous.player.level}. O que há agora fica guardado no lugar dele.`, confirm: 'Voltar', run: () => { swapState(previous); syncDay(); toast('Estado anterior restaurado', 'good'); } }); }}><Undo2 size={17} />Desfazer último reset ou importação</button>}
       </div>

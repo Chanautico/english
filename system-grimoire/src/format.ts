@@ -36,4 +36,6 @@ export function addMonths(ym: string, n: number) {
   d.setMonth(d.getMonth() + n);
   return isoDate(d).slice(0, 7);
 }
+export const monthsBetween = (a: string, b: string) =>
+  (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7));
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);

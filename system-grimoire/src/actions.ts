@@ -5,7 +5,7 @@ import {
   MEAL_REWARD, QUEST_REWARD, restCovers, revoke, rewardStatus, ROUTINE_REWARD, SPELLS, STEP_REWARD, titleFor, TURN_BONUS, VAULT_SPOILS, vaultSaved, WATER_REWARD, type Spell,
 } from './rules';
 import { ATTR_META } from './meta';
-import type { Attr, Boss, CareProfile, Food, Quest, Reward, RoutineItem, ShoppingItem, ShopReward, SkinType, State, Transaction, Vault } from './schema';
+import type { Attr, Bill, Boss, CareProfile, DietFocus, Food, Quest, Reward, RoutineItem, ShoppingItem, ShopReward, SkinType, State, Transaction, Vault } from './schema';
 import { coveredByGuide, guide, TURNS, turnSteps, type Turn } from './skincare';
 import { getState, update, type Fx } from './store';
 
@@ -90,6 +90,7 @@ function closeDay(s: State, fx: Fx, opts: { note: string; auto: boolean; nextDay
     });
   }
   s.penalty = lost ? { date: s.day, mandatory: frozen ? [] : mandatory, optional: frozen ? [] : optional, streakLost, missedDays } : null;
+  for (const b of s.bosses) if (s.quests.some((q) => q.id === b.questId && q.paid)) b.habitDays++;
   for (const q of s.quests) q.paid = null;
   for (const r of s.alchemy.routine) r.paid = null;
   Object.assign(s.alchemy.care, { done: {}, bonus: { manha: null, noite: null } });
@@ -133,6 +134,7 @@ export const endRest = () =>
     s.rest = null;
     fx.toasts.push({ kind: 'good', text: 'Bem-vindo de volta. O streak volta a valer hoje' });
   });
+export const endDemo = () => update((s) => void (s.settings.demo = false));
 export const dismissPenalty = () => update((s) => void (s.penalty = null));
 
 /* ---------- Missões ---------- */
@@ -185,14 +187,36 @@ export const toggleStep = (bossId: string, stepId: string) =>
     toggle(s, fx, st, { attr: b.attr, xp, gold });
     settleBoss(s, fx, b);
   });
-export const saveBoss = (id: string | null, d: Pick<Boss, 'name' | 'category' | 'attr' | 'description' | 'steps'>) =>
+export const NEW_VAULT = 'novo';
+type BossData = Pick<Boss, 'name' | 'category' | 'attr' | 'description' | 'steps' | 'cost' | 'vaultId' | 'deadline' | 'questId'>;
+/** vaultId NEW_VAULT cria um cofre com o custo do sonho como meta. */
+export const saveBoss = (id: string | null, data: BossData) =>
   update((s, fx) => {
+    const d = { ...data };
     if (!d.steps.length) throw new GameError('Um Boss precisa de pelo menos uma etapa.');
+    if (d.cost !== null && d.cost <= 0) d.cost = null;
+    if (d.vaultId === NEW_VAULT) {
+      if (!d.cost) throw new GameError('Informe o custo estimado para criar o cofre.');
+      d.vaultId = openVault(s, d.name, d.cost);
+    }
     if (id) {
       const b = find(s.bosses, id);
+      if (b.questId !== d.questId) b.habitDays = 0;
       Object.assign(b, d);
       settleBoss(s, fx, b);
-    } else s.bosses.push({ id: uid(), ...d, spoils: null, defeatedAt: null });
+    } else s.bosses.push({ id: uid(), ...d, spoils: null, defeatedAt: null, habitDays: 0 });
+  });
+function openVault(s: State, name: string, target: number) {
+  const id = uid();
+  s.treasury.vaults.push({ id, name, target, initial: 0, peak: 0, spoils: null });
+  return id;
+}
+export const vaultForBoss = (id: string) =>
+  update((s, fx) => {
+    const b = find(s.bosses, id);
+    if (!b.cost) throw new GameError('Informe o custo estimado primeiro.');
+    b.vaultId = openVault(s, b.name, b.cost);
+    fx.toasts.push({ kind: 'gold', text: 'Cofre criado e vinculado ao Boss' });
   });
 export const deleteBoss = (id: string) => update((s) => void (s.bosses = without(s.bosses, id)));
 
@@ -225,6 +249,19 @@ export const setMealNote = (id: string, note: string) => update((s) => void (fin
 
 export const setNutritionGoals = (kcalGoal: number | null, proteinGoal: number | null) =>
   update((s) => void Object.assign(s.alchemy.nutrition, { kcalGoal, proteinGoal }));
+export const setDietFocus = (focus: DietFocus) => update((s) => void (s.alchemy.nutrition.focus = focus));
+/** Põe no carrinho só o que ainda não está lá. */
+export const addIngredients = (list: { name: string; cost: number }[]) =>
+  update((s, fx) => {
+    const cart = new Set(s.alchemy.shopping.filter((x) => !x.bought).map((x) => x.name));
+    const fresh = list.filter((x) => !cart.has(x.name));
+    for (const x of fresh) {
+      s.alchemy.shopping.unshift({ id: uid(), ...x, category: 'Mercado', priority: 'media', qty: 1, link: '', bought: false, boughtAt: null, txId: null });
+    }
+    const had = list.length - fresh.length;
+    const added = `${fresh.length} ${fresh.length === 1 ? 'ingrediente' : 'ingredientes'} no carrinho`;
+    fx.toasts.push({ kind: 'good', text: !fresh.length ? 'Tudo isso já está no carrinho' : had ? `${added}. ${had} já ${had === 1 ? 'estava' : 'estavam'} lá` : added });
+  });
 export const logFood = (mealId: string, food: Food) =>
   update((s, fx) => {
     const m = find(s.alchemy.meals, mealId);
@@ -371,6 +408,7 @@ export const deleteTransaction = (id: string) =>
     const x = find(t.transactions, id);
     t.transactions = without(t.transactions, id);
     for (const i of s.alchemy.shopping) if (i.txId === id) i.txId = null;
+    for (const b of t.bills) for (const ym of Object.keys(b.paid)) if (b.paid[ym] === id) delete b.paid[ym];
     const v = t.vaults.find((k) => k.id === x.vaultId);
     if (!v) return;
     const saved = vaultSaved(s, v);
@@ -407,6 +445,7 @@ export const deleteVault = (id: string) =>
   update((s) => {
     s.treasury.vaults = without(s.treasury.vaults, id);
     s.treasury.transactions = s.treasury.transactions.filter((x) => x.vaultId !== id);
+    for (const b of s.bosses) if (b.vaultId === id) b.vaultId = null;
   });
 
 export const moveVault = (id: string, cents: number) =>
@@ -424,6 +463,36 @@ export const moveVault = (id: string, cents: number) =>
     });
     if (!xp) fx.toasts.push({ kind: 'plain', text: cents > 0 ? 'Guardado. Só valores acima do seu recorde no cofre dão XP' : `Resgatado: ${money(-cents)} voltou ao saldo` });
     settleVault(s, fx, v);
+  });
+
+export const setBudget = (cents: number | null) =>
+  update((s, fx) => {
+    s.treasury.budget = cents;
+    fx.toasts.push({ kind: 'good', text: cents ? `Teto do mês: ${money(cents)}` : 'Teto removido' });
+  });
+export const saveBill = (id: string | null, d: Pick<Bill, 'name' | 'amount' | 'category' | 'dueDay'>) =>
+  update((s) => {
+    if (d.amount <= 0) throw new GameError('Informe um valor maior que zero.');
+    if (id) Object.assign(find(s.treasury.bills, id), d);
+    else s.treasury.bills.push({ id: uid(), ...d, paid: {} });
+  });
+export const deleteBill = (id: string) => update((s) => void (s.treasury.bills = without(s.treasury.bills, id)));
+/** Marca a conta como paga no mês atual lançando a saída; desmarcar remove a saída. */
+export const toggleBill = (id: string) =>
+  update((s, fx) => {
+    const b = find(s.treasury.bills, id);
+    const ym = today().slice(0, 7);
+    const t = s.treasury;
+    if (b.paid[ym]) {
+      t.transactions = without(t.transactions, b.paid[ym]);
+      delete b.paid[ym];
+      fx.toasts.push({ kind: 'plain', text: `${b.name}: pagamento desfeito` });
+      return;
+    }
+    const txId = uid();
+    b.paid[ym] = txId;
+    t.transactions.push({ id: txId, type: 'saida', description: b.name, amount: b.amount, category: b.category, date: today(), vaultId: null, paid: null, peakGain: 0 });
+    fx.toasts.push({ kind: 'good', text: `${b.name} paga. Saída de ${money(b.amount)}` });
   });
 
 export const saveReward = (id: string | null, d: Omit<ShopReward, 'id'>) => update((s) => upsert(s.treasury.rewards, id, d));

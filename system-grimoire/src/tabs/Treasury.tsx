@@ -1,13 +1,14 @@
-import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Coins, Undo2, Vault as VaultIcon } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Coins, Skull, Undo2, Vault as VaultIcon } from 'lucide-react';
 import { useState } from 'react';
 import {
   buyReward, deleteReward, deleteTransaction, deleteVault, moveVault, refundPurchase, saveReward, saveTransaction, saveVault,
 } from '../actions';
 import { addDays, addMonths, money, moneyInput, monthName, num, parseMoney, shortDate, today } from '../format';
+import { Bills, Budget } from '../Ledger';
 import { balance, monthTotals, rewardStatus, vaultSaved } from '../rules';
 import type { ShopReward, State, Transaction, Vault } from '../schema';
 import { tell } from '../store';
-import { AddBtn, ask, Bar, Empty, Fields, FormModal, IconBtn, RowActions, Section, Tabs, type Field, type Values } from '../ui';
+import { AddBtn, ask, Bar, Empty, Fields, FormModal, goTo, IconBtn, RowActions, Section, Tabs, type Field, type Values } from '../ui';
 
 const CATEGORIES = {
   entrada: ['Salário', 'Freelance', 'Investimentos', 'Reembolso', 'Presente', 'Outros'],
@@ -82,8 +83,10 @@ export function Treasury({ s }: { s: State }) {
             ] as const).map(([label, value, cls], i) => <div key={i}><p className="flex items-center gap-1 text-sm text-soft">{label}</p><p className={`mt-0.5 text-lg font-semibold sm:text-xl ${cls}`}>{money(value)}</p></div>)}
           </div>
         </div>
+        <Budget s={s} month={month} />
       </section>
 
+      <div className="space-y-4">
       <Section title="Registro Rápido">
         <form onSubmit={(e) => {
           e.preventDefault();
@@ -100,11 +103,13 @@ export function Treasury({ s }: { s: State }) {
           <button className="btn btn-gold mt-4 w-full">Registrar {kind === 'entrada' ? 'entrada' : 'saída'}</button>
         </form>
       </Section>
+      <Bills s={s} />
+      </div>
 
       <Section title="Transações">
         <Tabs label="Filtrar transações" value={filter} onChange={setFilter} options={[['todas', 'Todas'], ['entrada', 'Entradas'], ['saida', 'Saídas'], ['cofre', 'Cofres']]} />
         {list.length === 0 && <Empty>Nada registrado em {monthName(month)}.</Empty>}
-        <ul className="mt-2 max-h-[26rem] overflow-y-auto">
+        <ul className="mt-2 max-h-[26rem] lg:max-h-[48rem] overflow-y-auto">
           {list.map((x) => (
             <li key={x.id} className="flex items-center gap-2 border-b border-line py-2 last:border-0">
               <div className="min-w-0 flex-1">
@@ -125,14 +130,16 @@ export function Treasury({ s }: { s: State }) {
           {vaults.map((x) => {
             const saved = vaultSaved(s, x);
             const full = saved >= x.target;
+            const boss = s.bosses.find((k) => k.vaultId === x.id);
             return (
-              <article key={x.id} className="flex flex-col inner p-4">
+              <article key={x.id} id={`cofre-${x.id}`} className="flex flex-col inner p-4">
                 <div className="flex items-center gap-2"><VaultIcon size={20} className="shrink-0 text-gold" /><h3 className="min-w-0 flex-1 text-base break-words">{x.name}</h3><RowActions name={x.name} onEdit={() => setVault(x)}
                   onDelete={() => ask({ title: 'Excluir cofre?', text: `Os movimentos de "${x.name}" são apagados e os aportes voltam ao saldo.`, confirm: 'Excluir', run: () => tell(deleteVault(x.id)) })} /></div>
                 <p className="mt-1 text-2xl font-semibold">{money(saved)}</p>
                 <p className="mb-3 text-sm text-soft">de {money(x.target)} ({Math.floor((saved / x.target) * 100)}%)</p>
                 <Bar value={saved} max={x.target} tone={full ? 'gain' : 'gold'} label={`Progresso de ${x.name}`} />
-                <div className="mt-4 flex gap-2"><button className="btn btn-rim flex-1" onClick={() => setMove({ v: x, sign: 1 })}>Aportar</button><button className="btn btn-line" disabled={saved <= 0} onClick={() => setMove({ v: x, sign: -1 })}>Resgatar</button></div>
+                {boss && <button className="mt-2 flex min-h-11 items-center gap-1.5 text-left text-sm text-gold hover:text-ink" onClick={() => goTo('missoes', `boss-${boss.id}`)}><Skull size={16} className="shrink-0" /><span className="truncate">Boss: {boss.name}</span></button>}
+                <div className="mt-auto flex gap-2 pt-4"><button className="btn btn-rim flex-1" onClick={() => setMove({ v: x, sign: 1 })}>Aportar</button><button className="btn btn-line" disabled={saved <= 0} onClick={() => setMove({ v: x, sign: -1 })}>Resgatar</button></div>
               </article>
             );
           })}

@@ -5,6 +5,7 @@ import { num, shortDate } from './format';
 import { titleFor, xpToNext } from './rules';
 import type { State } from './schema';
 import { Backdrop } from './Scene';
+import { NewJourney } from './NewJourney';
 import { Settings } from './Settings';
 import { tell, useGame, useBanner, useFloats, useToasts, type ToastKind } from './store';
 import { Alchemy } from './tabs/Alchemy';
@@ -26,6 +27,7 @@ export function App() {
   const s = useGame();
   const [tab, setTab] = useState(fromHash);
   const [settings, setSettings] = useState(false);
+  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     const onHash = () => { setTab(fromHash()); window.scrollTo(0, 0); };
@@ -66,7 +68,7 @@ export function App() {
         </header>
         <main className="mx-auto max-w-6xl pt-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] pb-[calc(6rem+env(safe-area-inset-bottom))] lg:px-8 lg:py-8">
           <div key={tab} className="page-in">
-          {tab === 'status' && <Status s={s} go={go} />}
+          {tab === 'status' && <Status s={s} go={go} onNewJourney={() => setCreating(true)} />}
           {tab === 'missoes' && <Quests s={s} />}
           {tab === 'alquimia' && <Alchemy s={s} />}
           {tab === 'tesouraria' && <Treasury s={s} />}
@@ -78,7 +80,8 @@ export function App() {
         {nav('flex min-h-15 flex-col items-center justify-center gap-1 text-[13px] font-semibold transition-colors aria-[current=page]:bg-[linear-gradient(rgb(212_175_55/0.2),transparent)]')}
       </nav>
 
-      {settings && <Settings s={s} onClose={() => setSettings(false)} />}
+      {settings && <Settings s={s} onClose={() => setSettings(false)} onNewJourney={() => setCreating(true)} />}
+      {creating && <NewJourney onClose={() => setCreating(false)} />}
       <ConfirmHost />
       {s.penalty && <Penalty p={s.penalty} />}
       <Toasts />

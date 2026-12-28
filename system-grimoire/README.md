@@ -30,7 +30,10 @@ npm run build    # gera dist/index.html, um arquivo único pronto para hospedar
 - No iPhone, abra o site no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Ele abre em tela cheia e funciona sem internet.
 - Os dados ficam presos ao endereço do site. Para trazer o progresso de outro lugar, exporte o backup lá e importe aqui.
 
-## Rotina guiada e catálogo
+## Conteúdo editável
+
+- Sugestões de refeição e ingredientes: `src/meals.ts` (valores aproximados).
+- Focos da criação de personagem e modelos de Boss: `src/journey.ts`.
 
 - Textos, buscas e ordem dos passos de skincare: `src/skincare.ts`. Os vídeos favoritos são salvos por perfil e `id` do passo, então não renomeie os `id`.
 - Fechar todos os passos visíveis de um turno paga o bônus de Ouro uma vez por dia (`TURN_BONUS` em `src/rules.ts`).

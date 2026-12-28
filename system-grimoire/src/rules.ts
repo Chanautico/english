@@ -1,4 +1,4 @@
-import { addDays, daysBetween, isoDate, toDate, today } from './format';
+import { addDays, daysBetween, isoDate, monthsBetween, toDate, today } from './format';
 import type { Attr, Boss, BossStep, Difficulty, JournalEntry, Purchase, Reward, ShopReward, State, Vault } from './schema';
 
 /** Regras do jogo: números e cálculos puros, sem React nem armazenamento. */
@@ -112,6 +112,30 @@ export function monthTotals(s: State, ym: string) {
 }
 export const vaultSaved = (s: State, v: Vault) =>
   s.treasury.transactions.reduce((t, x) => (x.vaultId === v.id ? t + x.amount : t), v.initial);
+
+export type BudgetLevel = 'ok' | 'warn' | 'danger' | 'over';
+export function budgetStatus(s: State, ym: string) {
+  const { budget } = s.treasury;
+  if (!budget) return null;
+  const spent = monthTotals(s, ym).saida;
+  const pct = (spent / budget) * 100;
+  const level: BudgetLevel = pct > 100 ? 'over' : pct > 95 ? 'danger' : pct >= 75 ? 'warn' : 'ok';
+  return { budget, spent, pct, left: budget - spent, level };
+}
+
+/** Lado prático de um Boss: dinheiro, prazo e hábito. */
+export function bossPlan(s: State, b: Boss, now = today()) {
+  const vault = s.treasury.vaults.find((v) => v.id === b.vaultId) ?? null;
+  const saved = vault ? vaultSaved(s, vault) : 0;
+  const monthsLeft = b.deadline ? monthsBetween(now, b.deadline) : null;
+  const missing = b.cost ? Math.max(0, b.cost - saved) : 0;
+  return {
+    vault, saved, missing, monthsLeft,
+    /** Quanto guardar por mês, contando o atual, para chegar no prazo */
+    perMonth: missing && monthsLeft !== null && monthsLeft >= 0 ? Math.ceil(missing / (monthsLeft + 1)) : null,
+    quest: s.quests.find((q) => q.id === b.questId) ?? null,
+  };
+}
 
 /** Antes da hora de virada ainda vale o dia anterior. */
 export function gameToday(resetHour: number, now = new Date()) {

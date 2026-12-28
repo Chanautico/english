@@ -8,17 +8,13 @@ import { Cart } from '../Cart';
 import { GuidedRoutine } from '../GuidedRoutine';
 import type { Category } from '../catalog';
 import { num } from '../format';
+import type { Slot } from '../meals';
+import { MealSuggester } from '../MealSuggester';
 import { MEAL_REWARD, nutrition, ROUTINE_REWARD, WATER_REWARD } from '../rules';
 import { CARE_KINDS, type CareKind, type Food, type Period, type RoutineItem, type State } from '../schema';
 import { tell } from '../store';
 import { AddBtn, ask, Bar, CheckRow, Empty, FormModal, IconBtn, RowActions, Section } from '../ui';
 
-const SUGGESTIONS: Record<string, string[]> = {
-  Café: ['Ovos mexidos, pão integral e mamão', 'Iogurte natural, aveia e morangos', 'Tapioca com queijo branco e café sem açúcar', 'Panqueca de banana com aveia e ovo'],
-  Almoço: ['Arroz, feijão, frango grelhado e salada', 'Peixe assado, batata-doce e brócolis', 'Carne magra, arroz integral, couve e tomate', 'Omelete de legumes com arroz e feijão'],
-  Lanche: ['Iogurte natural com banana e aveia', 'Maçã com pasta de amendoim', 'Sanduíche integral de atum', 'Whey com fruta e castanhas'],
-  Jantar: ['Sopa de legumes com frango desfiado', 'Omelete com espinafre e salada', 'Salmão ou tilápia com legumes no forno', 'Wrap integral de frango com folhas'],
-};
 const PERIOD = [['manha', 'Outros Cuidados da Manhã', Sun], ['tarde', 'Pós-Treino / Tarde', Sunset], ['noite', 'Outros Cuidados da Noite', Moon]] as const;
 const KIND_ICON: Record<CareKind, typeof Sun> = { Skincare: Sparkles, Suplemento: Pill, Treino: Dumbbell, Higiene: ShowerHead, Hábito: Leaf };
 /** Valores aproximados, só para agilizar o registro. */
@@ -39,6 +35,7 @@ export function Alchemy({ s }: { s: State }) {
   const { routine, water, meals } = s.alchemy;
   const [item, setItem] = useState<RoutineItem | { period: Period } | null>(null);
   const [log, setLog] = useState<string | null>(null);
+  const [slot, setSlot] = useState<Slot>(() => { const h = new Date().getHours(); return h < 10 ? 'Café' : h < 15 ? 'Almoço' : h < 18 ? 'Lanche' : 'Jantar'; });
   const [macros, setMacros] = useState(false);
   /** Busca pedida pela rotina guiada; n novo recria o carrinho já filtrado */
   const [seek, setSeek] = useState<{ category: Category | null; query: string; n: number }>({ category: null, query: '', n: 0 });
@@ -109,9 +106,9 @@ export function Alchemy({ s }: { s: State }) {
           {meals.map((m) => (
             <li key={m.id} className="border-b border-line pb-3 last:border-0 last:pb-0">
               <ul><CheckRow done={!!m.paid} title={m.name} onToggle={() => tell(toggleMeal(m.id))}
-                actions={<><IconBtn label={`Sugestão saudável para ${m.name}`} onClick={() => {
-                  const list = SUGGESTIONS[m.name] ?? SUGGESTIONS.Almoço;
-                  tell(setMealNote(m.id, list[(list.indexOf(m.note) + 1) % list.length]));
+                actions={<><IconBtn label={`Ver sugestões para ${m.name}`} onClick={() => {
+                  setSlot(m.name as Slot);
+                  document.getElementById('sugestor')?.scrollIntoView({ behavior: 'smooth' });
                 }}><Sparkles size={18} /></IconBtn>
                 <button className="btn btn-line !px-3 text-sm" aria-label={`Registrar o que comi: ${m.name}`} onClick={() => setLog(m.id)}><Plus size={16} />Comi</button></>} /></ul>
               <input id={`meal-${m.id}`} aria-label={`Plano: ${m.name}`} className="field" value={m.note} maxLength={200} placeholder="Plano para esta refeição" onChange={(e) => tell(setMealNote(m.id, e.target.value))} />
@@ -125,6 +122,8 @@ export function Alchemy({ s }: { s: State }) {
           ))}
         </ul>
       </Section>
+
+      <MealSuggester key={slot} s={s} slot={slot} onSlot={setSlot} />
 
       <Cart key={seek.n} s={s} start={seek} />
 

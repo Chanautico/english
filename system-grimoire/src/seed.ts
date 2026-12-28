@@ -7,8 +7,12 @@ const quest = (name: string, attr: Attr, difficulty: Difficulty, mandatory: bool
   paid: done ? { attr, ...QUEST_REWARD[difficulty] } : null,
 });
 
-const boss = (name: string, category: string, attr: Attr, description: string, steps: [string, Difficulty, boolean?][]): Boss => ({
+const boss = (
+  name: string, category: string, attr: Attr, description: string, steps: [string, Difficulty, boolean?][],
+  plan: Partial<Pick<Boss, 'cost' | 'vaultId' | 'deadline' | 'questId' | 'habitDays'>> = {},
+): Boss => ({
   id: uid(), name, category, attr, description, spoils: null, defeatedAt: null,
+  cost: null, vaultId: null, deadline: null, questId: null, habitDays: 0, ...plan,
   steps: steps.map(([n, difficulty, done]) => {
     const { xp, gold } = STEP_REWARD[difficulty];
     return { id: uid(), name: n, difficulty, paid: done ? { attr, xp, gold } : null };
@@ -69,6 +73,20 @@ export function seed(): State {
   ) => ({ id: uid(), name, category, priority, cost: Math.round(reais * 100), qty: 1, link: '', bought, boughtAt: bought ? addDays(now, -12) : null, txId: null });
 
   const game = uid();
+  const quests = [
+    quest('Treinar 45 minutos', 'vitalidade', 'dificil', true),
+    quest('Estudar inglês por 30 minutos', 'intelecto', 'media', true, true),
+    quest('Uma hora de foco no projeto principal', 'intelecto', 'media', true),
+    quest('Registrar os gastos do dia', 'fortuna', 'facil', true, true),
+    quest('Organizar o quarto antes de dormir', 'disciplina', 'facil', false),
+  ];
+  const [train, english, , spending] = quests;
+  const rent = tx('saida', 'Aluguel e condomínio', 1450, 'Moradia', day(8));
+  const net = tx('saida', 'Internet e celular', 164.8, 'Contas', day(10));
+  const gym = tx('saida', 'Academia', 119.9, 'Saúde', day(6));
+  const bill = (name: string, reais: number, category: string, dueDay: number, paidBy?: Transaction) => ({
+    id: uid(), name, amount: Math.round(reais * 100), category, dueDay, paid: paidBy ? { [month]: paidBy.id } : ({} as Record<string, string>),
+  });
 
   return {
     version: 1,
@@ -80,13 +98,7 @@ export function seed(): State {
       fortuna: { level: 2, xp: 120 },
       disciplina: { level: 2, xp: 60 },
     },
-    quests: [
-      quest('Treinar 45 minutos', 'vitalidade', 'dificil', true),
-      quest('Estudar inglês por 30 minutos', 'intelecto', 'media', true, true),
-      quest('Uma hora de foco no projeto principal', 'intelecto', 'media', true),
-      quest('Registrar os gastos do dia', 'fortuna', 'facil', true, true),
-      quest('Organizar o quarto antes de dormir', 'disciplina', 'facil', false),
-    ],
+    quests,
     bosses: [
       boss('Castelo nas Alturas: Comprar Apê', 'Moradia', 'fortuna',
         'Juntar a entrada, limpar o nome de dívidas e chegar ao banco com a documentação pronta para financiar.', [
@@ -96,14 +108,14 @@ export function seed(): State {
           ['Simular financiamento em 3 bancos', 'facil'],
           ['Visitar 5 apartamentos nos bairros escolhidos', 'media'],
           ['Completar a entrada e reunir a documentação', 'dificil'],
-        ]),
+        ], { cost: 6000000, vaultId: ape.id, deadline: `${Number(now.slice(0, 4)) + 2}-12`, questId: spending.id, habitDays: 21 }),
       boss('Corpo de Ferro: Shape & Saúde', 'Saúde', 'vitalidade',
         'Construir um corpo forte com treino constante, proteína suficiente e exames em dia.', [
           ['Fazer check-up e exames de sangue', 'facil', true],
           ['Completar 30 treinos', 'media', true],
           ['Manter a dieta por 4 semanas seguidas', 'media'],
           ['Correr 5 km sem parar', 'media'],
-        ]),
+        ], { questId: train.id, habitDays: 18 }),
       boss('Mestre dos Códigos & Idiomas', 'Carreira', 'intelecto',
         'Chegar à fluência no inglês técnico e publicar projetos próprios que abram portas para vagas melhores.', [
           ['Concluir o módulo intermediário de inglês', 'media', true],
@@ -111,7 +123,7 @@ export function seed(): State {
           ['Fazer 10 conversações de 30 minutos em inglês', 'media'],
           ['Atualizar currículo e LinkedIn em inglês', 'facil'],
           ['Passar por 3 entrevistas em inglês', 'dificil'],
-        ]),
+        ], { deadline: addMonths(month, 9), questId: english.id, habitDays: 22 }),
     ],
     alchemy: {
       routine: [
@@ -136,7 +148,7 @@ export function seed(): State {
         { id: uid(), name: 'Jantar', note: '', paid: null, foods: [] },
       ],
       care: { profile: null, skin: null, videos: {}, beginner: false, done: {}, bonus: { manha: null, noite: null } },
-      nutrition: { kcalGoal: 2200, proteinGoal: 130, recent: [] },
+      nutrition: { kcalGoal: 2200, proteinGoal: 130, recent: [], focus: 'manter' },
       shopping: [
         buy('Isdin Fusion Water 5 Stars FPS 60 50 ml', 'Protetor Solar', 'alta', 99.9),
         buy('Max Titanium Creatina 300 g', 'Suplemento', 'alta', 79.9),
@@ -154,13 +166,20 @@ export function seed(): State {
         deposit(reserva, 500, `${last}-15`),
         tx('entrada', 'Salário', 4800, 'Salário', day(5)),
         tx('entrada', 'Freela de landing page', 850, 'Freelance', day(11)),
-        tx('saida', 'Aluguel e condomínio', 1450, 'Moradia', day(8)),
+        rent,
         tx('saida', 'Supermercado', 412.7, 'Alimentação', day(9)),
-        tx('saida', 'Internet e celular', 164.8, 'Contas', day(10)),
-        tx('saida', 'Academia', 119.9, 'Saúde', day(6)),
+        net,
+        gym,
         tx('saida', 'Transporte por app', 58.4, 'Transporte', day(14)),
         deposit(ape, 900, day(6)),
         deposit(lazer, 150, day(12)),
+      ],
+      budget: 300000,
+      bills: [
+        bill('Aluguel e condomínio', 1450, 'Moradia', 8, rent),
+        bill('Internet e celular', 164.8, 'Contas', 10, net),
+        bill('Academia', 119.9, 'Saúde', 6, gym),
+        bill('Assinaturas de streaming', 55.9, 'Lazer', 20),
       ],
       vaults: [ape, reserva, lazer],
       rewards: [
@@ -177,7 +196,7 @@ export function seed(): State {
     journal: sampleJournal(),
     penalty: null,
     rest: null,
-    settings: { resetHour: 4, shoppingToTreasury: true },
+    settings: { resetHour: 4, shoppingToTreasury: true, demo: true },
   };
 }
 
@@ -191,6 +210,7 @@ export function freshStart(s: State): State {
   for (const b of n.bosses) {
     b.spoils = null;
     b.defeatedAt = null;
+    b.habitDays = 0;
     for (const st of b.steps) st.paid = null;
   }
   for (const r of n.alchemy.routine) r.paid = null;
@@ -201,6 +221,8 @@ export function freshStart(s: State): State {
   for (const i of n.alchemy.shopping) Object.assign(i, { bought: false, boughtAt: null, txId: null });
   n.treasury.transactions = [];
   n.treasury.purchases = [];
+  for (const b of n.treasury.bills) b.paid = {};
+  n.settings.demo = false;
   for (const v of n.treasury.vaults) Object.assign(v, { initial: 0, peak: 0, spoils: null });
   n.journal = [];
   n.penalty = null;
@@ -218,5 +240,7 @@ export function blankSlate(s: State): State {
   n.alchemy.shopping = [];
   n.treasury.vaults = [];
   n.treasury.rewards = [];
+  n.treasury.budget = null;
+  n.treasury.bills = [];
   return n;
 }

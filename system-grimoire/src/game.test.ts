@@ -2,10 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as act from './actions';
 import { CATALOG, mercadoLivre, safeUrl, searchCatalog, suits } from './catalog';
 import { parseMoney } from './format';
-import { attrXpUntil, balance, bossHp, calendar, gameToday, grant, nutrition, penaltyRisk, revoke, rewardStatus, titleFor, vaultSaved, xpToNext } from './rules';
+import { attrXpUntil, balance, bossHp, bossPlan, budgetStatus, calendar, gameToday, grant, nutrition, penaltyRisk, revoke, rewardStatus, titleFor, vaultSaved, xpToNext } from './rules';
 import original from './fixtures/save-v1-original.json';
-import { parseState, stateSchema } from './schema';
+import { DIET_FOCUS, parseState, stateSchema } from './schema';
 import { blankSlate, freshStart, seed } from './seed';
+import { applyTemplate, BOSS_TEMPLATES, newJourney, PATHS, type Path } from './journey';
+import { mealsFor, SLOTS } from './meals';
 import { coveredByGuide, guide, turnSteps, youtubeId, youtubeSearch } from './skincare';
 import { currentBanner, exportJson, getState, parseBackup, replaceState } from './store';
 
@@ -364,4 +366,90 @@ describe('rotina guiada', () => {
     const old = parseState(structuredClone(original)).data!.alchemy.routine;
     expect(coveredByGuide(old).map((i) => i.name)).toEqual(['Limpeza facial', 'Vitamina C e hidratante', 'Protetor solar FPS 50', 'Limpeza facial noturna', 'Hidratante reparador']);
   });
+});
+
+describe('sugestor de refeições', () => {
+  it('tem pelo menos 3 opções por refeição e foco', () => {
+    for (const slot of SLOTS) for (const f of DIET_FOCUS) expect(mealsFor(slot, f).length, `${slot} ${f}`).toBeGreaterThanOrEqual(3);
+  });
+  it('põe no carrinho só o que falta', () => {
+    const m = mealsFor('Almoço', 'manter')[0];
+    const count = () => s().alchemy.shopping.filter((x) => !x.bought).length;
+    const before = count();
+    act.addIngredients(m.ingredients);
+    act.addIngredients(m.ingredients);
+    expect(count()).toBe(before + m.ingredients.length);
+    expect(s().alchemy.shopping[0]).toMatchObject({ category: 'Mercado', qty: 1 });
+  });
+});
+
+describe('plano dos Bosses', () => {
+  const base = { name: 'Viagem', category: 'Viagem', attr: 'fortuna' as const, description: '', steps: applyTemplate([], 'financeira'), cost: 1200000, vaultId: act.NEW_VAULT, deadline: '2027-04', questId: null };
+  it('cria o cofre ligado e calcula o aporte mensal', () => {
+    expect(act.saveBoss(null, base)).toBeNull();
+    const b = s().bosses.at(-1)!;
+    const plan = bossPlan(s(), b);
+    expect(plan.vault).toMatchObject({ name: 'Viagem', target: 1200000 });
+    expect(plan.monthsLeft).toBe(11);
+    expect(plan.perMonth).toBe(100000);
+    act.moveVault(plan.vault!.id, 30000);
+    expect(bossPlan(s(), b).saved).toBe(30000);
+    act.deleteVault(plan.vault!.id);
+    expect(s().bosses.at(-1)!.vaultId).toBeNull();
+  });
+  it('cofre novo exige custo', () => expect(act.saveBoss(null, { ...base, cost: null })).toMatch(/custo/));
+  it('conta os dias em que o hábito ligado foi feito', () => {
+    const b = () => s().bosses[2];
+    const before = b().habitDays;
+    act.checkIn(s().day, ''); // inglês já vem feito no exemplo
+    expect(b().habitDays).toBe(before + 1);
+  });
+  it('modelos somam sem repetir e sem linhas vazias', () => {
+    const own = { id: 'x', name: 'Minha etapa', difficulty: 'facil' as const, paid: null };
+    const once = applyTemplate([own, { ...own, id: 'y', name: ' ' }], 'saude');
+    expect(once).toHaveLength(1 + BOSS_TEMPLATES[1].steps.length);
+    expect(applyTemplate(once, 'saude')).toHaveLength(once.length);
+  });
+});
+
+describe('orçamento e contas fixas', () => {
+  it('muda de nível em 75%, acima de 95% e acima do teto', () => {
+    replaceState(blankSlate(s()));
+    act.setBudget(100000);
+    const at = (amount: number) => {
+      replaceState({ ...s(), treasury: { ...s().treasury, transactions: [] } });
+      act.saveTransaction(null, { type: 'saida', description: 'x', amount, category: 'x', date: '2026-05-10' });
+      return budgetStatus(s(), '2026-05')!.level;
+    };
+    expect([74999, 75000, 95000, 95001, 100000, 100001].map(at)).toEqual(['ok', 'warn', 'warn', 'danger', 'danger', 'over']);
+  });
+  it('pagar lança a saída uma vez por mês e desfazer remove', () => {
+    act.saveBill(null, { name: 'Luz', amount: 15000, category: 'Contas', dueDay: 12 });
+    const bill = () => s().treasury.bills.at(-1)!;
+    const bal = balance(s());
+    act.toggleBill(bill().id);
+    expect(balance(s())).toBe(bal - 15000);
+    act.toggleBill(bill().id);
+    expect(balance(s())).toBe(bal);
+    act.toggleBill(bill().id);
+    act.deleteTransaction(bill().paid['2026-05']);
+    expect(bill().paid).toEqual({});
+    act.toggleBill(bill().id);
+    vi.setSystemTime(new Date(2026, 5, 2, 12));
+    expect(bill().paid['2026-06']).toBeUndefined();
+  });
+});
+
+it('nova jornada começa vazia, no nível 1, com as missões do foco', () => {
+  act.saveVideo('feminino-limpeza', { id: 'aB3_-xYz901', title: '' });
+  for (const path of Object.keys(PATHS) as Path[]) {
+    const n = newJourney(s(), { name: 'Ana', profile: 'feminino', water: 2000, path });
+    expect(stateSchema.safeParse(n).success).toBe(true);
+    expect(n.player).toMatchObject({ name: 'Ana', level: 1, xp: 0, gold: 0 });
+    expect(n.quests).toHaveLength(4);
+    expect(n.quests.some((q) => q.mandatory)).toBe(true);
+    expect([n.bosses, n.treasury.transactions, n.treasury.vaults, n.treasury.bills, n.journal, n.alchemy.shopping].flat()).toEqual([]);
+    expect(n.alchemy).toMatchObject({ water: { goal: 2000, ml: 0 }, care: { profile: 'feminino', videos: { 'feminino-limpeza': {} } } });
+    expect(n.settings.demo).toBe(false);
+  }
 });

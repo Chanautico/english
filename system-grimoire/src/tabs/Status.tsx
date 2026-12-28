@@ -1,6 +1,6 @@
 import { Coins, Flame, Lock, Pencil, Skull, Swords, Wallet, X } from 'lucide-react';
 import { useState } from 'react';
-import { canCheckIn, checkIn, inscribeSpell, renamePlayer } from '../actions';
+import { canCheckIn, checkIn, endDemo, inscribeSpell, renamePlayer } from '../actions';
 import { longDate, money, num, shortDate } from '../format';
 import { ATTR_META } from '../meta';
 import { activeQuests, attrXpToNext, attrXpUntil, balance, graceReward, nextBoss, QUEST_REWARD, restCovers, SPELLS, titleFor, xpToNext } from '../rules';
@@ -11,7 +11,7 @@ import { Atmosphere, Bonfire, FlameIcon, Hero } from '../Scene';
 import { Tome } from '../Tome';
 import { Bar, Empty, FormModal, Modal, Section } from '../ui';
 
-export function Status({ s, go }: { s: State; go: (tab: string) => void }) {
+export function Status({ s, go, onNewJourney }: { s: State; go: (tab: string) => void; onNewJourney: () => void }) {
   const [open, setOpen] = useState<'name' | 'grace' | Attr | null>(null);
   const close = () => setOpen(null);
   const p = s.player;
@@ -71,6 +71,13 @@ export function Status({ s, go }: { s: State; go: (tab: string) => void }) {
           <p className="mt-2 text-center text-sm text-soft">{ready ? 'Check-in noturno: encerra o dia e renova as missões' : `Dia encerrado. As missões já são de ${longDate(s.day)}.`}</p>
         </section>
       </div>
+
+      {s.settings.demo && (
+        <div className="card card-gold flex flex-wrap items-center gap-x-4 gap-y-3">
+          <p className="min-w-56 flex-1 leading-snug"><b className="font-title text-gold">Você está vendo dados de exemplo</b><span className="block text-sm text-soft">Explore à vontade. Quando quiser, crie seu personagem e comece no nível 1.</span></p>
+          <span className="flex flex-wrap gap-2"><button className="btn btn-gold" onClick={onNewJourney}>Iniciar minha jornada</button><button className="btn btn-line" onClick={() => tell(endDemo())}>Agora não</button></span>
+        </div>
+      )}
 
       <section aria-label="Resumo do dia" className="card !p-0 grid divide-line max-sm:divide-y sm:grid-cols-3 sm:divide-x">
         {[

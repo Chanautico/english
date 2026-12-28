@@ -99,7 +99,7 @@ export function Tabs<T extends string>({ value, options, onChange, label }: {
     <div role="group" aria-label={label} className="flex rounded-xs border border-line bg-void p-1">
       {options.map(([v, text]) => (
         <button key={v} aria-pressed={v === value} onClick={() => onChange(v)}
-          className={`min-h-10 flex-1 rounded px-3 text-sm font-semibold transition-colors ${v === value ? 'bg-raised text-ink' : 'text-soft hover:text-ink'}`}>
+          className={`min-h-10 flex-1 rounded px-1.5 text-sm font-semibold transition-colors ${v === value ? 'bg-raised text-ink' : 'text-soft hover:text-ink'}`}>
           {text}
         </button>
       ))}
@@ -240,7 +240,7 @@ export function Fields({ fields, values, set }: { fields: Field[]; values: Value
 export function FormModal({ title, fields, initial, submit = 'Salvar', presets, onSubmit, onClose, children }: {
   /** Atalhos que preenchem o formulário */ presets?: { title: string; items: { label: string; values: Values }[] }[];
   title: string; fields: Field[]; initial: Values; submit?: string;
-  onSubmit: (v: Values) => string | null; onClose: () => void; children?: ReactNode;
+  onSubmit: (v: Values) => string | null; onClose: () => void; children?: ReactNode | ((patch: (v: Values) => void, values: Values) => ReactNode);
 }) {
   const [values, setValues] = useState(initial);
   const [error, setError] = useState<string | null>(null);
@@ -261,7 +261,7 @@ export function FormModal({ title, fields, initial, submit = 'Salvar', presets, 
           </div>
         ))}
         <Fields fields={fields} values={values} set={(k, v) => { setError(null); setValues((o) => ({ ...o, [k]: v })); }} />
-        {children}
+        {typeof children === 'function' ? children((v) => setValues((o) => ({ ...o, ...v })), values) : children}
         {error && <p role="alert" className="mt-4 text-[#ff8a8a]">{error}</p>}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" className="btn btn-line" onClick={onClose}>Cancelar</button>
@@ -296,4 +296,10 @@ export function StepsEditor({ steps, onChange }: { steps: BossStep[]; onChange: 
       </button>
     </fieldset>
   );
+}
+
+/** Troca de aba e rola até um elemento dela. */
+export function goTo(tab: string, id: string) {
+  location.hash = tab;
+  setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
 }

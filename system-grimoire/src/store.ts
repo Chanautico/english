@@ -47,7 +47,7 @@ function nextBanner() {
   bannerTimer = banner ? setTimeout(nextBanner, BANNER_MS) : undefined;
   emit();
 }
-function queueBanners(list: Fx['banners']) {
+export function queueBanners(list: Fx['banners']) {
   if (!list.length) return;
   bannerQueue.push(...list.map((b) => ({ ...b, id: uid() })));
   // A espera deixa a barra de HP ou XP terminar o movimento antes da faixa.

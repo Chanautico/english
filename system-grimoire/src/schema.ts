@@ -13,12 +13,14 @@ export const CARE_KINDS = ['Skincare', 'Suplemento', 'Treino', 'Higiene', 'Hábi
 export const SHOP_CATEGORIES = [
   'Limpeza', 'Hidratação', 'Protetor Solar', 'Tratamento', 'Cabelo/Barba', 'Suplemento', 'Mercado', 'Equipamento', 'Skincare',
 ] as const;
+export const DIET_FOCUS = ['emagrecer', 'manter', 'ganhar'] as const;
 export const CARE_PROFILES = ['masculino', 'feminino'] as const;
 export const SKIN_TYPES = ['oleosa', 'mista', 'seca'] as const;
 
 const id = z.string().min(1);
 const count = z.number().int().min(0);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 const attr = z.enum(ATTRS);
 const diff = z.enum(DIFFS);
 
@@ -53,6 +55,15 @@ const boss = z.object({
   /** Espólio da vitória, pago uma única vez */
   spoils: paid,
   defeatedAt: date.nullable(),
+  /** centavos; null = sonho sem custo definido */
+  cost: count.nullable().default(null),
+  vaultId: z.string().nullable().default(null),
+  /** AAAA-MM */
+  deadline: month.nullable().default(null),
+  /** Missão diária que ajuda a enfraquecer este Boss */
+  questId: z.string().nullable().default(null),
+  /** Dias encerrados com essa missão feita */
+  habitDays: count.default(0),
 });
 
 const routineItem = z.object({ id, name: z.string(), period: z.enum(PERIODS), kind: z.enum(CARE_KINDS).default('Hábito'), paid });
@@ -111,6 +122,16 @@ const shopReward = z.object({
 });
 const purchase = z.object({ id, name: z.string(), cost: count, date, rewardId: z.string().nullable().default(null) });
 
+/** Conta fixa. paid guarda, por mês (AAAA-MM), a saída lançada ao marcar como paga */
+const bill = z.object({
+  id,
+  name: z.string(),
+  amount: z.number().int().positive(),
+  category: z.string(),
+  dueDay: z.number().int().min(1).max(31).nullable(),
+  paid: z.record(z.string(), z.string()),
+});
+
 const journalEntry = z.object({
   id,
   date,
@@ -159,8 +180,8 @@ export const stateSchema = z.object({
     water: z.object({ ml: count, goal: z.number().int().min(250), paid }),
     meals: z.array(meal),
     nutrition: z
-      .object({ kcalGoal: count.nullable(), proteinGoal: count.nullable(), recent: z.array(food) })
-      .default({ kcalGoal: null, proteinGoal: null, recent: [] }),
+      .object({ kcalGoal: count.nullable(), proteinGoal: count.nullable(), recent: z.array(food), focus: z.enum(DIET_FOCUS).default('manter') })
+      .default({ kcalGoal: null, proteinGoal: null, recent: [], focus: 'manter' }),
     shopping: z.array(shoppingItem),
     care: z
       .object({
@@ -182,6 +203,9 @@ export const stateSchema = z.object({
     vaults: z.array(vault),
     rewards: z.array(shopReward),
     purchases: z.array(purchase),
+    /** Teto de gastos do mês em centavos */
+    budget: z.number().int().positive().nullable().default(null),
+    bills: z.array(bill).default([]),
   }),
   journal: z.array(journalEntry),
   penalty: penalty.nullable(),
@@ -190,6 +214,8 @@ export const stateSchema = z.object({
     /** Hora em que o dia de jogo vira */
     resetHour: z.number().int().min(0).max(12),
     shoppingToTreasury: z.boolean(),
+    /** Dados de demonstração em uso: a tela de Status convida a começar de verdade */
+    demo: z.boolean().default(false),
   }),
 });
 
@@ -221,6 +247,8 @@ export type CareKind = RoutineItem['kind'];
 export type Period = RoutineItem['period'];
 export type Purchase = z.infer<typeof purchase>;
 export type JournalEntry = z.infer<typeof journalEntry>;
+export type DietFocus = (typeof DIET_FOCUS)[number];
+export type Bill = z.infer<typeof bill>;
 export type CareProfile = (typeof CARE_PROFILES)[number];
 export type SkinType = (typeof SKIN_TYPES)[number];
 export type ShoppingItem = z.infer<typeof shoppingItem>;
